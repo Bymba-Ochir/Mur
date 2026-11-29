@@ -1,10 +1,10 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { fetchPets, fetchPetMatches, rankBySimilarity } from '../../lib/petService';
 import { getImageEmbeddings, getImageHash } from '../../lib/similarity';
 import { HIGH_LISTING_PHOTO_SIMILARITY, MIN_LISTING_PHOTO_SIMILARITY } from '../../lib/imageEmbedding';
-import { findSameListingPhotos } from '../../lib/listingPhotoMatch';
+import { findSameListingPhotos, prepareListingCover } from '../../lib/listingPhotoMatch';
 import PetCard from '../../components/PetCard';
 import NotifySubscribe from '../../components/NotifySubscribe';
 import VolunteerBadge from '../../components/VolunteerBadge';
@@ -27,8 +27,16 @@ import { useListingFilters } from '../../lib/useListingFilters';
 const DISTRICTS: (District | '')[] = ['', ...DISTRICT_VALUES];
 const NO_PETS: Pet[] = [];
 
-type ImageMatch = { query: string } & (
-  | { phase: 'matching'; progress?: string }
+type SelectedPhoto = { file: File };
+
+type PhotoSearchWork = {
+  selection: SelectedPhoto;
+  controller: AbortController;
+  cover?: ReturnType<typeof prepareListingCover>;
+  similarity?: Promise<[number[][], string]>;
+};
+
+type ImageMatch = { query: string; selection: SelectedPhoto } & (
   | { phase: 'database' | 'same-photos'; pets: Pet[] }
   | { phase: 'browser'; embeddings: number[][] }
   | { phase: 'error'; message: string }
@@ -47,11 +55,14 @@ export default function ListingsPage() {
   const [results, setResults] = useState<ListingResult | null>(null);
   const [pagination, setPagination] = useState<{ query: string; phase: 'loading' | 'error' } | null>(null);
   const [match, setMatch] = useState<ImageMatch | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<SelectedPhoto | null>(null);
+  const [photoProgress, setPhotoProgress] = useState('');
   const [savingSearch, setSavingSearch] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const closeLogin = useCallback(() => setShowLogin(false), []);
   const [showPhotoSearch, setShowPhotoSearch] = useState(false);
-  const matchAbortRef = useRef<AbortController | null>(null);
+  const photoWork = useRef<PhotoSearchWork | null>(null);
+  const reportSummary = useRef<HTMLElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
   const restoredScroll = useRef(false);
@@ -77,8 +88,9 @@ export default function ListingsPage() {
   const hasFilters = Boolean(status || type || district || search.trim());
   if (user && showLogin) setShowLogin(false);
   if (match && match.query !== query) setMatch(null);
-  const activeMatch = match?.query === query ? match : null;
-  const matching = activeMatch?.phase === 'matching';
+  const activeMatch = match?.query === query && match.selection === selectedPhoto ? match : null;
+  const matching = selectedPhoto !== null && activeMatch === null;
+  const pendingResults = loading || matching;
   const rankedPets = useMemo(() => {
     if (activeMatch?.phase === 'same-photos') return activeMatch.pets;
     const candidates = activeMatch?.phase === 'database' ? activeMatch.pets
@@ -89,7 +101,8 @@ export default function ListingsPage() {
   const visiblePets = rankedPets?.length ? rankedPets : pets;
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'empty_no_posts_title');
   const resultCount = `${visiblePets.length} ${t(visiblePets.length === 1 ? 'results_count_one' : 'results_count')}`;
-  const resultStatus = loading ? t('listings_loading')
+  const resultStatus = matching ? photoProgress || t('listings_match_searching')
+    : loading ? t('listings_loading')
     : loadError !== null ? ''
     : visiblePets.length === 0 ? emptyTitle : resultCount;
 
@@ -107,7 +120,7 @@ export default function ListingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
-  useEffect(() => () => matchAbortRef.current?.abort(), [query]);
+  useEffect(() => () => photoWork.current?.controller.abort(), []);
 
   async function load(pageToLoad = 0) {
     const version = ++requestVersion.current;
@@ -164,55 +177,79 @@ export default function ListingsPage() {
     searchInput.current?.focus();
   }
 
-  async function handleMatchUpload(e: ChangeEvent<HTMLInputElement>) {
+  function handleMatchUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    setMatch({ query, phase: 'matching' });
-    matchAbortRef.current?.abort();
-    const controller = new AbortController();
-    matchAbortRef.current = controller;
-    try {
-      const samePhotos = await findSameListingPhotos(file, pets, {
-        status: status || undefined,
-        type: type || undefined,
-        district: district || undefined,
-        search: search || undefined,
-      }, controller.signal);
-      if (controller.signal.aborted) return;
-      if (samePhotos.length) {
-        setMatch({ query, phase: 'same-photos', pets: samePhotos });
-        return;
-      }
-      const [embeddings, imageHash] = await Promise.all([
-        getImageEmbeddings(file, progress => {
-          if (!controller.signal.aborted) setMatch({ query, phase: 'matching', progress });
-        }, controller.signal),
-        getImageHash(file),
-      ]);
-      if (controller.signal.aborted) return;
-      setMatch({ query, phase: 'matching', progress: t('listings_match_searching') });
-      const databaseMatches = await fetchPetMatches({
-        embeddings,
-        imageHash,
-        signal: controller.signal,
-        status: status || undefined,
-        type: type || undefined,
-        district: district || undefined,
-        search: search || undefined,
-      });
-      if (controller.signal.aborted) return;
-      setMatch(databaseMatches === null
-        ? { query, phase: 'browser', embeddings }
-        : { query, phase: 'database', pets: databaseMatches });
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      setMatch({ query, phase: 'error', message: getErrorMessage(err, t('listings_match_error')) });
-    }
+    photoWork.current?.controller.abort();
+    const selection = { file };
+    photoWork.current = { selection, controller: new AbortController() };
+    setSelectedPhoto(selection);
+    setPhotoProgress('');
+    setMatch(null);
   }
 
+  const runPhotoSearch = useEffectEvent(async (work: PhotoSearchWork, signal: AbortSignal) => {
+    const { selection, controller } = work;
+    const filters = {
+      status: status || undefined,
+      type: type || undefined,
+      district: district || undefined,
+      search: search || undefined,
+    };
+    const key = { query, selection };
+    try {
+      work.cover ??= prepareListingCover(selection.file);
+      const cover = await work.cover;
+      if (signal.aborted) return;
+      const samePhotos = await findSameListingPhotos(cover, pets, filters, signal);
+      if (signal.aborted) return;
+      if (samePhotos.length) {
+        setMatch({ ...key, phase: 'same-photos', pets: samePhotos });
+        return;
+      }
+      work.similarity ??= Promise.all([
+        getImageEmbeddings(selection.file, progress => {
+          if (!controller.signal.aborted) setPhotoProgress(progress);
+        }, controller.signal),
+        getImageHash(selection.file),
+      ]).catch(error => {
+        work.similarity = undefined;
+        throw error;
+      }).finally(() => {
+        if (!controller.signal.aborted) setPhotoProgress('');
+      });
+      const [embeddings, imageHash] = await work.similarity;
+      if (signal.aborted) return;
+      const databaseMatches = await fetchPetMatches({
+        ...filters,
+        embeddings,
+        imageHash,
+        signal,
+      });
+      if (signal.aborted) return;
+      setMatch(databaseMatches === null
+        ? { ...key, phase: 'browser', embeddings }
+        : { ...key, phase: 'database', pets: databaseMatches });
+    } catch (err) {
+      if (signal.aborted) return;
+      setMatch({ ...key, phase: 'error', message: getErrorMessage(err, t('listings_match_error')) });
+    }
+  });
+
+  useEffect(() => {
+    const work = photoWork.current;
+    if (loading || !work || work.selection !== selectedPhoto) return;
+    const request = new AbortController();
+    void runPhotoSearch(work, AbortSignal.any([request.signal, work.controller.signal]));
+    return () => request.abort();
+  }, [query, loading, selectedPhoto]);
+
   function clearImageMatch() {
-    matchAbortRef.current?.abort();
+    photoWork.current?.controller.abort();
+    photoWork.current = null;
+    setSelectedPhoto(null);
+    setPhotoProgress('');
     setMatch(null);
   }
 
@@ -226,8 +263,20 @@ export default function ListingsPage() {
           <Button as="link" href="/report-lost" variant="ghost">{t('hero_btn_lost')}</Button>
           <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
         </div>
-        <details className="listings-mobile-report">
-          <summary>{t('listings_post')}</summary>
+        <details
+          className="listings-mobile-report"
+          onBlur={({ currentTarget, relatedTarget }) => {
+            if (!currentTarget.contains(relatedTarget)) currentTarget.open = false;
+          }}
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !event.currentTarget.open) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.open = false;
+            reportSummary.current?.focus();
+          }}
+        >
+          <summary ref={reportSummary}>{t('listings_post')}</summary>
           <div className="report-options">
             <Button as="link" href="/report-lost" variant="ghost">{t('hero_btn_lost')}</Button>
             <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
@@ -299,10 +348,9 @@ export default function ListingsPage() {
           <Button as="label" htmlFor="match-file" variant="ghost">
             <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_match_file_label')}
           </Button>
-          {activeMatch && <Button variant="ghost" size="sm" onClick={clearImageMatch}>{t(matching ? 'match_cancel' : 'listings_match_clear')}</Button>}
+          {selectedPhoto && <Button variant="ghost" size="sm" onClick={clearImageMatch}>{t(matching ? 'match_cancel' : 'listings_match_clear')}</Button>}
         </div>
         <div className="match-feedback" aria-live="polite">
-          {activeMatch?.phase === 'matching' && <p className="match-status">{activeMatch.progress ?? t('listings_match_initial')}</p>}
           {rankedPets?.length === 0 && (
             <p className="match-status">{t(pets.length ? 'listings_match_none_keep' : 'listings_match_none')}</p>
           )}
@@ -316,8 +364,8 @@ export default function ListingsPage() {
         </div>
       </section>
 
-      <p className="sr-only results-status" role="status">{resultStatus}</p>
-      <section className="results-section" aria-label={t('listings_results_region')} aria-busy={loading || loadingMore}>
+      <p className={matching ? 'results-status match-status' : 'sr-only results-status'} role="status">{resultStatus}</p>
+      <section className="results-section" aria-label={t('listings_results_region')} aria-busy={pendingResults || loadingMore}>
       {loadError !== null ? (
         <div className="state-panel state-panel--error" role="alert">
           <span className="state-panel__icon" aria-hidden="true"><Icon name="alert" size={28} /></span>
@@ -325,7 +373,7 @@ export default function ListingsPage() {
           <p>{loadError}</p>
           <Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button>
         </div>
-      ) : loading ? (
+      ) : pendingResults ? (
         <div className="listings-grid" aria-hidden="true">
           {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
@@ -457,6 +505,7 @@ export default function ListingsPage() {
         }
         .match-status.err { color: var(--alert); background: color-mix(in srgb, var(--alert) 8%, var(--surface-2)); }
         .match-status.success { color: var(--success-text); background: var(--success-bg); }
+        .results-status.match-status { margin-bottom: var(--sp-3); }
         .results-section { min-height: 240px; }
         .listings-grid {
           display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -473,7 +522,7 @@ export default function ListingsPage() {
         @media (max-width: 600px) {
           .listings-grid { grid-template-columns: 1fr; }
         }
-        @media (max-width: 767px) {
+        @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
           .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
           .listings-kicker, .listings-intro, .listings-report-actions, .match-upload:not(.open) { display: none; }
           .page-header h1 { flex-basis: 100%; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
@@ -526,7 +575,7 @@ export default function ListingsPage() {
         @media (max-width: 640px) {
           .empty-state { padding: 40px 20px; margin-top: var(--sp-3); }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 480px), (orientation: landscape) and (max-height: 480px) {
           .empty-state { padding: 12px; margin-top: 0; }
           .empty-state .empty-icon { display: none; }
         }

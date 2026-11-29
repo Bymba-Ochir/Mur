@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { COVER_SAMPLE_SIZE, coverPhotoFingerprint } from '../../lib/coverPhotoFingerprint';
-import { findSameListingPhotos } from '../../lib/listingPhotoMatch';
+import { findSameListingPhotos, prepareListingCover } from '../../lib/listingPhotoMatch';
 import { fetchPetMatches, rankBySimilarity } from '../../lib/petService';
 import type { Pet } from '../../lib/types';
 
@@ -57,7 +57,8 @@ it.each([false, true])('verifies a mirrored upload and rejects a fingerprint col
   });
   mocks.fetchPhoto.mockResolvedValue(new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/jpeg' } }));
 
-  const matches = await findSameListingPhotos(new File(['image'], 'mirrored.jpg'), [], {}, new AbortController().signal);
+  const cover = await prepareListingCover(new File(['image'], 'mirrored.jpg'));
+  const matches = await findSameListingPhotos(cover, [], {}, new AbortController().signal);
   expect(matches.map(pet => pet.id)).toEqual(collision ? [] : ['dog']);
   expect(mocks.fetchPhoto).toHaveBeenCalledOnce();
 });

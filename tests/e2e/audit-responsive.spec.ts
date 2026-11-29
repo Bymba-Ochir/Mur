@@ -120,7 +120,28 @@ for (const { width, height } of [
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       expect(await option.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     }
-    await post.click();
+    if (width === 375) {
+      await post.focus();
+      await page.keyboard.press('Tab');
+      await expect(reportLinks.first()).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(reportMenu).toBeHidden();
+      await expect(post).toBeFocused();
+
+      await page.keyboard.press('Enter');
+      await expect(reportMenu).toBeVisible();
+      await page.keyboard.press('Tab');
+      await expect(reportLinks.first()).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(reportLinks.nth(1)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(photoSearch).toBeFocused();
+      await expect(reportMenu).toBeHidden();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('searchbox')).toBeFocused();
+    } else {
+      await post.click();
+    }
 
     await notice.getByRole('button', { name: 'Татгалзах' }).click();
     const clear = page.getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
@@ -142,3 +163,28 @@ for (const { width, height } of [
     expect(new URL(page.url()).searchParams.get('district')).toBe('Сонгинохайрхан');
   });
 }
+
+test('listings reach the results with photo search collapsed on a short landscape screen', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-onboarding-v2-seen', '1');
+    localStorage.setItem('mur-install-dismissed', '1');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-lang', 'mn');
+  });
+  await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => route.fulfill({ json: [] }));
+  await page.goto('/listings');
+
+  const photoSearch = page.getByRole('button', { name: 'Зургаар хайх' });
+  const photoPanel = page.locator('#match-upload-panel');
+  await expect(photoSearch).toHaveAttribute('aria-expanded', 'false');
+  await expect(photoPanel).toBeHidden();
+  await expect(page.locator('.empty-title')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await photoSearch.click();
+  await expect(photoSearch).toHaveAttribute('aria-expanded', 'true');
+  await expect(photoPanel).toBeVisible();
+  await photoSearch.click();
+  await expect(photoPanel).toBeHidden();
+});

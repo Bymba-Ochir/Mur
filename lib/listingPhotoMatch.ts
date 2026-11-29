@@ -104,15 +104,26 @@ async function verifyCandidates(sources: PhotoSample[], candidates: Pet[], proje
   return signal.aborted ? [] : matches.filter(pet => pet !== null);
 }
 
-/** Search indexed active covers first, with a small fallback while older photos are being indexed. */
-export async function findSameListingPhotos(file: File, pets: Pet[], filters: PetFilters, signal: AbortSignal): Promise<Pet[]> {
-  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!projectUrl || signal.aborted || file.size > MAX_SOURCE_BYTES) return [];
+export async function prepareListingCover(file: File) {
+  if (file.size > MAX_SOURCE_BYTES) return null;
   const source = await samplePhoto(file).catch(() => null);
-  if (!source || signal.aborted) return [];
+  if (!source) return null;
 
   const sources = [source, mirrorSample(source)];
   const fingerprints = new Set(sources.map(sample => coverPhotoFingerprint(sample.pixels, 4)));
+  return { sources, fingerprints };
+}
+
+/** Search indexed active covers first, with a small fallback while older photos are being indexed. */
+export async function findSameListingPhotos(
+  cover: Awaited<ReturnType<typeof prepareListingCover>>,
+  pets: Pet[],
+  filters: PetFilters,
+  signal: AbortSignal,
+): Promise<Pet[]> {
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!projectUrl || signal.aborted || !cover) return [];
+  const { sources, fingerprints } = cover;
   const batches = await Promise.all(Array.from(fingerprints, fingerprint =>
     fetchPetCoverCandidates(fingerprint, filters, signal).catch(() => []),
   ));

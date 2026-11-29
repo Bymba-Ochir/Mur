@@ -4,13 +4,16 @@ import ListingsPage from '../../app/listings/page';
 
 const mocks = vi.hoisted(() => ({
   fetchPets: vi.fn(), fetchPetMatches: vi.fn(), rankBySimilarity: vi.fn(),
-  getImageEmbeddings: vi.fn(), getImageHash: vi.fn(), findSameListingPhotos: vi.fn(), toast: vi.fn(),
+  getImageEmbeddings: vi.fn(), getImageHash: vi.fn(), findSameListingPhotos: vi.fn(),
+  prepareListingCover: vi.fn(), toast: vi.fn(),
 }));
 vi.mock('../../lib/petService', () => ({
   fetchPets: mocks.fetchPets, fetchPetMatches: mocks.fetchPetMatches, rankBySimilarity: mocks.rankBySimilarity,
 }));
 vi.mock('../../lib/similarity', () => ({ getImageEmbeddings: mocks.getImageEmbeddings, getImageHash: mocks.getImageHash }));
-vi.mock('../../lib/listingPhotoMatch', () => ({ findSameListingPhotos: mocks.findSameListingPhotos }));
+vi.mock('../../lib/listingPhotoMatch', () => ({
+  findSameListingPhotos: mocks.findSameListingPhotos, prepareListingCover: mocks.prepareListingCover,
+}));
 vi.mock('../../lib/i18n', () => ({ useLanguage: () => ({ t: (key: string) => key }) }));
 vi.mock('../../lib/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../lib/listingService', () => ({ saveSearch: vi.fn() }));
@@ -33,6 +36,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   window.history.replaceState(null, '', '/listings');
   mocks.fetchPets.mockResolvedValue({ pets: [pet('existing', 'Existing dog')], hasMore: true });
+  mocks.prepareListingCover.mockResolvedValue({ fingerprints: new Set(['cover']), sources: [] });
   mocks.findSameListingPhotos.mockResolvedValue([]);
   mocks.getImageEmbeddings.mockResolvedValue([[0.1], [0.2]]);
   mocks.getImageHash.mockResolvedValue('hash');
@@ -90,20 +94,34 @@ it('restores the loaded listings when a successful photo search is cleared', asy
   expect(mocks.fetchPets).toHaveBeenCalledOnce();
 });
 
-it('ignores a photo response when the user changes the listing filter', async () => {
-  let finish!: (value: { id: string; name: string }[]) => void;
-  mocks.fetchPetMatches.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+it('reuses the photo analysis with the new filter and ignores the previous response', async () => {
+  let finish!: (value: ReturnType<typeof pet>[]) => void;
+  mocks.fetchPetMatches
+    .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValueOnce([pet('updated', 'Filtered photo', 70)]);
   render(<ListingsPage />);
   await screen.findByText('Existing dog');
   uploadPhoto();
   await waitFor(() => expect(mocks.fetchPetMatches).toHaveBeenCalledOnce());
 
   fireEvent.change(screen.getByLabelText('listings_status_label'), { target: { value: 'lost' } });
-  await act(async () => finish([{ id: 'stale', name: 'Stale result' }]));
 
+  expect(screen.getByText('listings_match_searching', { selector: '[role="status"]' })).toBeVisible();
   expect(mocks.fetchPetMatches.mock.calls[0][0].signal.aborted).toBe(true);
+  await screen.findByText('Filtered photo');
+  await act(async () => finish([pet('stale', 'Stale result', 70)]));
+
+  expect(screen.getByText('Filtered photo')).toBeVisible();
   expect(screen.queryByText('Stale result')).not.toBeInTheDocument();
-  expect(screen.queryByText('listings_match_searching')).not.toBeInTheDocument();
+  expect(mocks.findSameListingPhotos).toHaveBeenCalledTimes(2);
+  expect(mocks.findSameListingPhotos.mock.calls[1][0]).toBe(mocks.findSameListingPhotos.mock.calls[0][0]);
+  expect(mocks.findSameListingPhotos.mock.calls[1][2]).toMatchObject({ status: 'lost' });
+  expect(mocks.fetchPetMatches).toHaveBeenLastCalledWith(expect.objectContaining({
+    status: 'lost', embeddings: [[0.1], [0.2]], imageHash: 'hash',
+  }));
+  expect(mocks.prepareListingCover).toHaveBeenCalledOnce();
+  expect(mocks.getImageEmbeddings).toHaveBeenCalledOnce();
+  expect(mocks.getImageHash).toHaveBeenCalledOnce();
 });
 
 it('shows a matching cover from outside the loaded page before running the model', async () => {
@@ -119,6 +137,14 @@ it('shows a matching cover from outside the loaded page before running the model
   expect(screen.queryByText('Existing dog')).not.toBeInTheDocument();
   expect(mocks.getImageEmbeddings).not.toHaveBeenCalled();
   expect(mocks.fetchPetMatches).not.toHaveBeenCalled();
+
+  mocks.findSameListingPhotos.mockResolvedValueOnce([pet('district', 'Cover in selected district')]);
+  fireEvent.change(screen.getByLabelText('listings_district_label'), { target: { value: 'Сонгинохайрхан' } });
+  expect(screen.queryByText('Matching cover photo')).not.toBeInTheDocument();
+  await screen.findByText('Cover in selected district');
+  expect(mocks.findSameListingPhotos.mock.calls[1][2]).toMatchObject({ district: 'Сонгинохайрхан' });
+  expect(mocks.prepareListingCover).toHaveBeenCalledOnce();
+  expect(mocks.getImageEmbeddings).not.toHaveBeenCalled();
 });
 
 it('keeps the current page visible and retries the failed next page', async () => {
