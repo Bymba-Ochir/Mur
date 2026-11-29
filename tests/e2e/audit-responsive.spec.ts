@@ -232,12 +232,20 @@ for (const { width, height } of [
     await expect(resultsStatus).toHaveText('Одоогоор зар алга');
     await expect(page.locator('.empty-actions a')).toHaveCount(2);
     for (const action of await page.locator('.empty-actions a').all()) await expect(action).toBeVisible();
+    const saveSearch = page.getByRole('button', { name: 'Хайлтыг хадгалах', exact: true });
+    const login = page.getByRole('dialog', { name: 'Нэвтрэх' });
+    if (width === 320) {
+      await saveSearch.click();
+      const hint = page.locator('.toast-stack').getByText('Эхлээд нэгээс доошгүй шүүлтүүр сонгоно уу.', { exact: true });
+      await expect(hint).toBeVisible();
+      await expect(login).toHaveCount(0);
+      await hint.click();
+    }
     await district.selectOption('Сонгинохайрхан');
     await expect(district).toHaveValue('Сонгинохайрхан');
     await expectFullSelectLabel(district);
 
-    await page.getByRole('button', { name: 'Хайлтыг хадгалах', exact: true }).click();
-    const login = page.getByRole('dialog', { name: 'Нэвтрэх' });
+    await saveSearch.click();
     await expect(login).toContainText('Хайлтаа хадгалахын тулд нэвтэрнэ үү.');
     expect(new URL(page.url()).searchParams.get('district')).toBe('Сонгинохайрхан');
   });

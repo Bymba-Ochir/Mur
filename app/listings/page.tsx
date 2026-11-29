@@ -194,11 +194,14 @@ export default function ListingsPage() {
   }
 
   async function handleSaveSearch() {
+    if (!hasFilters) {
+      showToast(t('listings_save_filter_required'), 'info');
+      return;
+    }
     if (!user) {
       setShowLogin(true);
       return;
     }
-    if (!hasFilters) { showToast(t('listings_save_filter_required'), 'info'); return; }
     setSavingSearch(true);
     try {
       await saveSearch({ status: status || undefined, petType: type || undefined, district: district || undefined, searchText: search || undefined });
