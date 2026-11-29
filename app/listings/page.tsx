@@ -21,11 +21,38 @@ import { saveSearch } from '../../lib/listingService';
 import { useAuth } from '../../lib/useAuth';
 import { useToast } from '../../components/Toast';
 import Icon from '../../components/ui/icons';
-import { useListingFilters } from '../../lib/useListingFilters';
+import { listingFilterPath, useListingFilters } from '../../lib/useListingFilters';
 
 // Шүүлтүүрийн "Бүгд" сонголт (хоосон) 9 дүүргийн өмнө явна
 const DISTRICTS: (District | '')[] = ['', ...DISTRICT_VALUES];
 const NO_PETS: Pet[] = [];
+const LISTING_POSITION_LIFETIME = 30 * 60 * 1000;
+const MAX_RESTORED_PAGE = 100;
+
+type ListingPosition = { page: number; scroll: number; savedAt: number };
+
+function positionKey(query: string) {
+  const path = listingFilterPath('/listings', query);
+  return 'mur-listings-scroll:' + path.slice('/listings'.length);
+}
+
+function readPosition(query: string): ListingPosition | null {
+  try {
+    const stored = sessionStorage.getItem(positionKey(query)) ?? sessionStorage.getItem('mur-listings-scroll:' + query);
+    if (!stored) return null;
+    const saved = JSON.parse(stored);
+    // Older visits saved only the vertical scroll position.
+    if (typeof saved === 'number' && Number.isFinite(saved) && saved >= 0) {
+      return { page: 0, scroll: saved, savedAt: Date.now() };
+    }
+    if (saved && Number.isSafeInteger(saved.page) && saved.page >= 0
+      && Number.isFinite(saved.scroll) && saved.scroll >= 0
+      && Number.isFinite(saved.savedAt) && Date.now() - saved.savedAt < LISTING_POSITION_LIFETIME) {
+      return { scroll: saved.scroll, savedAt: saved.savedAt, page: Math.min(saved.page, MAX_RESTORED_PAGE) };
+    }
+  } catch { /* Storage or an earlier position may be unavailable. */ }
+  return null;
+}
 
 type SelectedPhoto = { file: File };
 
@@ -65,7 +92,7 @@ export default function ListingsPage() {
   const reportSummary = useRef<HTMLElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
-  const restoredScroll = useRef(false);
+  const positionToRestore = useRef<{ query: string; position: ListingPosition } | null>(null);
   const currentResult = results?.query === query ? results : null;
   const currentPage = currentResult?.phase === 'ready' ? currentResult : null;
   const pets = currentPage?.pets ?? NO_PETS;
@@ -75,15 +102,20 @@ export default function ListingsPage() {
   const loadingMore = currentPagination === 'loading';
   const loadMoreFailed = currentPagination === 'error';
   useEffect(() => {
-    if (loading || loadError !== null || restoredScroll.current) return;
-    restoredScroll.current = true;
-    try {
-      const saved = sessionStorage.getItem('mur-listings-scroll:' + query);
-      if (saved) requestAnimationFrame(() => window.scrollTo(0, Number(saved) || 0));
-    } catch { /* Storage can be disabled. */ }
-  }, [loading, loadError, query]);
+    const saved = positionToRestore.current;
+    if (saved?.query !== query || !currentPage) return;
+    if (currentPage.page < saved.position.page && currentPage.hasMore) return;
+    const frame = requestAnimationFrame(() => {
+      if (positionToRestore.current !== saved) return;
+      positionToRestore.current = null;
+      window.scrollTo({ top: saved.position.scroll, behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentPage, query]);
+
   function rememberScroll() {
-    try { sessionStorage.setItem('mur-listings-scroll:' + query, String(window.scrollY)); } catch { /* optional */ }
+    const position: ListingPosition = { page: currentPage?.page ?? 0, scroll: window.scrollY, savedAt: Date.now() };
+    try { sessionStorage.setItem(positionKey(query), JSON.stringify(position)); } catch { /* Storage can be disabled. */ }
   }
   const hasFilters = Boolean(status || type || district || search.trim());
   if (user && showLogin) setShowLogin(false);
@@ -130,32 +162,52 @@ export default function ListingsPage() {
 
   async function load(pageToLoad = 0) {
     const version = ++requestVersion.current;
-    if (pageToLoad === 0) setResults(null);
+    if (pageToLoad === 0) {
+      const position = readPosition(query);
+      positionToRestore.current = position ? { query, position } : null;
+      setResults(null);
+    }
+    const saved = positionToRestore.current;
+    const targetPage = saved?.query === query ? Math.max(pageToLoad, saved.position.page) : pageToLoad;
     setPagination(pageToLoad > 0 ? { query, phase: 'loading' } : null);
+    const filters = {
+      status: status || undefined,
+      type: type || undefined,
+      district: district || undefined,
+      search: search || undefined,
+    };
+    const data: Pet[] = [];
+    let lastPage = pageToLoad - 1;
+    let hasMore = true;
+    let pageFailed = false;
     try {
-      const { pets: data, hasMore: more } = await fetchPets({
-        status: status || undefined,
-        type: type || undefined,
-        district: district || undefined,
-        search: search || undefined,
-        page: pageToLoad,
-      });
+      while (lastPage < targetPage && hasMore) {
+        const next = await fetchPets({ ...filters, page: lastPage + 1 });
+        if (version !== requestVersion.current) return;
+        data.push(...next.pets);
+        lastPage += 1;
+        hasMore = next.hasMore;
+      }
+    } catch (err) {
       if (version !== requestVersion.current) return;
+      if (pageToLoad === 0 && lastPage < 0) {
+        setResults({ query, phase: 'error', message: getErrorMessage(err) });
+        return;
+      }
+      pageFailed = true;
+    }
+    if (lastPage >= pageToLoad) {
       setResults(previous => ({
         query,
         phase: 'ready',
         pets: pageToLoad > 0 && previous?.phase === 'ready' && previous.query === query
           ? [...previous.pets, ...data]
           : data,
-        page: pageToLoad,
-        hasMore: more,
+        page: lastPage,
+        hasMore,
       }));
-      setPagination(null);
-    } catch (err) {
-      if (version !== requestVersion.current) return;
-      if (pageToLoad === 0) setResults({ query, phase: 'error', message: getErrorMessage(err) });
-      else setPagination({ query, phase: 'error' });
     }
+    setPagination(pageFailed ? { query, phase: 'error' } : null);
   }
 
   async function handleSaveSearch() {

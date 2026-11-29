@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures';
 import type { Locator } from '@playwright/test';
 import sharp from 'sharp';
+import { DEFAULT_PAGE_SIZE } from '../../lib/pagination';
 
 async function expectFullSelectLabel(control: Locator) {
   await expect(control).toBeVisible();
@@ -28,6 +29,68 @@ async function expectFullSelectLabel(control: Locator) {
   } finally {
     await control.evaluate((el, previous) => { (el as HTMLSelectElement).style.textOverflow = previous; }, original);
   }
+}
+
+test('returns to a listing loaded by Show more with its filters and scroll position', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-install-dismissed', '1');
+  });
+  const district = 'Баянзүрх';
+  const records = Array.from({ length: DEFAULT_PAGE_SIZE + 6 }, (_, index) => ({
+    id: `5a70755d-d0fb-4123-a074-${String(index).padStart(12, '0')}`,
+    name: `Туршилтын зар ${index + 1}`, status: 'lost', type: 'Нохой', district, resolved: false,
+    place: '22 хороо', color: 'Хар', created_at: '2026-11-07T00:00:00Z',
+  }));
+  const target = records[DEFAULT_PAGE_SIZE + 2];
+  const offsets: number[] = [];
+  await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const id = params.get('id');
+    if (id) return route.fulfill({ json: records.find(record => id === `eq.${record.id}`) ?? null });
+    const offset = Number(params.get('offset') ?? 0);
+    offsets.push(offset);
+    return route.fulfill({ json: records.slice(offset, offset + Number(params.get('limit') ?? DEFAULT_PAGE_SIZE + 1)) });
+  });
+  await page.route('http://127.0.0.1:54321/rest/v1/pet_photos?**', route => route.fulfill({ json: [] }));
+  await page.goto(`/listings?district=${encodeURIComponent(district)}&status=lost`);
+  const showMore = page.getByRole('button', { name: 'Илүү үзэх' });
+  await showMore.click();
+  const listing = page.locator('.pet-card').filter({ hasText: target.name });
+  const detailLink = listing.locator('.listing-card-link');
+  await detailLink.scrollIntoViewIfNeeded();
+  const savedScroll = await page.evaluate(() => window.scrollY);
+  expect(savedScroll).toBeGreaterThan(1000);
+  await detailLink.click();
+  await expect(page).toHaveURL(url => url.pathname === `/pets/${target.id}`);
+  await page.getByRole('link', { name: 'Жагсаалт руу буцах', exact: true }).click();
+
+  await expect(page).toHaveURL(url => url.pathname === '/listings' && url.searchParams.get('district') === district && url.searchParams.get('status') === 'lost');
+  await expect(listing).toBeInViewport();
+  await expect.poll(() => page.evaluate(y => Math.abs(window.scrollY - y), savedScroll)).toBeLessThanOrEqual(4);
+  expect(offsets).toEqual([0, DEFAULT_PAGE_SIZE, 0, DEFAULT_PAGE_SIZE]);
+});
+
+for (const { path, title } of [
+  { path: '/settings', title: 'Тохиргоогоо харахын тулд нэвтэрнэ үү' },
+  { path: '/notifications', title: 'Мэдэгдлээ харахын тулд нэвтэрнэ үү' },
+  { path: '/activity', title: 'Хүсэлтүүдээ харахын тулд нэвтэрнэ үү' },
+]) {
+  test(`${path} exposes one main landmark to guests`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(() => {
+      localStorage.setItem('mur-lang', 'mn');
+      localStorage.setItem('mur-analytics-consent', 'declined');
+      localStorage.setItem('mur-install-dismissed', '1');
+    });
+    await page.goto(path);
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await expect(main).toHaveAttribute('id', 'main-content');
+    await expect(main.getByRole('heading', { name: title })).toBeVisible();
+  });
 }
 
 // Read-only public acceptance checks. Run against the locally updated app.

@@ -98,14 +98,14 @@ export default function ActivityClient() {
     }
   }
 
-  if (authLoading) return <main className="page-shell page-shell--detail"><ActivitySkeleton label={t('activity_loading')} /></main>;
-  if (!user) return <main className="page-shell page-shell--narrow"><div className="state-panel"><span className="state-panel__icon"><Icon name="lock" size={28} /></span><h1>{t('activity_login_title')}</h1><p>{t('activity_login_desc')}</p><Button variant="primary" onClick={() => setShowLogin(true)}><Icon name="lock" size={17} />{t('notifications_login_action')}</Button></div>{showLogin && <LoginModal onClose={() => setShowLogin(false)} />}</main>;
+  if (authLoading) return <div className="page-shell page-shell--detail"><ActivitySkeleton label={t('activity_loading')} /></div>;
+  if (!user) return <div className="page-shell page-shell--narrow"><div className="state-panel"><span className="state-panel__icon"><Icon name="lock" size={28} /></span><h1>{t('activity_login_title')}</h1><p>{t('activity_login_desc')}</p><Button variant="primary" onClick={() => setShowLogin(true)}><Icon name="lock" size={17} />{t('notifications_login_action')}</Button></div>{showLogin && <LoginModal onClose={() => setShowLogin(false)} />}</div>;
 
   const allItems = [...applications, ...bookings];
   const pending = allItems.filter((item) => item.status === 'pending').length;
   const active = allItems.filter((item) => item.status === 'accepted').length;
 
-  return <main className="page-shell page-shell--detail activity-page">
+  return <div className="page-shell page-shell--detail activity-page">
     <header className="page-header activity-hero">
       <div><p className="eyebrow">{t('activity_eyebrow')}</p><h1>{t('activity_title')}</h1><p>{t('activity_desc')}</p></div>
       <div className="activity-summary" aria-label={t('activity_summary')}><div><Icon name="calendar" size={19} /><strong>{allItems.length}</strong><span>{t('activity_total')}</span></div><div><Icon name="bell" size={19} /><strong>{pending}</strong><span>{t('activity_pending')}</span></div><div><Icon name="check" size={19} /><strong>{active}</strong><span>{t('activity_active')}</span></div></div>
@@ -129,7 +129,7 @@ export default function ActivityClient() {
       :global(.activity-row){position:relative;display:grid;gap:8px;padding:var(--sp-4);color:inherit;text-decoration:none;border-radius:var(--r-md);transition:background var(--dur-fast),transform var(--dur-fast)}:global(.activity-row+.activity-row){border-top:1px solid var(--line)}:global(.activity-row:hover){background:var(--surface-2);transform:translateX(2px)}:global(.activity-row:focus-visible){outline:2.5px solid var(--border-focus);outline-offset:-1px}:global(.row-top){display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);padding-right:22px}:global(.row-top strong){font-size:var(--text-sm);overflow-wrap:anywhere}:global(.row-top em){flex:0 0 auto;padding:4px 8px;color:var(--accent-deep);background:color-mix(in srgb,var(--accent) 13%,var(--card));border-radius:999px;font-size:10px;font-style:normal;font-weight:750}:global(.row-top em[data-status=accepted]){color:var(--primary);background:var(--eyebrow-bg)}:global(.row-top em[data-status=rejected]),:global(.row-top em[data-status=cancelled]){color:var(--alert);background:var(--alert-bg)}:global(.row-top em[data-status=completed]){color:var(--success-text);background:var(--success-bg)}:global(.row-message){display:-webkit-box;overflow:hidden;color:var(--muted);font-size:var(--text-xs);line-height:1.5;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}:global(.activity-row time),:global(.row-meta){display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}:global(.row-meta){align-items:flex-start;flex-direction:column}:global(.row-meta span){display:flex;align-items:center;gap:5px}:global(.activity-arrow){position:absolute;top:var(--sp-4);right:var(--sp-3);color:var(--muted)}
       @media(max-width:980px){.activity-hero{grid-template-columns:1fr}.activity-summary{width:100%}.activity-grid{grid-template-columns:1fr}}@media(max-width:620px){.activity-hero{}.activity-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.activity-summary>div{grid-template-columns:1fr;justify-items:center;padding:10px 6px;text-align:center}.activity-summary>div :global(svg){display:none}.activity-summary span{grid-column:auto;font-size:9px;overflow-wrap:anywhere}.error-state{grid-template-columns:auto minmax(0,1fr)}.error-state :global(.btn-base){grid-column:1/-1;width:100%}}@media(max-width:480px){:global(.row-top){align-items:flex-start;flex-direction:column}:global(.row-top em){order:-1}:global(.activity-row:hover){transform:none}}
     `}</style>
-  </main>;
+  </div>;
 }
 
 type Translate = (key: TranslationKey) => string;

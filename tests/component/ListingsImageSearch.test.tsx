@@ -34,6 +34,7 @@ function uploadPhoto() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  sessionStorage.clear();
   window.history.replaceState(null, '', '/listings');
   mocks.fetchPets.mockResolvedValue({ pets: [pet('existing', 'Existing dog')], hasMore: true });
   mocks.prepareListingCover.mockResolvedValue({ fingerprints: new Set(['cover']), sources: [] });
@@ -160,6 +161,28 @@ it('keeps the current page visible and retries the failed next page', async () =
   await screen.findByText('Next dog');
   expect(screen.getByText('Existing dog')).toBeVisible();
   expect(mocks.fetchPets.mock.calls.map(([filters]) => filters.page)).toEqual([0, 1, 1]);
+});
+
+it('keeps restored pages available and retries from the first missing page', async () => {
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  sessionStorage.setItem('mur-listings-scroll:', JSON.stringify({ page: 2, scroll: 600, savedAt: Date.now() }));
+  mocks.fetchPets
+    .mockResolvedValueOnce({ pets: [pet('first', 'First page dog')], hasMore: true })
+    .mockResolvedValueOnce({ pets: [pet('second', 'Second page dog')], hasMore: true })
+    .mockRejectedValueOnce(new Error('Page unavailable'))
+    .mockResolvedValueOnce({ pets: [pet('third', 'Third page dog')], hasMore: false });
+  render(<ListingsPage />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('listings_more_error');
+  expect(screen.getByText('First page dog')).toBeVisible();
+  expect(screen.getByText('Second page dog')).toBeVisible();
+  expect(scrollTo).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'err_retry' }));
+  await screen.findByText('Third page dog');
+  expect(mocks.fetchPets.mock.calls.map(([filters]) => filters.page)).toEqual([0, 1, 2, 2]);
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 600, behavior: 'instant' }));
+  scrollTo.mockRestore();
 });
 
 it('passes the typed query to both exact and similar photo matching', async () => {
