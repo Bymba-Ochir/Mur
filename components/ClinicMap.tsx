@@ -4,12 +4,11 @@ import type { MappedVetClinic } from '../lib/types';
 import { addMapTiles, mapMarkerIcon } from '../lib/leafletMap';
 
 const UB_CENTER: [number, number] = [47.9184, 106.9177];
-const NARROW_MAP_WIDTH = 320;
 const ZOOM_BOTTOM_PADDING = 92;
 
-function popupDimensions({ x, y }: { x: number; y: number }): import('leaflet').PopupOptions {
+function popupDimensions({ x, y }: { x: number; y: number }, inDialog: boolean): import('leaflet').PopupOptions {
   // Leaflet adds 46 px for content margins and wrapper padding, plus auto-pan padding.
-  const bottomPadding = x <= NARROW_MAP_WIDTH ? ZOOM_BOTTOM_PADDING : 5;
+  const bottomPadding = inDialog ? ZOOM_BOTTOM_PADDING : 5;
   return {
     maxWidth: Math.max(1, Math.min(300, x - 64)),
     minWidth: 1,
@@ -18,11 +17,15 @@ function popupDimensions({ x, y }: { x: number; y: number }): import('leaflet').
   };
 }
 
-function zoomPosition(width: number) {
-  return width <= NARROW_MAP_WIDTH ? 'bottomright' : 'topleft';
-}
-
-export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, label, userLocationLabel }: { clinics: MappedVetClinic[]; selectedId?: string | null; userCoords?: [number, number] | null; onSelect?: (id: string) => void; label?: string; userLocationLabel?: string; }) {
+export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, label, userLocationLabel, inDialog }: {
+  clinics: MappedVetClinic[];
+  selectedId?: string | null;
+  userCoords?: [number, number] | null;
+  onSelect?: (id: string) => void;
+  label?: string;
+  userLocationLabel?: string;
+  inDialog: boolean;
+}) {
   const containerRef = useRef<HTMLDivElement>(null); const mapRef = useRef<ReturnType<typeof import('leaflet').map> | null>(null); const leafletRef = useRef<typeof import('leaflet') | null>(null); const layerRef = useRef<ReturnType<typeof import('leaflet').layerGroup> | null>(null);
 
   const syncMap = useEffectEvent(() => {
@@ -41,7 +44,7 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
     }
 
     layer.clearLayers();
-    renderMarkers(leaflet, layer, clinics, selectedId, onSelect, userCoords, popupDimensions(map.getSize()), userLocationLabel);
+    renderMarkers(leaflet, layer, clinics, selectedId, onSelect, userCoords, popupDimensions(map.getSize(), inDialog), userLocationLabel);
   });
 
   useEffect(() => {
@@ -51,12 +54,10 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
       if (cancelled || !containerRef.current) return; leafletRef.current = leaflet;
       const map = leaflet.map(containerRef.current, { center: UB_CENTER, zoom: 11, scrollWheelZoom: false, zoomControl: false });
       addMapTiles(leaflet, map);
-      const zoom = leaflet.control.zoom({ position: zoomPosition(map.getSize().x) }).addTo(map);
+      leaflet.control.zoom({ position: inDialog ? 'bottomright' : 'topleft' }).addTo(map);
       const layer = leaflet.layerGroup().addTo(map); layerRef.current = layer; mapRef.current = map;
       map.on('resize', ({ newSize }) => {
-        const position = zoomPosition(newSize.x);
-        if (zoom.getPosition() !== position) zoom.setPosition(position);
-        const options = popupDimensions(newSize);
+        const options = popupDimensions(newSize, inDialog);
         layer.eachLayer(marker => {
           const popup = marker.getPopup();
           if (!popup) return;
@@ -69,7 +70,7 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
       syncMap();
     });
     return () => { cancelled = true; observer?.disconnect(); mapRef.current?.remove(); mapRef.current = null; layerRef.current = null; leafletRef.current = null; };
-  }, []);
+  }, [inDialog]);
 
   useEffect(() => {
     syncMap();

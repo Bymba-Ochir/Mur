@@ -330,7 +330,10 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
   await expect(login).toContainText('Цагийн хүсэлт бүртгэхийн тулд нэвтэрнэ үү.');
 });
 
-for (const { width, height } of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) {
+for (const { width, height } of [
+  { width: 320, height: 568 }, { width: 390, height: 844 },
+  { width: 430, height: 932 }, { width: 768, height: 1024 },
+]) {
   test(`clinic selection opens a fully visible map popup at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.addInitScript(() => {
@@ -364,16 +367,14 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 768, heig
       const content = element.querySelector('.leaflet-popup-content')!;
       return popup.left >= map.left - 1 && popup.right <= map.right + 1 && content.scrollWidth <= content.clientWidth + 1;
     })).toBe(true);
-    if (width === 320) {
-      const zoom = map.locator('.leaflet-bottom.leaflet-right .leaflet-control-zoom');
-      await expect(zoom).toBeVisible();
-      await expect.poll(() => popup.evaluate(element => {
-        const controls = element.closest('.clinic-map')!.querySelector('.leaflet-control-zoom')!;
-        return element.getBoundingClientRect().bottom <= controls.getBoundingClientRect().top;
-      })).toBe(true);
-      await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeVisible();
-      await expect(zoom.getByRole('button', { name: 'Zoom out' })).toBeVisible();
-    }
+    const zoom = map.locator('.leaflet-bottom.leaflet-right .leaflet-control-zoom');
+    await expect(zoom).toBeVisible();
+    await expect.poll(() => popup.evaluate(element => {
+      const controls = element.closest('.clinic-map')!.querySelector('.leaflet-control-zoom')!;
+      return element.getBoundingClientRect().bottom <= controls.getBoundingClientRect().top;
+    })).toBe(true);
+    await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+    await expect(zoom.getByRole('button', { name: 'Zoom out' })).toBeVisible();
     await dismiss.click();
     await expect(popup).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -382,29 +383,43 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 768, heig
   });
 }
 
-test('clinic search and map controls fit the first landscape viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(() => {
-    localStorage.setItem('mur-lang', 'mn');
-    localStorage.setItem('mur-analytics-consent', 'declined');
-    localStorage.setItem('mur-install-dismissed', '1');
+for (const { width, height } of [
+  { width: 568, height: 320 }, { width: 640, height: 360 }, { width: 844, height: 390 },
+]) {
+  test(`clinic search and map controls fit the first landscape viewport at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      localStorage.setItem('mur-lang', 'mn');
+      localStorage.setItem('mur-analytics-consent', 'declined');
+      localStorage.setItem('mur-install-dismissed', '1');
+    });
+    await page.goto('/clinics');
+
+    const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
+    const map = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+    await expect(search).toBeInViewport({ ratio: 1 });
+    await expect(map).toBeInViewport({ ratio: 1 });
+    for (const control of [search, map]) {
+      await expect.poll(() => control.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        const bottomNav = document.querySelector('.bottom-nav');
+        const visibleBottom = bottomNav?.getClientRects().length
+          ? bottomNav.getBoundingClientRect().top : window.innerHeight;
+        return bounds.bottom <= visibleBottom
+          && element.contains(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2));
+      })).toBe(true);
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+    await map.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
+    await expect(dialog.locator('.clinic-map')).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(map).toBeFocused();
   });
-  await page.goto('/clinics');
-
-  const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
-  const map = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
-  await expect(search).toBeInViewport({ ratio: 1 });
-  await expect(map).toBeInViewport({ ratio: 1 });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-
-  await map.focus();
-  await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
-  await expect(dialog.locator('.clinic-map')).toBeInViewport({ ratio: 1 });
-  await page.keyboard.press('Escape');
-  await expect(map).toBeFocused();
-});
+}
 
 for (const { width, height } of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
   test(`assistant keeps the question and health notice above the fold at ${width}×${height}`, async ({ page }) => {

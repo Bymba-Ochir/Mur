@@ -51,7 +51,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
   }, [filters, userCoords]);
   const mappedClinics = useMemo(() => filtered.filter(isMappedClinic), [filtered]);
   const mapContent = mappedClinics.length > 0 ? (
-    <ClinicMap clinics={mappedClinics} selectedId={selectedId} userCoords={userCoords} onSelect={setSelectedId} label={t('clinics_map_label')} userLocationLabel={t('clinics_user_location')} />
+    <ClinicMap clinics={mappedClinics} selectedId={selectedId} userCoords={userCoords} onSelect={setSelectedId} label={t('clinics_map_label')} userLocationLabel={t('clinics_user_location')} inDialog={compact} />
   ) : <p>{t('clinics_map_no_locations')}</p>;
 
   function updateFilters(changes: Partial<typeof DEFAULT_FILTERS>) {
@@ -151,12 +151,22 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
             min-width: 0; padding-inline: var(--sp-2); justify-content: center; white-space: normal; text-align: center;
           }
         }
-        @media (min-width: 641px) and (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
+        @media (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header h1 { margin-bottom: 0; font-size: var(--text-xl); }
           .clinic-directory .page-header p { display: none; }
           .data-notice { margin-bottom: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
           .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
           .filter-grid label[for="clinic-search"] { grid-column: span 2; }
+        }
+        @media (max-width: 640px) and (orientation: landscape) and (max-height: 400px) {
+          .clinic-directory, .clinic-embedded { display: flex; flex-direction: column; }
+          .clinic-directory .page-header, .filters-panel { order: -1; }
+          .clinic-directory .page-header { padding-bottom: 0; border: 0; margin-bottom: var(--sp-1); }
+          .filters-panel { display: flex; flex-direction: column; padding: var(--sp-1) var(--sp-2); }
+          .filter-grid { order: -1; }
+          .filters-heading { margin: 0; }
+          .filters-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+          .reset-filters { margin-inline-start: auto; }
         }
       `}</style>
     </div>
