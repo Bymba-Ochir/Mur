@@ -421,6 +421,52 @@ for (const { width, height } of [
   });
 }
 
+test('clinic filters follow visual keyboard order and return focus to search after clearing', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-install-dismissed', '1');
+  });
+  await page.goto('/clinics');
+
+  const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
+  const filters = page.getByRole('region', { name: 'Тохирох эмнэлэг олох' });
+  const map = filters.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+  const clear = filters.getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+  await search.fill('тохирохгүй эмнэлэг');
+  await expect(clear).toBeVisible();
+  expect((await clear.boundingBox())!.y).toBeGreaterThan((await map.boundingBox())!.y);
+  await search.press('Shift+Tab');
+  await expect(clear).not.toBeFocused();
+  await search.focus();
+  for (const control of [
+    filters.getByRole('combobox', { name: 'Хот, дүүрэг, аймаг' }),
+    filters.getByRole('combobox', { name: 'Үйлчилгээ' }),
+    filters.getByRole('button', { name: 'Ойролцоох эмнэлэг олох' }),
+    map,
+    clear,
+  ]) {
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+  }
+  await page.keyboard.press('Shift+Tab');
+  await expect(map).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(clear).toHaveCount(0);
+  await expect(page.locator('.clinic-card').first()).toBeVisible();
+
+  await search.fill('тохирохгүй эмнэлэг');
+  const emptyClear = page.locator('.empty-state').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+  await emptyClear.focus();
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+});
+
 for (const { width, height } of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
   test(`assistant keeps the question and health notice above the fold at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

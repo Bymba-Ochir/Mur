@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useLanguage } from '../lib/i18n';
 import { useToast } from './Toast';
@@ -35,6 +35,7 @@ function subscribeToClinicViewport(onChange: () => void) {
 export default function VetClinicList({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth(); const { t, lang } = useLanguage(); const showToast = useToast();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const searchInput = useRef<HTMLInputElement>(null);
   const { district, service, query } = filters;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const compact = useSyncExternalStore(subscribeToClinicViewport, () => window.matchMedia(SINGLE_COLUMN_CLINICS).matches, () => false);
@@ -64,7 +65,11 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
     if (!navigator.geolocation) { showToast(t('clinics_nearby_none'), 'error'); return; }
     setLocating(true); navigator.geolocation.getCurrentPosition((position) => { setUserCoords([position.coords.latitude, position.coords.longitude]); setVisibleCount(PAGE_SIZE); setSelectedId(null); setLocating(false); }, () => { setLocating(false); showToast(t('clinics_nearby_none'), 'error'); }, { timeout: 10000, maximumAge: 60000 });
   }
-  function resetFilters() { updateFilters(DEFAULT_FILTERS); setUserCoords(null); }
+  function resetFilters() {
+    updateFilters(DEFAULT_FILTERS);
+    setUserCoords(null);
+    searchInput.current?.focus();
+  }
   function handleBook(clinic: CheckedVetClinic) { if (!user) { setShowLogin(true); return; } setBookingClinic(clinic); }
   function handleClinicMap(clinicId: string) {
     setSelectedId((current) => !compact && current === clinicId ? null : clinicId);
@@ -77,14 +82,17 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
       <aside className="data-notice" aria-labelledby="clinic-notice-title"><span><Icon name="info" size={20} /></span><div><h2 id="clinic-notice-title">{t('clinics_data_notice_title')}</h2><p>{t('clinics_data_notice_desc')}</p></div></aside>
 
       <section className="filters-panel" aria-labelledby="clinic-filters-title">
-        <div className="filters-heading"><div><p className="filter-kicker">{t('clinics_filter_kicker')}</p><h2 id="clinic-filters-title">{t('clinics_filters_title')}</h2></div>{hasFilters && <button type="button" className="reset-filters" onClick={resetFilters}>{t('clinics_clear_filters')}</button>}</div>
+        <div className="filters-heading">
+          <div><p className="filter-kicker">{t('clinics_filter_kicker')}</p><h2 id="clinic-filters-title">{t('clinics_filters_title')}</h2></div>
+        </div>
         <div className="filter-grid">
-          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас, үйлчилгээ' : 'Name, address, phone, service'} /></span></label>
+          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас, үйлчилгээ' : 'Name, address, phone, service'} /></span></label>
           <label htmlFor="clinic-district"><span>{t('clinics_district_label')}</span><select id="clinic-district" value={district} onChange={(event) => updateFilters({ district: event.target.value })}><option value="">{t('clinics_all_areas')}</option>{CLINIC_AREAS.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label htmlFor="clinic-service"><span>{t('clinics_service_label')}</span><select id="clinic-service" value={service} onChange={(event) => updateFilters({ service: event.target.value as VetService | '' })}><option value="">{t('clinics_service_filter')}</option>{SERVICE_OPTIONS.map((value) => <option key={value} value={value}>{t(SERVICE_I18N[value])}</option>)}</select></label>
           <div className="location-action"><span>{t('clinics_map_title')}</span><Button variant="ghost" onClick={handleLocation} disabled={locating} aria-busy={locating}><Icon name="pin" size={17} />{locating ? t('clinics_locating') : t('clinics_use_location')}</Button></div>
           {compact && <Button variant="secondary" className="clinic-map-toggle" aria-haspopup="dialog" onClick={() => setShowMap(true)}><Icon name="pin" size={17} aria-hidden="true" />{t('clinics_view_map')}</Button>}
         </div>
+        {hasFilters && <button type="button" className="reset-filters" onClick={resetFilters}>{t('clinics_clear_filters')}</button>}
       </section>
 
       <div className="quick-actions clinic-quick-actions" role="group" aria-label={t('clinics_service_label')}>{(['Рентген', 'ЭХО', 'Вакцин'] as VetService[]).map((value) => <Button key={value} variant={service === value ? 'primary' : 'ghost'} aria-pressed={service === value} onClick={() => updateFilters({ service: service === value ? '' : value })}>{t(SERVICE_I18N[value])}</Button>)}</div>
@@ -129,6 +137,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
       {showLogin && <LoginModal description={`${t('clinics_book_confirmation')} ${t('clinics_book_login')}`} onClose={() => setShowLogin(false)} />}
 
       <style jsx>{`
+        .reset-filters { display: block; margin-inline-start: auto; }
         .data-notice{display:flex;align-items:flex-start;gap:var(--sp-3);margin-bottom:var(--sp-5);padding:var(--sp-4);color:var(--primary);background:color-mix(in srgb,var(--clinic) 10%,var(--card));border:1px solid color-mix(in srgb,var(--clinic) 28%,var(--line));border-radius:var(--r-lg)}.data-notice>span{display:flex;padding:var(--sp-2);color:var(--clinic);background:var(--card);border-radius:var(--r-sm)}.data-notice h2{margin:0;color:var(--ink);font-size:var(--text-base)}.data-notice p{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-sm);line-height:1.6}
         .filters-panel{margin-bottom:var(--sp-5);padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.filters-heading,.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-4)}.filter-kicker{margin:0 0 var(--sp-1);color:var(--accent-deep);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em}h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}.reset-filters{min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--primary);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm);font-weight:700;cursor:pointer}.reset-filters:hover{background:var(--eyebrow-bg)}.reset-filters:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         .filter-grid{display:grid;grid-template-columns:minmax(15rem,1.5fr) repeat(2,minmax(10rem,1fr)) minmax(12rem,auto);gap:var(--sp-3);align-items:end}label,.location-action{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--primary);font-size:var(--text-xs);font-weight:700}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm)}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:var(--sp-8)}.location-action :global(.btn-base){width:100%;justify-content:center;white-space:nowrap}
@@ -162,11 +171,9 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           .clinic-directory, .clinic-embedded { display: flex; flex-direction: column; }
           .clinic-directory .page-header, .filters-panel { order: -1; }
           .clinic-directory .page-header { padding-bottom: 0; border: 0; margin-bottom: var(--sp-1); }
-          .filters-panel { display: flex; flex-direction: column; padding: var(--sp-1) var(--sp-2); }
-          .filter-grid { order: -1; }
+          .filters-panel { padding: var(--sp-1) var(--sp-2); }
           .filters-heading { margin: 0; }
           .filters-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-          .reset-filters { margin-inline-start: auto; }
         }
       `}</style>
     </div>
