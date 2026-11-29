@@ -365,6 +365,7 @@ for (const { width, height } of [
     await expect.poll(() => map.locator('.leaflet-tile-loaded').count()).toBeGreaterThan(0);
     await expect(map.locator('.leaflet-control-attribution a[href="https://www.openstreetmap.org/copyright"]')).toBeVisible();
     const marker = map.locator('img.leaflet-marker-icon').first();
+    const clinicMarker = map.getByAltText(name, { exact: true });
     await expect(marker).toHaveAttribute('src', '/map-marker.svg');
     await expect.poll(() => marker.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(popup.getByText(name, { exact: true })).toBeVisible();
@@ -401,8 +402,17 @@ for (const { width, height } of [
       });
       await expect(popup).toHaveCount(1);
     }
-    await dismiss.click();
+    if (width === 390) await dismiss.press('Enter');
+    else await dismiss.click();
     await expect(popup).toHaveCount(0);
+    await expect(clinicMarker).toBeFocused();
+    if (width === 390) {
+      await page.keyboard.press('Enter');
+      await expect(popup.getByText(name, { exact: true })).toBeVisible();
+      await dismiss.press('Enter');
+      await expect(popup).toHaveCount(0);
+      await expect(clinicMarker).toBeFocused();
+    }
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(clinic.getByRole('button', { name: 'Сонгосон эмнэлэг' })).toBeFocused();
