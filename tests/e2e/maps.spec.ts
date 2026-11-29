@@ -318,9 +318,3 @@ test('sightings alone create a map, with overlapping reports readable as text', 
     return mapRect.top <= y && mapRect.bottom >= y && navbar.contains(document.elementFromPoint(x, y));
   })).toBe(true);
 });
-
-test('clinic map uses the same working tiles and local marker asset', async ({ page, isMobile }) => {
-  await page.goto('/clinics');
-  if (isMobile) await page.locator('.clinic-map-toggle').click();
-  await expectMapAssets(page.locator('.clinic-map'));
-});

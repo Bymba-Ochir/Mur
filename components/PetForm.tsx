@@ -31,13 +31,13 @@ export default function PetForm({ status }: { status: PetStatus }) {
   return (
     <div className="page-shell">
       <header className="report-header">
-        <p className="report-type">{t(lost ? 'report_lost_eyebrow' : 'report_found_eyebrow')}</p>
+        {!lost && <p className="report-type">{t('report_found_eyebrow')}</p>}
         <h1>{t(lost ? 'report_lost_title' : 'report_found_title')}</h1>
         <p className="report-intro">{t(lost ? 'report_lost_desc' : 'report_found_desc')}</p>
       </header>
       <AuthRequired
         title={lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a report'}
-        description={lang === 'mn' ? 'Нэвтэрсний дараа энэ хуудаснаас зургаа оруулж, мэдээллээ бөглөнө.' : 'After signing in, continue on this page to add photos and details.'}
+        description={lost ? t('report_lost_login_desc') : lang === 'mn' ? 'Нэвтэрсний дараа энэ хуудаснаас зургаа оруулж, мэдээллээ бөглөнө.' : 'After signing in, continue on this page to add photos and details.'}
         loginLabel={googleLoginEnabled ? t('login_google_continue') : undefined}
         icon={<Icon name="lock" size={28} />}
       >

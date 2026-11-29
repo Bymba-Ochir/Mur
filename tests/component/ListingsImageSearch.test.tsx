@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import ListingsPage from '../../app/listings/page';
+import { rememberListingPosition } from '../../lib/listingPosition';
 
 const mocks = vi.hoisted(() => ({
   fetchPets: vi.fn(), fetchPetMatches: vi.fn(), rankBySimilarity: vi.fn(),
@@ -165,7 +166,7 @@ it('keeps the current page visible and retries the failed next page', async () =
 
 it('keeps restored pages available and retries from the first missing page', async () => {
   const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  sessionStorage.setItem('mur-listings-scroll:', JSON.stringify({ page: 2, scroll: 600, savedAt: Date.now() }));
+  rememberListingPosition('/listings', 'third', 2);
   mocks.fetchPets
     .mockResolvedValueOnce({ pets: [pet('first', 'First page dog')], hasMore: true })
     .mockResolvedValueOnce({ pets: [pet('second', 'Second page dog')], hasMore: true })
@@ -181,7 +182,7 @@ it('keeps restored pages available and retries from the first missing page', asy
   fireEvent.click(screen.getByRole('button', { name: 'err_retry' }));
   await screen.findByText('Third page dog');
   expect(mocks.fetchPets.mock.calls.map(([filters]) => filters.page)).toEqual([0, 1, 2, 2]);
-  await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 600, behavior: 'instant' }));
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: window.scrollY, behavior: 'instant' }));
   scrollTo.mockRestore();
 });
 

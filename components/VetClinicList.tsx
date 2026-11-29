@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useLanguage } from '../lib/i18n';
 import { useToast } from './Toast';
@@ -18,7 +18,7 @@ import type { TranslationKey } from '../lib/i18n';
 
 const SERVICE_OPTIONS: VetService[] = ['Үзлэг', 'Вакцин', 'Мэс засал', 'Шүд арчилгаа', 'Рентген', 'ЭХО', 'Цусны шинжилгээ', 'Микрочип', 'Туулгалт', 'Арчилгаа'];
 const PAGE_SIZE = 8;
-const MOBILE_CLINICS = '(max-width: 640px)';
+const SINGLE_COLUMN_CLINICS = '(max-width: 1100px)';
 const DEFAULT_FILTERS = { district: '', service: '' as VetService | '', query: '' };
 const SERVICE_I18N: Record<VetService, TranslationKey> = {
   'Үзлэг': 'service_exam', 'Вакцин': 'service_vaccination', 'Мэс засал': 'service_surgery', 'Шүд арчилгаа': 'service_dental',
@@ -27,7 +27,7 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
 };
 
 function subscribeToClinicViewport(onChange: () => void) {
-  const viewport = window.matchMedia(MOBILE_CLINICS);
+  const viewport = window.matchMedia(SINGLE_COLUMN_CLINICS);
   viewport.addEventListener('change', onChange);
   return () => viewport.removeEventListener('change', onChange);
 }
@@ -37,8 +37,9 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const { district, service, query } = filters;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const compact = useSyncExternalStore(subscribeToClinicViewport, () => window.matchMedia(MOBILE_CLINICS).matches, () => false);
+  const compact = useSyncExternalStore(subscribeToClinicViewport, () => window.matchMedia(SINGLE_COLUMN_CLINICS).matches, () => false);
   const [showMap, setShowMap] = useState(false);
+  const closeMap = useCallback(() => setShowMap(false), []);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null); const [locating, setLocating] = useState(false); const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bookingClinic, setBookingClinic] = useState<CheckedVetClinic | null>(null); const [showLogin, setShowLogin] = useState(false); const [apptRefreshKey, setApptRefreshKey] = useState(0);
   const hasFilters = Boolean(district || service || query || userCoords);
@@ -118,7 +119,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
         )}
       </div>
       {compact && showMap && (
-        <Modal open onClose={() => setShowMap(false)} title={t('clinics_map_title')} closeLabel={t('close')}>
+        <Modal open onClose={closeMap} title={t('clinics_map_title')} closeLabel={t('close')}>
           {mapContent}
         </Modal>
       )}
@@ -132,7 +133,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
         .filters-panel{margin-bottom:var(--sp-5);padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.filters-heading,.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-4)}.filter-kicker{margin:0 0 var(--sp-1);color:var(--accent-deep);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em}h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}.reset-filters{min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--primary);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm);font-weight:700;cursor:pointer}.reset-filters:hover{background:var(--eyebrow-bg)}.reset-filters:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         .filter-grid{display:grid;grid-template-columns:minmax(15rem,1.5fr) repeat(2,minmax(10rem,1fr)) minmax(12rem,auto);gap:var(--sp-3);align-items:end}label,.location-action{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--primary);font-size:var(--text-xs);font-weight:700}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm)}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:var(--sp-8)}.location-action :global(.btn-base){width:100%;justify-content:center;white-space:nowrap}
         .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.results-heading{align-items:center}.results-heading p{margin:0;color:var(--muted);font-size:var(--text-sm)}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;max-height:calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4));padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel :global(.clinic-map){min-height:0;flex-shrink:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
-        @media(max-width:1100px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clinic-explorer{grid-template-columns:1fr}.map-panel{position:static;max-height:none;grid-row:1}}
+        @media(max-width:1100px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clinic-explorer{grid-template-columns:1fr}.map-panel{display:none}}
         @media (max-width: 640px) {
           .clinic-directory .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .clinic-directory .eyebrow, .filter-kicker, .clinic-quick-actions, .map-panel, .location-action > span { display: none; }

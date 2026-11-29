@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, MouseEvent } from 'react';
 import { fetchPets, fetchPetMatches, rankBySimilarity } from '../../lib/petService';
 import { getImageEmbeddings, getImageHash } from '../../lib/similarity';
 import { HIGH_LISTING_PHOTO_SIMILARITY, MIN_LISTING_PHOTO_SIMILARITY } from '../../lib/imageEmbedding';
@@ -22,37 +22,11 @@ import { useAuth } from '../../lib/useAuth';
 import { useToast } from '../../components/Toast';
 import Icon from '../../components/ui/icons';
 import { listingFilterPath, useListingFilters } from '../../lib/useListingFilters';
+import { rememberListingPosition, takeListingReturnPosition } from '../../lib/listingPosition';
 
 // Шүүлтүүрийн "Бүгд" сонголт (хоосон) 9 дүүргийн өмнө явна
 const DISTRICTS: (District | '')[] = ['', ...DISTRICT_VALUES];
 const NO_PETS: Pet[] = [];
-const LISTING_POSITION_LIFETIME = 30 * 60 * 1000;
-const MAX_RESTORED_PAGE = 100;
-
-type ListingPosition = { page: number; scroll: number; savedAt: number };
-
-function positionKey(query: string) {
-  const path = listingFilterPath('/listings', query);
-  return 'mur-listings-scroll:' + path.slice('/listings'.length);
-}
-
-function readPosition(query: string): ListingPosition | null {
-  try {
-    const stored = sessionStorage.getItem(positionKey(query)) ?? sessionStorage.getItem('mur-listings-scroll:' + query);
-    if (!stored) return null;
-    const saved = JSON.parse(stored);
-    // Older visits saved only the vertical scroll position.
-    if (typeof saved === 'number' && Number.isFinite(saved) && saved >= 0) {
-      return { page: 0, scroll: saved, savedAt: Date.now() };
-    }
-    if (saved && Number.isSafeInteger(saved.page) && saved.page >= 0
-      && Number.isFinite(saved.scroll) && saved.scroll >= 0
-      && Number.isFinite(saved.savedAt) && Date.now() - saved.savedAt < LISTING_POSITION_LIFETIME) {
-      return { scroll: saved.scroll, savedAt: saved.savedAt, page: Math.min(saved.page, MAX_RESTORED_PAGE) };
-    }
-  } catch { /* Storage or an earlier position may be unavailable. */ }
-  return null;
-}
 
 type SelectedPhoto = { file: File };
 
@@ -92,7 +66,8 @@ export default function ListingsPage() {
   const reportSummary = useRef<HTMLElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
-  const positionToRestore = useRef<{ query: string; position: ListingPosition } | null>(null);
+  const checkedReturn = useRef(false);
+  const positionToRestore = useRef<{ query: string; page: number; scroll: number } | null>(null);
   const currentResult = results?.query === query ? results : null;
   const currentPage = currentResult?.phase === 'ready' ? currentResult : null;
   const pets = currentPage?.pets ?? NO_PETS;
@@ -102,20 +77,29 @@ export default function ListingsPage() {
   const loadingMore = currentPagination === 'loading';
   const loadMoreFailed = currentPagination === 'error';
   useEffect(() => {
+    if (checkedReturn.current) return;
+    checkedReturn.current = true;
+    const initialQuery = window.location.search;
+    const position = takeListingReturnPosition(listingFilterPath('/listings', initialQuery));
+    if (position) positionToRestore.current = { query: initialQuery, ...position };
+  }, []);
+  useEffect(() => {
     const saved = positionToRestore.current;
     if (saved?.query !== query || !currentPage) return;
-    if (currentPage.page < saved.position.page && currentPage.hasMore) return;
+    if (currentPage.page < saved.page && currentPage.hasMore) return;
     const frame = requestAnimationFrame(() => {
       if (positionToRestore.current !== saved) return;
       positionToRestore.current = null;
-      window.scrollTo({ top: saved.position.scroll, behavior: 'instant' });
+      window.scrollTo({ top: saved.scroll, behavior: 'instant' });
     });
     return () => cancelAnimationFrame(frame);
   }, [currentPage, query]);
 
-  function rememberScroll() {
-    const position: ListingPosition = { page: currentPage?.page ?? 0, scroll: window.scrollY, savedAt: Date.now() };
-    try { sessionStorage.setItem(positionKey(query), JSON.stringify(position)); } catch { /* Storage can be disabled. */ }
+  function rememberCardPosition(event: MouseEvent) {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href^="/pets/"]');
+    if (link) rememberListingPosition(listingFilterPath('/listings', query), link.pathname.slice('/pets/'.length), currentPage?.page ?? 0);
   }
   const hasFilters = Boolean(status || type || district || search.trim());
   if (user && showLogin) setShowLogin(false);
@@ -163,12 +147,11 @@ export default function ListingsPage() {
   async function load(pageToLoad = 0) {
     const version = ++requestVersion.current;
     if (pageToLoad === 0) {
-      const position = readPosition(query);
-      positionToRestore.current = position ? { query, position } : null;
+      if (positionToRestore.current?.query !== query) positionToRestore.current = null;
       setResults(null);
     }
     const saved = positionToRestore.current;
-    const targetPage = saved?.query === query ? Math.max(pageToLoad, saved.position.page) : pageToLoad;
+    const targetPage = saved?.query === query ? Math.max(pageToLoad, saved.page) : pageToLoad;
     setPagination(pageToLoad > 0 ? { query, phase: 'loading' } : null);
     const filters = {
       status: status || undefined,
@@ -212,7 +195,6 @@ export default function ListingsPage() {
 
   async function handleSaveSearch() {
     if (!user) {
-      rememberScroll();
       setShowLogin(true);
       return;
     }
@@ -313,7 +295,7 @@ export default function ListingsPage() {
   }
 
   return (
-    <div onClickCapture={(event) => { if ((event.target as HTMLElement).closest('a[href^="/pets/"]')) rememberScroll(); }} className="page-shell">
+    <div onClickCapture={rememberCardPosition} className="page-shell">
       <div className="page-header">
         <p className="listings-kicker">{t('listings_eyebrow')}</p>
         <h1>{t('listings_title')}</h1>
@@ -603,10 +585,6 @@ export default function ListingsPage() {
           .filters-panel { padding: 8px; }
           .filters-panel .filter-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
           .filter-field--search { grid-column: 1 / -1; }
-          .filter-field--search .filter-label {
-            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
-          }
           .filter-field select { padding-inline: 5px; text-overflow: ellipsis; font-size: var(--text-xs); }
           .mobile-photo-toggle { display: inline-flex; align-items: center; gap: 6px; }
           .filter-actions { gap: 4px 8px; }
@@ -620,8 +598,12 @@ export default function ListingsPage() {
           .filters-panel .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .filter-field--district { grid-column: 1 / -1; }
         }
+        @media (min-width: 768px) and (orientation: landscape) and (max-height: 480px) {
+          .filters-panel .filter-bar { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+          .filter-field--search { grid-column: auto; }
+        }
         @media (max-width: 360px) {
-          .filter-field .filter-label {
+          .filter-field:not(.filter-field--search) .filter-label {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
             overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
           }

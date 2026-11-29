@@ -1,5 +1,7 @@
 'use client';
 import { useListingReturnPath } from '../../../lib/useListingFilters';
+import { prepareListingReturn } from '../../../lib/listingPosition';
+import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useCurrentLocation } from '../../../lib/useCurrentLocation';
 import { fetchPetById, markResolved, updatePet, deletePet } from '../../../lib/petService';
@@ -41,6 +43,10 @@ export default function PetDetailClient(props: PetDetailProps) {
 
 function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
   const returnPath = useListingReturnPath("/listings");
+  function handleReturnToListings(event: MouseEvent<HTMLElement>) {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    prepareListingReturn(returnPath, id);
+  }
   const { user } = useAuth();
   const router = useRouter();
   const showToast = useToast();
@@ -126,7 +132,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
     }
   }
 
-  if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('detail_not_found')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} variant="ghost">{t('detail_back_listings')}</Button></div></div></div>;
+  if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('detail_not_found')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} onClick={handleReturnToListings} variant="ghost">{t('detail_back_listings')}</Button></div></div></div>;
   if (!pet) return <div className="page-shell page-shell--detail"><div className="detail-skeleton" aria-live="polite"><span className="sr-only">{t('detail_loading')}</span><div className="skeleton-media skel-row" /><div className="skeleton-copy"><div className="skeleton-line skeleton-line--short skel-row" /><div className="skeleton-line skeleton-line--title skel-row" /><div className="skeleton-line skel-row" /><div className="skeleton-card skel-row" /></div></div></div>;
 
   const typeLabel = pet.type === 'Нохой' ? t('type_dog') : pet.type === 'Муур' ? t('type_cat') : t('type_other');
@@ -136,7 +142,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
 
   return (
     <div className="page-shell page-shell--detail">
-      <div className="detail-back"><Button as="link" href={returnPath} variant="ghost" size="sm"><Icon name="arrowLeft" size={16} />{t('detail_back_listings')}</Button></div>
+      <div className="detail-back"><Button as="link" href={returnPath} onClick={handleReturnToListings} variant="ghost" size="sm"><Icon name="arrowLeft" size={16} />{t('detail_back_listings')}</Button></div>
       <div className="detail-heading">
         <p className="detail-status">{pet.status === 'lost' ? t('report_lost_eyebrow') : t('report_found_eyebrow')}</p>
         <h1>{title}</h1>
