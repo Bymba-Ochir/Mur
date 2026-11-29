@@ -298,10 +298,106 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 844, heig
 
     const text = 'Нохой хоол идэхгүй байвал яах вэ?';
     await question.fill(text);
+    if (width === 320) {
+      const assistantTab = page.getByRole('tab', { name: 'AI зөвлөх' });
+      const messagesTab = page.getByRole('tab', { name: 'Зурвас', exact: true });
+      await assistantTab.focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(messagesTab).toBeFocused();
+      await expect(messagesTab).toHaveAttribute('aria-selected', 'true');
+      await expect(question).toBeHidden();
+      await expect(page).toHaveURL(/\/messages$/);
+      await page.keyboard.press('ArrowRight');
+      await expect(assistantTab).toBeFocused();
+      await expect(page).toHaveURL(/\/messages\?tab=assistant$/);
+      await expect(question).toHaveValue(text);
+      await disclosure.click();
+      await expect(type).toHaveValue('Нохой');
+      await expect(age).toHaveValue('3');
+      await disclosure.click();
+    }
     await expect(send).toBeEnabled();
     await question.press('Enter');
     await expect(log.getByText(text, { exact: true })).toBeVisible();
     await expect(log.locator('.message.assistant')).toHaveCount(2);
     await expect(notice).toBeVisible();
+  });
+}
+
+test.describe('messages server rendering', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the assistant link renders the assistant tab before hydration', async ({ page }) => {
+    await page.goto('/assistant');
+
+    await expect(page).toHaveURL(/\/messages\?tab=assistant$/);
+    await expect(page.locator('#assistant-tab')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#messages-tab')).toHaveAttribute('aria-selected', 'false');
+    await expect(page.locator('#assistant-message')).toBeVisible();
+    await expect(page.locator('#messages-panel')).toHaveCount(0);
+  });
+});
+
+for (const { path, table, empty } of [
+  { path: '/adoptions', table: 'adoptions', empty: 'Одоогоор үрчлүүлэх амьтан алга' },
+  { path: '/sitting', table: 'sitting_listings', empty: 'Одоогоор асрах зар алга' },
+]) {
+  test(`${path} shows a compact search status and restores focus when filters are cleared`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(() => {
+      localStorage.setItem('mur-lang', 'mn');
+      localStorage.setItem('mur-analytics-consent', 'declined');
+      localStorage.setItem('mur-install-dismissed', '1');
+    });
+    await page.route(`http://127.0.0.1:54321/rest/v1/${table}?**`, route => route.fulfill({ json: [] }));
+    await page.goto(path);
+
+    const status = page.locator('.filters-panel [role="status"]');
+    const district = page.getByRole('combobox', { name: 'Дүүргээр шүүх' });
+    const type = page.getByLabel('Төрлөөр шүүх');
+    await expect(status).toHaveText(empty);
+    await district.selectOption('Сонгинохайрхан');
+    await expect(status).toHaveText('Хайлтад тохирох бичлэг олдсонгүй');
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => status.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThan(510);
+    await expect(type).toBeHidden();
+    await page.getByText('Нэмэлт шүүлтүүр', { exact: true }).click();
+    await type.selectOption('Нохой');
+    await page.getByText('Нэмэлт шүүлтүүр (1)', { exact: true }).click();
+    await expect(type).toBeHidden();
+
+    const clear = page.locator('.filters-panel').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+    await clear.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(district).toHaveValue('');
+    await expect(type).toHaveValue('');
+    await expect(status).toHaveText(empty);
+
+    await district.selectOption('Сонгинохайрхан');
+    const emptyClear = page.locator('.empty-state').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+    await emptyClear.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(status).toHaveText(empty);
+  });
+}
+
+for (const { path, heading, description } of [
+  { path: '/saved', heading: 'Хадгалсан мэдээлэл', description: 'Хадгалсан зар, хайлтаа харахын тулд нэвтэрнэ үү.' },
+  { path: '/my-pets', heading: 'Амьтдынхаа мэдээллийг харах', description: 'Амьтдынхаа мэдээллийг харахын тулд нэвтэрнэ үү.' },
+]) {
+  test(`${path} explains its sign-in purpose`, async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('mur-lang', 'mn');
+      localStorage.setItem('mur-analytics-consent', 'declined');
+      localStorage.setItem('mur-install-dismissed', '1');
+    });
+    await page.goto(path);
+    const gate = page.locator('.state-panel').filter({ has: page.getByRole('heading', { name: heading, exact: true }) });
+    await expect(gate).toContainText(description);
+
+    await gate.getByRole('button', { name: 'Нэвтрэх', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Нэвтрэх' })).toContainText(description);
   });
 }

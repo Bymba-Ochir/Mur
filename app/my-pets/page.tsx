@@ -90,7 +90,18 @@ export default function MyPetsPage() {
   const selectedPet = pets.find((pet) => pet.id === selectedPetId) || null;
 
   if (authLoading) return <MyPetsSkeleton label={t('mypets_loading')} />;
-  if (!user) return <div className="page-shell page-shell--narrow"><header className="page-header"><div className="eyebrow">{t('mypets_eyebrow')}</div><h1>{t('mypets_title')}</h1><p>{t('mypets_login_required')}</p></header><div className="state-panel"><span className="state-panel__icon"><Icon name="lock" size={28} /></span><h2>{t('profile_login_title')}</h2><p>{t('profile_login_desc')}</p><Button variant="primary" onClick={() => setShowLogin(true)}>{t('messages_login_action')}</Button></div>{showLogin && <LoginModal onClose={() => setShowLogin(false)} />}</div>;
+  if (!user) return (
+    <div className="page-shell page-shell--narrow">
+      <header className="page-header"><h1>{t('mypets_title')}</h1><p>{t('mypets_desc')}</p></header>
+      <div className="state-panel">
+        <span className="state-panel__icon"><Icon name="lock" size={28} /></span>
+        <h2>{t('mypets_login_title')}</h2>
+        <p>{t('mypets_login_required')}</p>
+        <Button variant="primary" onClick={() => setShowLogin(true)}>{t('login_title')}</Button>
+      </div>
+      {showLogin && <LoginModal description={t('mypets_login_required')} onClose={() => setShowLogin(false)} />}
+    </div>
+  );
 
   return <div className="my-pets-page page-shell page-shell--narrow">
     <header className="page-header"><div className="eyebrow">{t('mypets_eyebrow')}</div><h1>{t('mypets_title')}</h1><p>{t('mypets_desc')}</p></header>

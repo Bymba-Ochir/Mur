@@ -266,7 +266,7 @@ describe('page detail safeguards', () => {
   });
 
   it('messages list exposes semantic tabs, local retry and responsive conversation states', () => {
-    const messages = source('app/messages/page.tsx');
+    const messages = source('app/messages/MessagesClient.tsx');
     expect(messages).toContain('role="tabpanel"');
     expect(messages).toContain('aria-controls="messages-panel"');
     expect(messages).toContain('className="conversation-skeleton"');

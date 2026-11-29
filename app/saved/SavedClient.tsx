@@ -133,7 +133,17 @@ function SavedContent() {
   }
 
   if (authLoading) return <main className="page-shell page-shell--narrow"><SavedSkeleton label={t('saved_loading')} /></main>;
-  if (!user) return <main className="page-shell page-shell--narrow"><div className="state-panel saved-login"><span className="state-panel__icon"><Icon name="lock" size={28} /></span><h1>{t('saved_login_title')}</h1><p>{t('saved_login_desc')}</p><Button variant="primary" onClick={() => setShowLogin(true)}>{t('login_button')}</Button></div>{showLogin && <LoginModal onClose={() => setShowLogin(false)} />}</main>;
+  if (!user) return (
+    <div className="page-shell page-shell--narrow">
+      <div className="state-panel saved-login">
+        <span className="state-panel__icon"><Icon name="lock" size={28} /></span>
+        <h1>{t('saved_login_title')}</h1>
+        <p>{t('saved_login_desc')}</p>
+        <Button variant="primary" onClick={() => setShowLogin(true)}>{t('login_title')}</Button>
+      </div>
+      {showLogin && <LoginModal description={t('saved_login_desc')} onClose={() => setShowLogin(false)} />}
+    </div>
+  );
 
   return <main className="page-shell saved-page">
     <header className="page-header saved-hero">

@@ -40,6 +40,7 @@ export function useListingFilters() {
     setDistrict: (district: string) => update({ district }),
     setSearch: (search: string) => update({ q: search.slice(0, 100) }),
     clearPetFilters: () => update({ status: '', type: '', district: '', q: '' }),
+    clearAdoptionFilters: () => update({ type: '', gender: '', district: '', q: '' }),
   };
 }
 
