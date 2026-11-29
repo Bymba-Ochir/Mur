@@ -2,6 +2,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { MappedVetClinic } from '../lib/types';
 import { addMapTiles, mapMarkerIcon } from '../lib/leafletMap';
+import { useLanguage } from '../lib/i18n';
 
 const UB_CENTER: [number, number] = [47.9184, 106.9177];
 const ZOOM_BOTTOM_PADDING = 92;
@@ -26,7 +27,25 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
   userLocationLabel?: string;
   inDialog: boolean;
 }) {
+  const { lang, t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null); const mapRef = useRef<ReturnType<typeof import('leaflet').map> | null>(null); const leafletRef = useRef<typeof import('leaflet') | null>(null); const layerRef = useRef<ReturnType<typeof import('leaflet').layerGroup> | null>(null);
+
+  const syncControlLabels = useEffectEvent(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    // Leaflet creates the popup close button when the popup first opens.
+    for (const [selector, label] of [
+      ['.leaflet-control-zoom-in', t('clinics_map_zoom_in')],
+      ['.leaflet-control-zoom-out', t('clinics_map_zoom_out')],
+      ['.leaflet-popup-close-button', t('clinics_map_close_popup')],
+    ]) {
+      for (const control of container.querySelectorAll<HTMLElement>(selector)) {
+        control.setAttribute('aria-label', label);
+        control.title = label;
+      }
+    }
+  });
 
   const syncMap = useEffectEvent(() => {
     const leaflet = leafletRef.current;
@@ -55,6 +74,8 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
       const map = leaflet.map(containerRef.current, { center: UB_CENTER, zoom: 11, scrollWheelZoom: false, zoomControl: false });
       addMapTiles(leaflet, map);
       leaflet.control.zoom({ position: inDialog ? 'bottomright' : 'topleft' }).addTo(map);
+      map.on('popupopen', () => syncControlLabels());
+      syncControlLabels();
       const layer = leaflet.layerGroup().addTo(map); layerRef.current = layer; mapRef.current = map;
       map.on('resize', ({ newSize }) => {
         const options = popupDimensions(newSize, inDialog);
@@ -75,6 +96,10 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
   useEffect(() => {
     syncMap();
   }, [clinics, onSelect, selectedId, userCoords, userLocationLabel]);
+
+  useEffect(() => {
+    syncControlLabels();
+  }, [lang]);
 
   return <div ref={containerRef} className="clinic-map" role="application" aria-label={label || 'Veterinary clinic map'}><style jsx>{`
     .clinic-map { width:100%; height:clamp(17rem,42vw,32rem); overflow:hidden; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface-2); }

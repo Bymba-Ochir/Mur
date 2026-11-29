@@ -360,7 +360,7 @@ for (const { width, height } of [
     const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
     const map = dialog.locator('.clinic-map');
     const popup = map.locator('.leaflet-popup');
-    const dismiss = popup.locator('.leaflet-popup-close-button');
+    const dismiss = popup.getByRole('button', { name: 'Мэдээллийн цонх хаах', exact: true });
     await expect(map).toBeInViewport();
     await expect.poll(() => map.locator('.leaflet-tile-loaded').count()).toBeGreaterThan(0);
     await expect(map.locator('.leaflet-control-attribution a[href="https://www.openstreetmap.org/copyright"]')).toBeVisible();
@@ -381,8 +381,26 @@ for (const { width, height } of [
       const controls = element.closest('.clinic-map')!.querySelector('.leaflet-control-zoom')!;
       return element.getBoundingClientRect().bottom <= controls.getBoundingClientRect().top;
     })).toBe(true);
-    await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeVisible();
-    await expect(zoom.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+    await expect(zoom.getByRole('button', { name: 'Томруулах', exact: true })).toBeVisible();
+    await expect(zoom.getByRole('button', { name: 'Жижигрүүлэх', exact: true })).toBeVisible();
+    await expect(dismiss).toBeVisible();
+    if (width === 390) {
+      // Keep the map open while the language setting changes in another tab.
+      await page.evaluate(() => {
+        localStorage.setItem('mur-lang', 'en');
+        window.dispatchEvent(new StorageEvent('storage', { key: 'mur-lang', oldValue: 'mn', newValue: 'en' }));
+      });
+      const englishMap = page.getByRole('dialog', { name: 'Clinic locations' }).locator('.clinic-map');
+      await expect(englishMap.locator('.leaflet-popup')).toHaveCount(1);
+      for (const label of ['Zoom in', 'Zoom out', 'Close popup']) {
+        await expect(englishMap.getByRole('button', { name: label, exact: true })).toBeVisible();
+      }
+      await page.evaluate(() => {
+        localStorage.setItem('mur-lang', 'mn');
+        window.dispatchEvent(new StorageEvent('storage', { key: 'mur-lang', oldValue: 'en', newValue: 'mn' }));
+      });
+      await expect(popup).toHaveCount(1);
+    }
     await dismiss.click();
     await expect(popup).toHaveCount(0);
     await page.keyboard.press('Escape');
