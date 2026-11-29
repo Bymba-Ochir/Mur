@@ -39,7 +39,7 @@ type PhotoSearchWork = {
 type ImageMatch = { query: string; selection: SelectedPhoto } & (
   | { phase: 'database' | 'same-photos'; pets: Pet[] }
   | { phase: 'browser'; embeddings: number[][] }
-  | { phase: 'error'; message: string }
+  | { phase: 'error' }
 );
 
 type ListingResult = { query: string } & (
@@ -101,10 +101,16 @@ export default function ListingsPage() {
   const visiblePets = rankedPets?.length ? rankedPets : pets;
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'empty_no_posts_title');
   const resultCount = `${visiblePets.length} ${t(visiblePets.length === 1 ? 'results_count_one' : 'results_count')}`;
-  const resultStatus = matching ? photoProgress || t('listings_match_searching')
-    : loading ? t('listings_loading')
+  const photoError = activeMatch?.phase === 'error' ? t('listings_match_error') : '';
+  const photoStatus = matching ? photoProgress || t('listings_match_searching')
+    : photoError ? (pets.length ? `${photoError} ${t('listings_match_regular_results')}` : photoError)
+    : !rankedPets ? ''
+    : !rankedPets.length ? t(pets.length ? 'listings_match_none_keep' : 'listings_match_none')
+    : activeMatch?.phase === 'same-photos' ? t('match_same_photo')
+    : `${rankedPets.length} ${t(rankedPets.length === 1 ? 'match_results_one' : 'match_results')}`;
+  const resultStatus = photoStatus || (loading ? t('listings_loading')
     : loadError !== null ? ''
-    : visiblePets.length === 0 ? emptyTitle : resultCount;
+    : visiblePets.length === 0 ? emptyTitle : resultCount);
 
   function photoMatchLabel(pet: Pet) {
     if (!hasImageResults) return undefined;
@@ -231,9 +237,9 @@ export default function ListingsPage() {
       setMatch(databaseMatches === null
         ? { ...key, phase: 'browser', embeddings }
         : { ...key, phase: 'database', pets: databaseMatches });
-    } catch (err) {
+    } catch {
       if (signal.aborted) return;
-      setMatch({ ...key, phase: 'error', message: getErrorMessage(err, t('listings_match_error')) });
+      setMatch({ ...key, phase: 'error' });
     }
   });
 
@@ -246,6 +252,7 @@ export default function ListingsPage() {
   }, [query, loading, selectedPhoto]);
 
   function clearImageMatch() {
+    searchInput.current?.focus();
     photoWork.current?.controller.abort();
     photoWork.current = null;
     setSelectedPhoto(null);
@@ -348,23 +355,19 @@ export default function ListingsPage() {
           <Button as="label" htmlFor="match-file" variant="ghost">
             <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_match_file_label')}
           </Button>
-          {selectedPhoto && <Button variant="ghost" size="sm" onClick={clearImageMatch}>{t(matching ? 'match_cancel' : 'listings_match_clear')}</Button>}
-        </div>
-        <div className="match-feedback" aria-live="polite">
-          {rankedPets?.length === 0 && (
-            <p className="match-status">{t(pets.length ? 'listings_match_none_keep' : 'listings_match_none')}</p>
-          )}
-          {rankedPets && rankedPets.length > 0 && (
-            <p className="match-status success">{activeMatch?.phase === 'same-photos'
-              ? t('match_same_photo')
-              : `${rankedPets.length} ${t(rankedPets.length === 1 ? 'match_results_one' : 'match_results')}`}</p>
-          )}
-          {activeMatch?.phase === 'browser' && <p className="match-note">{t('match_browser_fallback')}</p>}
-          {activeMatch?.phase === 'error' && <p className="match-status err">{activeMatch.message}</p>}
         </div>
       </section>
 
-      <p className={matching ? 'results-status match-status' : 'sr-only results-status'} role="status">{resultStatus}</p>
+      <div className={selectedPhoto ? 'photo-search-summary' : undefined}>
+        {selectedPhoto && (
+          <div className="photo-search-heading">
+            <p>{t('listings_match_active_photo')} <bdi>{selectedPhoto.file.name}</bdi></p>
+            <Button variant="ghost" size="sm" onClick={clearImageMatch}>{t(matching ? 'match_cancel' : 'listings_match_clear')}</Button>
+          </div>
+        )}
+        <p className={photoStatus ? `results-status match-status${photoError ? ' err' : hasImageResults ? ' success' : ''}` : 'sr-only results-status'} role="status">{resultStatus}</p>
+        {activeMatch?.phase === 'browser' && <p className="match-note">{t('match_browser_fallback')}</p>}
+      </div>
       <section className="results-section" aria-label={t('listings_results_region')} aria-busy={pendingResults || loadingMore}>
       {loadError !== null ? (
         <div className="state-panel state-panel--error" role="alert">
@@ -490,8 +493,13 @@ export default function ListingsPage() {
           font-size: var(--text-xs); font-weight: 600; line-height: 1.5;
         }
         .match-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-wrap: wrap; }
-        .match-feedback { grid-column: 1 / -1; min-height: 0; }
-        .match-feedback:empty { display: none; }
+        .photo-search-summary { margin-bottom: var(--sp-3); }
+        .photo-search-heading {
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2);
+        }
+        .photo-search-heading p { min-width: 0; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+        .photo-search-heading bdi { font-weight: 600; }
         .file-input {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -505,7 +513,6 @@ export default function ListingsPage() {
         }
         .match-status.err { color: var(--alert); background: color-mix(in srgb, var(--alert) 8%, var(--surface-2)); }
         .match-status.success { color: var(--success-text); background: var(--success-bg); }
-        .results-status.match-status { margin-bottom: var(--sp-3); }
         .results-section { min-height: 240px; }
         .listings-grid {
           display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));

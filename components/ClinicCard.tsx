@@ -1,4 +1,5 @@
 'use client';
+import { useId } from 'react';
 import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
 import Icon from './ui/icons';
@@ -14,6 +15,7 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
 
 export default function ClinicCard({ clinic, distanceKm, selected, onSelect, onBook }: { clinic: VetClinic; distanceKm?: number; selected?: boolean; onSelect?: () => void; onBook?: () => void; }) {
   const { t, lang } = useLanguage();
+  const bookingNoteId = useId();
   return (
     <article className={`clinic-card${selected ? ' selected' : ''}`} aria-label={clinic.name}>
       <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p></div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
@@ -45,9 +47,11 @@ export default function ClinicCard({ clinic, distanceKm, selected, onSelect, onB
       <div className="clinic-actions">
         {onSelect && <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button>}
         <Button as="anchor" href={`tel:${clinic.phone}`} variant="ghost"><Icon name="phone" size={15} />{t('clinics_call')}</Button>
-        {onBook && <Button variant="primary" onClick={onBook}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
+        {onBook && <Button variant="primary" onClick={onBook} aria-describedby={bookingNoteId}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
       </div>
+      {onBook && <p id={bookingNoteId} className="booking-note">{t('clinics_book_confirmation')}</p>}
       <style jsx>{`
+        .booking-note{margin:0;color:var(--muted);font-size:var(--text-sm);line-height:1.5}
         .clinic-card{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);transition:border-color var(--dur-fast)}
         @media(hover:hover) and (pointer:fine){.clinic-card:hover{border-color:var(--primary-light)}}.clinic-card.selected{border-color:var(--border-focus)}
         .clinic-heading{display:flex;align-items:flex-start;gap:var(--sp-3)}.clinic-icon{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex:0 0 auto;color:var(--clinic);background:color-mix(in srgb,var(--clinic) 14%,var(--card));border-radius:var(--r-md)}.clinic-heading>div{flex:1;min-width:0}h3{margin:0;color:var(--ink);font-family:var(--font-display);font-size:var(--text-lg);line-height:var(--lh-tight)}.district{display:flex;align-items:center;gap:var(--sp-1);margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}.distance{padding:5px 9px;color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:800;white-space:nowrap}

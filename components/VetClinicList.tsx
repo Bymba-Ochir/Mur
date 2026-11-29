@@ -125,7 +125,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
 
       {user && <AppointmentsSection refreshKey={apptRefreshKey} onChange={() => setApptRefreshKey((key) => key + 1)} />}
       {bookingClinic && <AppointmentModal clinic={bookingClinic} onClose={() => setBookingClinic(null)} onCreated={() => setApptRefreshKey((key) => key + 1)} />}
-      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
+      {showLogin && <LoginModal description={`${t('clinics_book_confirmation')} ${t('clinics_book_login')}`} onClose={() => setShowLogin(false)} />}
 
       <style jsx>{`
         .data-notice{display:flex;align-items:flex-start;gap:var(--sp-3);margin-bottom:var(--sp-5);padding:var(--sp-4);color:var(--primary);background:color-mix(in srgb,var(--clinic) 10%,var(--card));border:1px solid color-mix(in srgb,var(--clinic) 28%,var(--line));border-radius:var(--r-lg)}.data-notice>span{display:flex;padding:var(--sp-2);color:var(--clinic);background:var(--card);border-radius:var(--r-sm)}.data-notice h2{margin:0;color:var(--ink);font-size:var(--text-base)}.data-notice p{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-sm);line-height:1.6}

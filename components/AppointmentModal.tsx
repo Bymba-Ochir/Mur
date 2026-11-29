@@ -20,7 +20,7 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
 };
 
 export default function AppointmentModal({ clinic, onClose, onCreated }: { clinic: VetClinic; onClose: () => void; onCreated: () => void; }) {
-  const { user } = useAuth(); const { t, lang } = useLanguage(); const showToast = useToast();
+  const { user } = useAuth(); const { t } = useLanguage(); const showToast = useToast();
   const [pets, setPets] = useState<MyPet[]>([]); const [petId, setPetId] = useState(''); const [service, setService] = useState<VetService>(clinic.services[0]); const [date, setDate] = useState(''); const [time, setTime] = useState(''); const [notes, setNotes] = useState(''); const [busy, setBusy] = useState(false); const [petsError, setPetsError] = useState('');
   const submitting = useRef(false);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ulaanbaatar', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -30,7 +30,7 @@ export default function AppointmentModal({ clinic, onClose, onCreated }: { clini
   return (
     <Modal open onClose={() => { if (!submitting.current) onClose(); }} title={t('appt_title')} closeLabel={t('close')} width="sm" panelClassName="appointment-modal">
       <form className="appointment-form" onSubmit={handleSubmit}>
-        <p role="note">{lang === 'mn' ? 'Энэ нь хүсэлтийн бүртгэл бөгөөд баталгаажсан цаг биш. МӨР эмнэлгийн сул цагийг шууд шалгахгүй. Эмнэлэг рүү залгаж өдөр, цагаа баталгаажуулна уу.' : 'This saves a request, not a confirmed appointment. MӨР does not check clinic availability. Call the clinic to confirm the date and time.'} <a href={`tel:${clinic.phone}`}>{clinic.phone}</a></p>
+        <p role="note">{t('clinics_book_confirmation')} <a href={`tel:${clinic.phone}`}>{clinic.phone}</a></p>
         <div className="clinic-summary"><span><Icon name="cross" size={20} /></span><div><small>{t('appt_clinic')}</small><strong>{clinic.name}</strong></div></div>
         <label htmlFor="appt-pet"><span>{t('appt_pet_label')}</span><FieldHint mn="Миний амьтад хэсэгт бүртгэсэн амьтнаа сонгоно. Бүртгээгүй бол хоосон үлдээж болно." en="Choose a pet registered under My Pets, or leave blank if none is registered." /><select id="appt-pet" value={petId} onChange={(event) => setPetId(event.target.value)} aria-describedby={petsError ? 'appt-pets-error' : undefined}><option value="">{t('appt_pet_none')}</option>{pets.map((pet) => <option key={pet.id} value={pet.id}>{pet.name}</option>)}</select>{petsError && <small className="field-error" id="appt-pets-error" role="alert">{petsError}</small>}</label>
         <label htmlFor="appt-service"><span>{t('appt_service_label')}</span><FieldHint mn="Энэ эмнэлгээс авах шаардлагатай үйлчилгээг сонгоно." en="Choose the service you need from this clinic." /><select id="appt-service" value={service} onChange={(event) => setService(event.target.value as VetService)}>{clinic.services.map((value) => <option key={value} value={value}>{t(SERVICE_I18N[value])}</option>)}</select></label>

@@ -188,3 +188,65 @@ test('listings reach the results with photo search collapsed on a short landscap
   await photoSearch.click();
   await expect(photoPanel).toBeHidden();
 });
+
+test('a failed photo search stays visible when the upload panel is collapsed', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-install-dismissed', '1');
+  });
+  await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => route.fulfill({ json: [{
+    id: '5a70755d-d0fb-4123-a074-097719d4c350',
+    name: 'Ердийн зарын жишээ', type: 'Нохой', status: 'lost', district: 'Баянзүрх',
+    created_at: '2026-11-07T00:00:00Z',
+  }] }));
+  await page.route('http://127.0.0.1:54321/rest/v1/pet_photos?**', route => route.fulfill({ json: [] }));
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2**', route => route.abort());
+  await page.goto('/listings');
+  const ordinaryListing = page.getByText('Ердийн зарын жишээ');
+  await expect(ordinaryListing).toBeVisible();
+
+  const toggle = page.getByRole('button', { name: 'Зургаар хайх' });
+  const photoPanel = page.locator('#match-upload-panel');
+  const fileName = `${'long-name-'.repeat(8)}dog.png`;
+  await toggle.click();
+  await photoPanel.locator('input[type="file"]').setInputFiles({
+    name: fileName, mimeType: 'image/png', buffer: Buffer.from('invalid image'),
+  });
+  await toggle.click();
+  await expect(photoPanel).toBeHidden();
+  await expect(page.getByText(fileName)).toBeVisible();
+  const status = page.locator('.results-status');
+  await expect(status).toBeVisible();
+  await expect(status).toContainText('Зургаар хайхад алдаа гарлаа.');
+  await expect(status).toContainText('Зарын ердийн жагсаалтыг харуулж байна.');
+  await expect(ordinaryListing).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await page.getByRole('button', { name: 'Зургийн хайлтыг цэвэрлэх' }).click();
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  await expect(page.getByText(fileName)).toHaveCount(0);
+  await expect(ordinaryListing).toBeVisible();
+});
+
+test('clinic appointment requests explain telephone confirmation before sign-in', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-install-dismissed', '1');
+  });
+  await page.goto('/clinics');
+
+  const request = page.getByRole('button', { name: 'Цагийн хүсэлт бүртгэх', exact: true }).first();
+  const confirmation = 'МӨР хүсэлтийг бүртгэнэ. Эмнэлэг рүү залгаж өдөр, цагаа баталгаажуулна уу.';
+  await expect(request).toHaveAccessibleDescription(confirmation);
+  await expect(page.locator('.clinic-card').filter({ has: request }).getByText(confirmation).first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await request.click();
+  const login = page.getByRole('dialog', { name: 'Нэвтрэх' });
+  await expect(login.getByText(confirmation, { exact: false })).toBeVisible();
+  await expect(login).toContainText('Цагийн хүсэлт бүртгэхийн тулд нэвтэрнэ үү.');
+});
