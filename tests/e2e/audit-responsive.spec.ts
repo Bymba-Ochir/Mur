@@ -250,3 +250,58 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
   await expect(login.getByText(confirmation, { exact: false })).toBeVisible();
   await expect(login).toContainText('Цагийн хүсэлт бүртгэхийн тулд нэвтэрнэ үү.');
 });
+
+for (const { width, height } of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+  test(`assistant keeps the question and health notice above the fold at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      localStorage.setItem('mur-lang', 'mn');
+      localStorage.setItem('mur-analytics-consent', 'declined');
+      localStorage.setItem('mur-install-dismissed', '1');
+    });
+    await page.goto('/assistant');
+
+    const panel = page.getByRole('tabpanel', { name: 'AI зөвлөх' });
+    const question = panel.getByRole('textbox', { name: 'Асуулт', exact: true });
+    const send = panel.getByRole('button', { name: 'Илгээх', exact: true });
+    const notice = panel.getByText('AI зөвлөгөө малын эмчийг орлохгүй.', { exact: true });
+    const log = panel.getByRole('log');
+    for (const item of [question, send, notice]) {
+      await expect(item).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => item.evaluate(element => {
+        const bottomNav = document.querySelector('.bottom-nav');
+        const bottom = bottomNav && bottomNav.getClientRects().length
+          ? bottomNav.getBoundingClientRect().top : window.innerHeight;
+        return element.getBoundingClientRect().bottom <= bottom;
+      })).toBe(true);
+    }
+    await expect(question).toHaveAccessibleDescription(/AI зөвлөгөө малын эмчийг орлохгүй/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    await expect.poll(() => log.evaluate(element => element.clientHeight)).toBeGreaterThanOrEqual(160);
+
+    const disclosure = panel.getByText('Амьтны мэдээлэл', { exact: true });
+    const type = panel.getByLabel('Амьтны төрөл');
+    const age = panel.getByLabel('Амьтны нас');
+    await expect(type).toBeHidden();
+    await expect(age).toBeHidden();
+    await disclosure.focus();
+    await page.keyboard.press('Enter');
+    await type.selectOption('Нохой');
+    await age.fill('3');
+    await disclosure.click();
+    await expect(type).toBeHidden();
+    await disclosure.click();
+    await expect(type).toHaveValue('Нохой');
+    await expect(age).toHaveValue('3');
+    await disclosure.click();
+
+    const text = 'Нохой хоол идэхгүй байвал яах вэ?';
+    await question.fill(text);
+    await expect(send).toBeEnabled();
+    await question.press('Enter');
+    await expect(log.getByText(text, { exact: true })).toBeVisible();
+    await expect(log.locator('.message.assistant')).toHaveCount(2);
+    await expect(notice).toBeVisible();
+  });
+}
