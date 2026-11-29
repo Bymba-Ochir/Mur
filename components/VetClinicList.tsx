@@ -134,7 +134,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
         .filter-grid{display:grid;grid-template-columns:minmax(15rem,1.5fr) repeat(2,minmax(10rem,1fr)) minmax(12rem,auto);gap:var(--sp-3);align-items:end}label,.location-action{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--primary);font-size:var(--text-xs);font-weight:700}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm)}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:var(--sp-8)}.location-action :global(.btn-base){width:100%;justify-content:center;white-space:nowrap}
         .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.results-heading{align-items:center}.results-heading p{margin:0;color:var(--muted);font-size:var(--text-sm)}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;max-height:calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4));padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel :global(.clinic-map){min-height:0;flex-shrink:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
         @media(max-width:1100px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clinic-explorer{grid-template-columns:1fr}.map-panel{display:none}}
-        @media (max-width: 640px) {
+        @media (max-width: 640px), (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .clinic-directory .eyebrow, .filter-kicker, .clinic-quick-actions, .map-panel, .location-action > span { display: none; }
           .data-notice { gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-3); padding: var(--sp-2); }
@@ -150,6 +150,13 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           .location-action :global(.btn-base), .filter-grid :global(.clinic-map-toggle) {
             min-width: 0; padding-inline: var(--sp-2); justify-content: center; white-space: normal; text-align: center;
           }
+        }
+        @media (min-width: 641px) and (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
+          .clinic-directory .page-header h1 { margin-bottom: 0; font-size: var(--text-xl); }
+          .clinic-directory .page-header p { display: none; }
+          .data-notice { margin-bottom: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
+          .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .filter-grid label[for="clinic-search"] { grid-column: span 2; }
         }
       `}</style>
     </div>

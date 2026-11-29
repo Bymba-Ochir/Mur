@@ -4,10 +4,22 @@ import type { MappedVetClinic } from '../lib/types';
 import { addMapTiles, mapMarkerIcon } from '../lib/leafletMap';
 
 const UB_CENTER: [number, number] = [47.9184, 106.9177];
+const NARROW_MAP_WIDTH = 320;
+const ZOOM_BOTTOM_PADDING = 92;
 
-function popupDimensions({ x, y }: { x: number; y: number }) {
+function popupDimensions({ x, y }: { x: number; y: number }): import('leaflet').PopupOptions {
   // Leaflet adds 46 px for content margins and wrapper padding, plus auto-pan padding.
-  return { maxWidth: Math.max(1, Math.min(300, x - 64)), minWidth: 1, maxHeight: Math.max(48, y - 80) };
+  const bottomPadding = x <= NARROW_MAP_WIDTH ? ZOOM_BOTTOM_PADDING : 5;
+  return {
+    maxWidth: Math.max(1, Math.min(300, x - 64)),
+    minWidth: 1,
+    maxHeight: Math.max(48, y - Math.max(80, bottomPadding + 48)),
+    autoPanPaddingBottomRight: [5, bottomPadding],
+  };
+}
+
+function zoomPosition(width: number) {
+  return width <= NARROW_MAP_WIDTH ? 'bottomright' : 'topleft';
 }
 
 export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, label, userLocationLabel }: { clinics: MappedVetClinic[]; selectedId?: string | null; userCoords?: [number, number] | null; onSelect?: (id: string) => void; label?: string; userLocationLabel?: string; }) {
@@ -37,14 +49,18 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
     let observer: ResizeObserver | undefined;
     import('leaflet').then((leaflet) => {
       if (cancelled || !containerRef.current) return; leafletRef.current = leaflet;
-      const map = leaflet.map(containerRef.current, { center: UB_CENTER, zoom: 11, scrollWheelZoom: false, zoomControl: true });
+      const map = leaflet.map(containerRef.current, { center: UB_CENTER, zoom: 11, scrollWheelZoom: false, zoomControl: false });
       addMapTiles(leaflet, map);
+      const zoom = leaflet.control.zoom({ position: zoomPosition(map.getSize().x) }).addTo(map);
       const layer = leaflet.layerGroup().addTo(map); layerRef.current = layer; mapRef.current = map;
       map.on('resize', ({ newSize }) => {
+        const position = zoomPosition(newSize.x);
+        if (zoom.getPosition() !== position) zoom.setPosition(position);
+        const options = popupDimensions(newSize);
         layer.eachLayer(marker => {
           const popup = marker.getPopup();
           if (!popup) return;
-          Object.assign(popup.options, popupDimensions(newSize));
+          Object.assign(popup.options, options);
           popup.update();
         });
       });

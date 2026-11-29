@@ -364,6 +364,16 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 768, heig
       const content = element.querySelector('.leaflet-popup-content')!;
       return popup.left >= map.left - 1 && popup.right <= map.right + 1 && content.scrollWidth <= content.clientWidth + 1;
     })).toBe(true);
+    if (width === 320) {
+      const zoom = map.locator('.leaflet-bottom.leaflet-right .leaflet-control-zoom');
+      await expect(zoom).toBeVisible();
+      await expect.poll(() => popup.evaluate(element => {
+        const controls = element.closest('.clinic-map')!.querySelector('.leaflet-control-zoom')!;
+        return element.getBoundingClientRect().bottom <= controls.getBoundingClientRect().top;
+      })).toBe(true);
+      await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+      await expect(zoom.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+    }
     await dismiss.click();
     await expect(popup).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -371,6 +381,30 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 768, heig
     await expect(clinic.getByRole('button', { name: 'Сонгосон эмнэлэг' })).toBeFocused();
   });
 }
+
+test('clinic search and map controls fit the first landscape viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    localStorage.setItem('mur-install-dismissed', '1');
+  });
+  await page.goto('/clinics');
+
+  const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
+  const map = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+  await expect(search).toBeInViewport({ ratio: 1 });
+  await expect(map).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await map.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
+  await expect(dialog.locator('.clinic-map')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(map).toBeFocused();
+});
 
 for (const { width, height } of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
   test(`assistant keeps the question and health notice above the fold at ${width}×${height}`, async ({ page }) => {
