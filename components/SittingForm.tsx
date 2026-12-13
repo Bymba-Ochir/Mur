@@ -58,7 +58,7 @@ function AuthenticatedSittingForm() {
   const [phoneHidden, setPhoneHidden] = useState(false);
 
   // Газрын зураг дээр байршил тэмдэглэх + geolocation товч (дүүрэг автоматаар таамаглана)
-  const location = usePetLocation((d) => setDistrict(d));
+  const location = usePetLocation((d) => { if (d) setDistrict(d); });
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);

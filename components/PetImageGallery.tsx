@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { Expand, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLanguage } from '../lib/i18n';
 
@@ -11,8 +12,10 @@ const localPhotoPrefix = process.env.NEXT_PUBLIC_DATABASE_MODE === 'local' && da
   ? `${databaseUrl.replace(/\/$/, '')}/storage/v1/object/public/pet-photos/`
   : null;
 
-export default function PetImageGallery({ images, alt, href, linkLabel }: { images: string[]; alt: string; href?: string; linkLabel?: string }) {
+export default function PetImageGallery({ images, alt, href, linkLabel, expandable = false }: { expandable?: boolean; images: string[]; alt: string; href?: string; linkLabel?: string }) {
   const { t } = useLanguage();
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [enlarged, setEnlarged] = useState(false);
   const photos = [...new Set(images.filter(Boolean))].slice(0, 4);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const active = Math.max(0, photos.indexOf(selectedPhoto || ''));
@@ -20,15 +23,15 @@ export default function PetImageGallery({ images, alt, href, linkLabel }: { imag
   const suppressClickUntil = useRef(0);
   if (!photos.length) return null;
 
-  const imageNodes = photos.map((src, index) => <Image key={src} src={src} alt={`${alt} — ${index + 1} ${t('detail_gallery_image')}`} aria-hidden={index !== active} unoptimized={localPhotoPrefix !== null && src.startsWith(localPhotoPrefix)} fill sizes="(max-width: 900px) 100vw, 620px" className={index === active ? 'active' : ''} />);
+  const imageNodes = photos.map((src, index) => <Image key={src} src={src} alt={`${alt} — ${index + 1} ${t('detail_gallery_image')}`} aria-hidden={index !== active} unoptimized={localPhotoPrefix !== null && src.startsWith(localPhotoPrefix)} fill sizes="(max-width: 900px) 100vw, 670px" className={index === active ? 'active' : ''} />);
 
   const move = (direction: -1 | 1) => setSelectedPhoto(photos[(active + direction + photos.length) % photos.length]);
 
   return <div
     className="gallery"
     onMouseMove={(event) => {
-      if (photos.length < 2 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      if ((event.target as HTMLElement).closest('.arrow')) return;
+      if (viewer.current?.open || photos.length < 2 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if ((event.target as HTMLElement).closest('button')) return;
       const rect = event.currentTarget.getBoundingClientRect();
       const ratio = Math.min(.999, Math.max(0, (event.clientX - rect.left) / rect.width));
       setSelectedPhoto(photos[Math.floor(ratio * photos.length)]);
@@ -62,6 +65,18 @@ export default function PetImageGallery({ images, alt, href, linkLabel }: { imag
       if (event.detail !== 0 && Date.now() < suppressClickUntil.current) { event.preventDefault(); event.stopPropagation(); }
       suppressClickUntil.current = 0;
     }}>{imageNodes}</Link> : imageNodes}
+    {expandable && <>
+      <button type="button" className="expand" aria-label={t('detail_gallery_expand')} aria-haspopup="dialog"
+        onClick={() => { setEnlarged(true); viewer.current?.showModal(); }}><Expand size={20} aria-hidden /></button>
+      <dialog ref={viewer} onClose={() => setEnlarged(false)} aria-label={alt} onClick={event => {
+        if (event.target === event.currentTarget) viewer.current?.close();
+      }}>
+        {enlarged && <Image src={photos[active]} alt={alt} fill sizes="100vw" unoptimized={localPhotoPrefix !== null && photos[active].startsWith(localPhotoPrefix)} />}
+        <button type="button" className="close" aria-label={t('detail_gallery_close')} onClick={() => viewer.current?.close()}>
+          <X size={23} aria-hidden />
+        </button>
+      </dialog>
+    </>}
     {photos.length > 1 && <>
       <button className="arrow previous" type="button" aria-label={t('detail_gallery_previous')} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); move(-1); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
       <button className="arrow next" type="button" aria-label={t('detail_gallery_next')} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); move(1); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -73,6 +88,15 @@ export default function PetImageGallery({ images, alt, href, linkLabel }: { imag
       .gallery :global(.gallery-link) { position: absolute; inset: 0; z-index: 2; }
       .gallery :global(img) { object-fit: cover; opacity: 0; transition: opacity 180ms ease; }
       .gallery :global(img.active) { opacity: 1; }
+      .expand, .close {
+        position:absolute; top:12px; right:12px; z-index:6; display:grid; place-items:center;
+        width:44px; height:44px; color:white; background:rgba(12,17,31,.74); border-radius:50%;
+        border:1px solid rgba(255,255,255,.45); cursor:pointer;
+      }
+      .expand:focus-visible, .close:focus-visible { outline:3px solid white; outline-offset:2px; }
+      dialog { width:96vw; height:94dvh; margin:auto; border:0; padding:0; background:transparent; }
+      dialog::backdrop { background:rgba(8,10,18,.94); }
+      .gallery dialog :global(img) { object-fit:contain; opacity:1; pointer-events:none; }
       .arrow { position: absolute; z-index: 5; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display:grid; place-items:center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(12,17,31,.62); color: #fff; cursor: pointer; transition: background .15s ease, transform .15s ease; }
       .arrow svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
       .arrow:hover { background:rgba(12,17,31,.82); }

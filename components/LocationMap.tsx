@@ -25,6 +25,8 @@ interface LocationMapProps {
   lng?: number | null;
   /** Сонгосон цэг байхгүй үед ашиглах төв; marker үүсгэхгүй. */
   initialCenter?: { lat: number; lng: number } | null;
+  /** A manual district selection changes the view only, never the report pin. */
+  districtCenter?: readonly [number, number] | null;
   /** true бол дарж байршил сонгож болно */
   editable?: boolean;
   markerVariant?: 'default' | 'sighting';
@@ -37,11 +39,13 @@ interface LocationMapProps {
   renderPrivatePhoto?: (id: string, defer: boolean, update: () => void) => ReactNode;
 }
 
-export default function LocationMap({ lat, lng, initialCenter, editable = false, markerVariant = 'default', onPick, label, pins = NO_PINS, focus, renderPrivatePhoto }: LocationMapProps) {
+export default function LocationMap({ lat, lng, initialCenter, districtCenter, editable = false, markerVariant = 'default', onPick, label, pins = NO_PINS, focus, renderPrivatePhoto }: LocationMapProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const markerRef = useRef<import('leaflet').Marker | null>(null);
+  const pickRef = useRef(onPick);
+  useEffect(() => { pickRef.current = onPick; }, [onPick]);
   const LRef = useRef<typeof import('leaflet') | null>(null);
   const overlays = useRef(new Map<string, { marker: Marker; snapshot: string }>());
   const highlightTimers = useRef(new Map<Marker, ReturnType<typeof setTimeout>>());
@@ -91,7 +95,7 @@ export default function LocationMap({ lat, lng, initialCenter, editable = false,
           } else {
             markerRef.current = L.marker([clickLat, clickLng], { icon: mapMarkerIcon(L, markerVariant), alt: label || t('detail_last_seen_loc') }).addTo(map);
           }
-          onPick?.({ lat: clickLat, lng: clickLng });
+          pickRef.current?.({ lat: clickLat, lng: clickLng });
         });
       }
 
@@ -115,7 +119,7 @@ export default function LocationMap({ lat, lng, initialCenter, editable = false,
 
   // Гаднаас (жишээ нь geolocation товч) lat/lng өөрчлөгдөхөд газрын зургийг шинэчилнэ
   useEffect(() => {
-    if (!mapRef.current || !LRef.current) return;
+    if (!ready || !mapRef.current || !LRef.current) return;
     if (lat == null || lng == null) {
       markerRef.current?.remove();
       markerRef.current = null;
@@ -129,7 +133,19 @@ export default function LocationMap({ lat, lng, initialCenter, editable = false,
     } else {
       markerRef.current = L.marker([lat, lng], { icon: mapMarkerIcon(L, markerVariant), alt: label || t('detail_last_seen_loc') }).addTo(mapRef.current);
     }
-  }, [lat, lng, label, markerVariant, t]);
+  }, [ready, lat, lng, label, markerVariant, t]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !districtCenter) return;
+    const center: [number, number] = [...districtCenter];
+    const pin = markerRef.current?.getLatLng();
+    if (pin) {
+      map.fitBounds([[pin.lat, pin.lng], center], { padding: [32, 32], maxZoom: 13, animate: false });
+    } else {
+      map.setView(center, 13, { animate: false });
+    }
+  }, [ready, districtCenter]);
 
   useEffect(() => {
     const map = mapRef.current;

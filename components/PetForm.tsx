@@ -1,7 +1,8 @@
 'use client';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
-import { DISTRICTS } from '../lib/districts';
+import { DISTRICTS, type District } from '../lib/districts';
+import { DISTRICT_COORDS } from '../lib/districtCoords';
 import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
 import Icon from './ui/icons';
@@ -67,8 +68,23 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   });
 
   const photo = usePhotoUpload();
-  const location = usePetLocation();
-  const { coords } = location;
+  const manualDistrict = useRef(false);
+  const [districtView, setDistrictView] = useState<District | null>(null);
+  const location = usePetLocation((district) => {
+    setDistrictView(null);
+    if (manualDistrict.current) return;
+    setForm(current => ({ ...current, district: district ?? '' }));
+    if (district) clearError('district');
+  });
+
+  function selectDistrict(district: District, manual: boolean) {
+    location.cancelLocation();
+    manualDistrict.current = manual;
+    setDistrictView(manual ? district : null);
+    setForm(current => ({ ...current, district }));
+    clearError('district');
+  }
+  const { coords, districtGuess } = location;
 
   useEffect(() => {
     if (!focusRequest) return;
@@ -77,6 +93,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   }, [focusRequest]);
 
   function changeStep(nextStep: number) {
+    if (location.locating) location.cancelLocation();
     setStep(nextStep);
     setFocusRequest({ target: 'heading' });
   }
@@ -87,6 +104,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     setFieldErrors({});
     setSavedPhotoError(false);
     photo.reset();
+    manualDistrict.current = false;
+    setDistrictView(null);
     location.reset();
   }
 
@@ -105,6 +124,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     const needsDistrict = saved.version === 1 && saved.form.district === 'Баянзүрх' && !saved.attempt;
     setForm(needsDistrict ? { ...saved.form, district: '' } : saved.form);
     changeStep(needsDistrict ? Math.min(saved.step, 2) : saved.step);
+    manualDistrict.current = !needsDistrict && Boolean(saved.form.district);
+    setDistrictView(!saved.coords && manualDistrict.current ? saved.form.district || null : null);
     location.setCoords(saved.coords);
     photo.restore(saved.photos);
     submit.restoreAttempt(saved.attempt);
@@ -294,11 +315,20 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             <button type="button" onClick={location.handleUseLocation} disabled={location.locating} className="locate-btn"><Icon name="pin" size={18} />{location.locating ? t('locate_loading') : t('locate_btn')}</button>
 
             <label htmlFor="pet-district">{t('district_label')}</label>
-            <select id="pet-district" name="district" value={form.district} onChange={handleChange} required aria-invalid={Boolean(fieldErrors.district)} aria-describedby={fieldErrors.district ? 'pet-district-error' : undefined}>
+            <select id="pet-district" name="district" value={form.district} onChange={event => selectDistrict(event.target.value as District, true)} required aria-invalid={Boolean(fieldErrors.district)} aria-describedby={fieldErrors.district ? 'pet-district-error' : undefined}>
               <option value="" disabled>{t('form_district_select')}</option>
               {DISTRICTS.map((district) => <option key={district}>{district}</option>)}
             </select>
-            {location.districtGuess && <p className="coordinates">{t('form_district_guess')} {location.districtGuess}</p>}
+            {coords && <div className="district-hint" aria-live="polite">
+              <span>{districtGuess
+                ? <>{t('form_district_guess')} <strong>{districtGuess}</strong>. {t('form_district_check')}</>
+                : t('form_district_unknown')}</span>
+              {districtGuess && districtGuess !== form.district && (
+                <Button variant="secondary" size="sm" onClick={() => selectDistrict(districtGuess, false)}>
+                  {t('form_use_guess')}
+                </Button>
+              )}
+            </div>}
             {fieldErrors.district && <p id="pet-district-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.district}</p>}
 
             <label htmlFor="pet-place">{status === 'lost' ? t('place_label_lost') : t('place_label_found')}</label>
@@ -307,8 +337,10 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             {fieldErrors.place && <p id="pet-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.place}</p>}
 
             <label id="map-label">{t('map_label')} <span className="optional-label">{t('map_optional')}</span></label>
-            <div className="map-wrap" aria-labelledby="map-label"><LocationMap lat={location.coords?.lat} lng={location.coords?.lng} editable onPick={location.setCoords} label={t('map_label')} /></div>
-            {location.coords && <p className="coordinates" aria-live="polite"><Icon name="pin" size={15} />{t('location_coords')}: {location.coords.lat.toFixed(4)}, {location.coords.lng.toFixed(4)}</p>}
+            <div className="map-wrap" aria-labelledby="map-label"><LocationMap lat={location.coords?.lat} lng={location.coords?.lng} districtCenter={districtView ? DISTRICT_COORDS[districtView] : null} editable onPick={location.pickPoint} label={t('map_label')} /></div>
+            {location.coords && <p className="coordinates" aria-live="polite"><Icon name="pin" size={15} />{t('location_coords')}: {location.coords.lat.toFixed(4)}, {location.coords.lng.toFixed(4)}
+              <Button variant="ghost" size="sm" onClick={() => location.setCoords(null)}>{t('form_remove_pin')}</Button>
+            </p>}
           </fieldset>
         )}
 
@@ -395,6 +427,9 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         .pq-match { margin: var(--sp-2) 0 0; }
         .optional-label { color: var(--muted); font-weight: 500; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }
+        .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-sm); }
+        .district-hint span { flex:1 1 170px; }
+        .coordinates { flex-wrap:wrap; }
         .coordinates, .ai-wait { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--text-xs); }
         .field-error, .submit-error { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-2) 0 0; color: var(--alert); font-size: var(--text-sm); font-weight: 600; }
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }

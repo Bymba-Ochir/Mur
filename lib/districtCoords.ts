@@ -1,6 +1,6 @@
 // lib/districtCoords.ts
 // Улаанбаатарын 9 дүүргийн ойролцоо төв координат (маш нарийвчлалтай биш,
-// зөвхөн "Миний байршлыг ашиглах" товчны хувьд хамгийн ойрхон дүүргийг
+// GPS болон газрын зургийн цэгээс хамгийн ойрхон дүүргийг
 // таамаглахад хангалттай). Гадаад API/зардал шаардахгүй, бүрэн клиент талд.
 import { DISTRICTS } from './districts';
 import type { District } from './districts';
@@ -18,7 +18,9 @@ export const DISTRICT_COORDS: Record<District, [number, number]> = {
 };
 
 function distance(a: [number, number], b: [number, number]) {
-  return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
+  // Approximate kilometres at the latitude of the two points.
+  const east = (a[1] - b[1]) * Math.cos((a[0] + b[0]) * Math.PI / 360);
+  return Math.hypot(a[0] - b[0], east) * 111.2;
 }
 
 /**
@@ -36,4 +38,11 @@ export function nearestDistrict(lat: number, lng: number): District {
     }
   }
   return best;
+}
+
+// Proximity is a suggestion, not an administrative boundary. Avoid assigning
+// a Ulaanbaatar district to distant pins or an out-of-town GPS fix.
+export function suggestDistrict(lat: number, lng: number): District | null {
+  const nearest = nearestDistrict(lat, lng);
+  return distance([lat, lng], DISTRICT_COORDS[nearest]) <= 15 ? nearest : null;
 }

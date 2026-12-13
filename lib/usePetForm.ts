@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { compressImage } from './imageCompress';
 import { checkImageContent } from './contentModeration';
-import { nearestDistrict } from './districtCoords';
+import { suggestDistrict } from './districtCoords';
 import { createPetReport } from './petService';
 import { useToast } from '../components/Toast';
 import { useLanguage } from './i18n';
@@ -132,30 +132,48 @@ export function usePhotoUpload() {
 }
 
 // ---------- Байршил: geolocation + ойролцоо дүүрэг ----------
-export function usePetLocation(onDistrictGuess?: (district: District) => void) {
+export function usePetLocation(onDistrictGuess?: (district: District | null) => void) {
   const showToast = useToast();
   const { t } = useLanguage();
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  type Point = { lat: number; lng: number };
+  const [coords, updateCoords] = useState<Point | null>(null);
   const [locating, setLocating] = useState(false);
-  const [districtGuess, setDistrictGuess] = useState<District | null>(null);
+  const request = useRef(0);
+  const districtGuess = coords && suggestDistrict(coords.lat, coords.lng);
+
+  useEffect(() => () => { request.current++; }, []);
+
+  function cancelLocation() {
+    request.current++;
+    setLocating(false);
+  }
+
+  function setCoords(point: Point | null) {
+    cancelLocation();
+    updateCoords(point);
+  }
+
+  function pickPoint(point: Point) {
+    setCoords(point);
+    onDistrictGuess?.(suggestDistrict(point.lat, point.lng));
+  }
 
   function handleUseLocation() {
     if (!navigator.geolocation) {
       showToast(t('location_not_supported'), 'error');
       return;
     }
+    const token = ++request.current;
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (token !== request.current) return;
         const { latitude, longitude } = pos.coords;
-        setCoords({ lat: latitude, lng: longitude });
-        const guessed = nearestDistrict(latitude, longitude);
-        setDistrictGuess(guessed);
-        onDistrictGuess?.(guessed);
-        setLocating(false);
-        showToast(`${t('location_success')} ${guessed}`, 'success');
+        pickPoint({ lat: latitude, lng: longitude });
+        showToast(t('location_point_set'), 'success');
       },
       () => {
+        if (token !== request.current) return;
         setLocating(false);
         showToast(t('location_failed'), 'error');
       }
@@ -164,11 +182,9 @@ export function usePetLocation(onDistrictGuess?: (district: District) => void) {
 
   function reset() {
     setCoords(null);
-    setDistrictGuess(null);
-    setLocating(false);
   }
 
-  return { coords, locating, handleUseLocation, setCoords, districtGuess, reset };
+  return { coords, locating, handleUseLocation, setCoords, pickPoint, cancelLocation, districtGuess, reset };
 }
 
 // ---------- Submit: createPetReport + төлөв ----------

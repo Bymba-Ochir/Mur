@@ -17,7 +17,7 @@ vi.mock('../../lib/usePetDraft', () => ({ usePetDraft: () => ({
 vi.mock('../../lib/usePetForm', () => ({
   TYPE_VALUES: ['Нохой', 'Муур', 'Бусад'],
   usePhotoUpload: () => ({ photoFiles: [], previews: [], compressing: false, handlePhoto: vi.fn(), openFilePicker: vi.fn(), importSavedPhoto: mocks.importPhoto }),
-  usePetLocation: () => ({ coords: null, setCoords: vi.fn() }),
+  usePetLocation: () => ({ coords: null, setCoords: vi.fn(), cancelLocation: vi.fn() }),
   usePetSubmit: ({ form }: { form: Record<string, unknown> }) => {
     mocks.form = form;
     return { submitting: false, statusMsg: '', done: false, error: null, handleSubmit: mocks.submit };
