@@ -9,6 +9,7 @@ import { useAuth } from '../../../lib/useAuth';
 import { relativeTime } from '../../../lib/relativeTime';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import ListingPoster from '../../../components/poster/ListingPoster';
 import ShareButtons from '../../../components/ShareButtons';
 import PetSightingsMap from '../../../components/PetSightingsMap';
 import type { LocationMapFocus } from '../../../components/LocationMap';
@@ -243,6 +244,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
       <section className="detail-section share-section" aria-labelledby="pet-share-heading">
         <div className="section-heading"><div><h2 id="pet-share-heading">{t('detail_share_heading')}</h2><p>{t('detail_share_hint')}</p></div></div>
         <ShareButtons url={url} title={title} />
+        <ListingPoster pet={pet} english={lang === 'en'} />
         <ReportButton petId={pet.id} />
       </section>
 
