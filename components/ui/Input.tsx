@@ -22,13 +22,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {error && <span className="error" id={`${id}-error`} role="alert">{error}</span>}
       <style jsx>{`
         .field-wrap { display: flex; flex-direction: column; gap: var(--sp-1); width: 100%; }
-        label { font-size: var(--text-xs); font-weight: 600; color: var(--primary); }
+        label { font-size: var(--text-xs); font-weight: 600; color: var(--field-label); }
         .field-base {
           width: 100%; min-height: var(--touch-target);
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--border-subtle); border-radius: var(--r-md);
+          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -37,10 +37,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           border-color: var(--border-focus);
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
         }
-        .field-base.has-error { border-color: var(--alert); }
+        .field-base.has-error { border-color: var(--danger); }
         .field-base.has-error:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--alert) 18%, transparent); }
-        .hint { font-size: var(--text-xs); color: var(--text-tertiary); }
-        .error { font-size: var(--text-xs); color: var(--alert); font-weight: 500; }
+        .hint { font-size: var(--text-xs); color: var(--text-secondary); }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
       `}</style>
     </div>
   );
@@ -62,13 +62,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       {error && <span className="error" id={`${id}-error`} role="alert">{error}</span>}
       <style jsx>{`
         .field-wrap { display: flex; flex-direction: column; gap: var(--sp-1); width: 100%; }
-        label { font-size: var(--text-xs); font-weight: 600; color: var(--primary); }
+        label { font-size: var(--text-xs); font-weight: 600; color: var(--field-label); }
         .field-base {
           width: 100%; min-height: var(--touch-target);
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--border-subtle); border-radius: var(--r-md);
+          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -76,9 +76,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           outline: none; border-color: var(--border-focus);
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
         }
-        .field-base.has-error { border-color: var(--alert); }
-        .hint { font-size: var(--text-xs); color: var(--text-tertiary); }
-        .error { font-size: var(--text-xs); color: var(--alert); font-weight: 500; }
+        .field-base.has-error { border-color: var(--danger); }
+        .hint { font-size: var(--text-xs); color: var(--text-secondary); }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
       `}</style>
     </div>
   );
@@ -98,13 +98,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       {error && <span className="error" id={`${id}-error`} role="alert">{error}</span>}
       <style jsx>{`
         .field-wrap { display: flex; flex-direction: column; gap: var(--sp-1); width: 100%; }
-        label { font-size: var(--text-xs); font-weight: 600; color: var(--primary); }
+        label { font-size: var(--text-xs); font-weight: 600; color: var(--field-label); }
         .field-base {
           width: 100%; min-height: 90px; resize: vertical;
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--border-subtle); border-radius: var(--r-md);
+          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -112,9 +112,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           outline: none; border-color: var(--border-focus);
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
         }
-        .field-base.has-error { border-color: var(--alert); }
-        .hint { font-size: var(--text-xs); color: var(--text-tertiary); }
-        .error { font-size: var(--text-xs); color: var(--alert); font-weight: 500; }
+        .field-base.has-error { border-color: var(--danger); }
+        .hint { font-size: var(--text-xs); color: var(--text-secondary); }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
       `}</style>
     </div>
   );

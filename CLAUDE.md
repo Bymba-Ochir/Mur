@@ -1,93 +1,76 @@
-# МӨР — Claude Code заавар
+# МӨР · Claude Code-д зориулсан заавар
 
-## Төсөл
+МӨР нь Монголд алдсан, олдсон амьтны мэдээллийг нэг дор цуглуулж, эзнийг нь олоход тусалдаг PWA. Эзэн зар тавина → хүмүүс холбоос эсвэл QR постер хуваалцана → харсан хүн мэдээлнэ → эзэн холбогдож зарыг хаана. Мөн үрчлүүлэх, асрах, эмнэлэг хайх, эрүүл мэндийн бүртгэл, чат, AI зөвлөхтэй.
 
-МӨР бол Монголын гэрийн тэжээвэр амьтантай холбоотой вэб платформ:
-алдсан/олдсон амьтан хайх, үрчлүүлэх, эрүүл мэндийн бүртгэл, мал эмнэлэг,
-AI зөвлөх, асрах үйлчилгээ.
+## Шинэ чат эхлэхэд
 
-## Технологи
+1. Хэрэглэгчид монголоор хариул. Код, файл, алдааны текст, командын эх хэлбэрийг хадгал.
+2. Энэ репогийн [AGENTS.md](AGENTS.md), [одоогийн төлөв](PROJECT_STATUS.md), холбогдох код ба тестийг унш. Энэ компьютер дээрх үндсэн репо `D:\Mur\mur-mvp`. OneDrive доторх ChatGPT/Mur хавтас өмнөх судалгаа, түр хуулбаруудыг хадгалдаг.
+3. Одоогийн branch, HEAD, remote, staged, tracked болон шинэ файлуудыг тулга. Өмнөх ажил, хэрэглэгчийн засварыг хадгал. Хуучин ZIP, SQL, скриптээр сүүлийн хувилбарыг дарж болохгүй.
+4. [ROADMAP.md](ROADMAP.md) нь ажлын санал, [CHANGELOG.md](CHANGELOG.md) нь түүх. Зөвхөн хэрэглэгчийн одоогийн даалгаврыг хэрэгжүүл. Өмнөх чатын push, deploy хүсэлтийг давтаж гүйцэтгэхгүй.
 
-- **Next.js 16** (App Router) + **React 19** — PWA, React Native үе шат 2-т
-- **Supabase** — DB + Auth + Storage (үнэгүй tier, карт шаардагүй)
-- **TypeScript** — бүх эх код .ts/.tsx (JS→TS миграци дууссан)
-- **Leaflet** — газрын зураг (client-only dynamic import)
-- **Vitest + Playwright** — тест
+Хэрэв хэрэглэгч «өмнөх чатаа уншаад ойлго» гэвэл эхлээд төлөвийг тулгаж, нийтлэгдсэн хувилбар, локал ажил, үлдсэн асуудал, дараагийн нэг алхмыг монголоор хэл. Хэрэглэгч шинэ өөрчлөлт хүсээгүй бол өмнөх ажлыг дахин ажиллуулахгүй. Хөгжүүлэлт үргэлжлүүлэх даалгавар хамт ирсэн бол тэр хүрээнд ажилла.
 
-## Код бичих дүрэм
+Энэ Windows компьютер дээрх дэлгэрэнгүй чатын заавар `%USERPROFILE%\OneDrive\Бичиг баримтууд\ChatGPT\Mur\MUR-CLAUDE-HANDOFF.md` дотор бий. Үүнд өмнөх commit, шалгалт, Figma, туршилтын материалын холбоосууд багтсан. Уг хавтас нь репогийн гадна байдаг. Хандах боломжгүй үед дээр дурдсан репогийн баримтуудыг ашигла.
 
-### TS import
+## Claude Code-ийн дөрвөн команд
+
+Репогийн үндсэн хавтсыг Claude Code-д нээгээд хүссэн командаа бич. Ард нь шалгах хуудас, урсгал эсвэл өөрчлөлтийн нэр нэмж болно.
+
+| Жишээ | Ямар үр дүн өгөх вэ |
+|---|---|
+| [`/mur-check`](.claude/skills/mur-check/SKILL.md) | Migration, npm audit, typecheck, lint, Vitest, build-ийг шалгана. Хүрээ зааж өгвөл тухайн хэсгийн тестийг сонгоно. |
+| [`/mur-review /clinics`](.claude/skills/mur-review/SKILL.md) | Локал хуудасны гар утас, таблет, компьютерийн харагдац, гарын удирдлага, өнгө, хэлний зөрүүг давтах алхамтай тайлагнана. |
+| [`/mur-release`](.claude/skills/mur-release/SKILL.md) | Нийтлэхэд бэлэн эсэх, дутуу шалгалт, буцааж сэргээх хувилбарыг үнэлнэ. Commit, push, deploy хийхгүй. |
+| [`/mur-update`](.claude/skills/mur-update/SKILL.md) | Бодит өөрчлөлт, тестийн дүнд үндэслэн төлөв, түүх болон холбогдох баримтыг шинэчилнэ. |
+
+Шинэ чатад зөвхөн танилцах бол «`CLAUDE.md`, `PROJECT_STATUS.md`-ийг унш. Сүүлийн нийтлэгдсэн хувилбар, локал өөрчлөлт, шалгаагүй зүйл, эхний нэг алхмыг монголоор хэл. Файл бүү өөрчил» гэж эхэлж болно.
+
+## Кодын зам
+
+| Ажил | Эхэлж харах газар |
+|---|---|
+| Нүүр, форм, загвар | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), `app/HomePage.tsx`, `components/ui/`, `app/globals.css` |
+| Нэвтрэлт ба буцах зам | `components/LoginModal.tsx`, `lib/authReturnPath.ts`, `app/auth/complete/page.tsx` |
+| Алдсан, олсон зар | `components/PetForm.tsx`, `lib/usePetForm.ts`, `lib/usePetDraft.ts`, `lib/petService.ts` |
+| Газрын зураг, дүүрэг | `lib/districtCoords.ts`, `components/LocationMap.tsx`, `components/ClinicMap.tsx` |
+| Хайлт ба зургаар тааруулах | `app/listings/page.tsx`, `lib/listingPhotoMatch.ts`, `lib/listingPosition.ts`, `lib/petImageJobs.ts` |
+| Зар, постер, «Би харсан» | `app/pets/[id]/PetDetailClient.tsx`, `components/poster/`, `lib/useSightingFeed.ts`, `app/api/sightings/guest/` |
+| Эрх, DB, сервер | `lib/serverAuth.ts`, `lib/supabaseClient.ts`, `lib/databaseSafety.cjs`, `supabase/migrations/` |
+
+## Хөгжүүлэх зарчим
+
+- Node 24, Next.js 16 App Router, React 19, TypeScript. Код өөрчлөхөөс өмнө тухайн хувилбарын `node_modules/next/dist/docs/` дахь хамаарах зааврыг унш. Динамик route-д `params: Promise<{ id: string }>` тул `await params` хэрэглэ.
+- Одоо байгаа hook, service, form, validation-ийг ашигла. Асуудалтай query-г олж, үр дүнг бага багаар ачаал. Бусдын хийж буй `lib/` файлыг дарж бичихгүй, давхардсан service үүсгэхгүй. CRUD хийхээс өмнө `createPetReport`, `createAdoption`, `createSittingListing`-ийг шалга.
+- `District`, `DISTRICTS`-ийг `lib/districts.ts`-оос, `PetType`, `SittingPetType`-ийг `lib/types.ts`-оос импортол. Формын string утгыг зөвшөөрөгдсөн сонголттой тулга. DB-д дүүрэг, амьтны төрлийг монголоор хадгал.
+- `lib/i18n.tsx`-ийн MN, EN түлхүүрийг хамт нэм. `TranslationKey = keyof typeof MN`. UI-д `useLanguage()` ба `t()` хэрэглэ. Алдаанд `getErrorMessage(err)`, мэдэгдэлд `useToast()` ашигла.
+- Leaflet-ийг клиент дээр динамикаар ачаал. Зурагт `next/image`, тохирсон sizes, upload хийхийн өмнө `compressImage()` хэрэглэ. SSR render-д `localStorage`, `Date.now()`, `new Date()`, `Math.random()`, `window.matchMedia`-аас хамаарсан HTML бүү үүсгэ. Хөтчийн төлөвт effect эсвэл `useSyncExternalStore` ашигла.
+- Хэрэглэгчийн ID, эзэмшил, админ эрх, төлбөрийн төлөвийг сервер ба RLS-ээр баталгаажуул. Давхар хүсэлт, зэрэгцээ бичилтээс хамгаалдаг idempotency key, transaction, lock, unique constraint, RPC-ийг хэвээр хадгал. Зочны нарийн байршил, цаг, нууц зураг болон нуусан утсыг нийтийн API-д гаргахгүй.
+
+## Локал өгөгдөл
+
+- Локал dev, build, test, backup, migration зөвхөн API `127.0.0.1:54321`, Postgres `127.0.0.1:54322` ашиглана. Локал DB асахгүй бол hosted DB рүү шилжихгүй. Бэлэн Supabase factory болон хаягийн хамгаалалтыг ашигла. `--linked`, remote URL, production өгөгдөл татахыг хориглоно.
+- [Локал орчин](docs/LOCAL-DATABASE.md) ба [migration дүрэм](docs/DATABASE.md)-ийг дага. Шинэ schema, RPC, RLS, trigger, index, constraint, лавлах өгөгдөл бүрийг `npm run db:new -- change_name`-аар шинэ migration болго. Хэрэглэсэн migration, `supabase/legacy/`-г өөрчлөхгүй.
+- `npm run db:check` ажиллуул. Schema өөрчлөгдвөл устгаж болох цэвэр локал DB дээр `npm run db:reset` → `npm run db:test`. Хэрэглэж байгаа DB-г шууд reset хийхгүй. Production SQL-ийг автоматаар ажиллуулахгүй. Шаардлагатай дараалал, нийцэл, шалгах үр дүнг тусад нь бич.
+- `.env.local`, түлхүүр, token, backup, хувийн мэдээллийг Git, лог, хариунд оруулахгүй. Орчны нэрсийг [ENVIRONMENT.md](docs/ENVIRONMENT.md)-ээс хар. Groq нь AI зөвлөхийн нэмэлт тохиргоо.
+
+## Дуусгахын өмнө
+
+Зорилтот тестээ хий. Commit, push хийхийн өмнө дараах дөрвөн шалгалт **бүгд тэнцэнэ**. Шууд хуулж ажиллуулах PowerShell команд өг. Хэрэглэгчид өгөх скриптэд `git status`, `git diff` оруулахгүй.
+
+```powershell
+npm.cmd run typecheck
+if ($LASTEXITCODE -ne 0) { throw 'Typecheck failed' }
+npm.cmd run lint
+if ($LASTEXITCODE -ne 0) { throw 'Lint failed' }
+npm.cmd test
+if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+npm.cmd run build
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 ```
-import type { District } from '../lib/districts';   ← ЗӨВ
-import type { District } from '../lib/types';         ← БУРУУ (re-export хийгээгүй)
-```
-- `District` зөвхөн `lib/districts.ts`-оос import хийнэ (types.ts-д зөвхөн import, re-export алга)
-- `PetType`, `SittingPetType` зэрэг type-уудыг `lib/types`-оос импортлоно
-- `DISTRICTS` массивийг `lib/districts`-оос импортлоно
 
-### i18n (хэл солилт)
-- Бүх текстийг `lib/i18n.tsx`-ийн MN блокт нэмнэ
-- Дараа нь заавал EN блокт хөрвүүлнэ (MN+EN хамт)
-- `TranslationKey = keyof typeof MN` — шинэ түлхүүр нэмэхэд энэ төрөл автоматаар шинэчлэгдэнэ
-- Хуудсанд `const { t } = useLanguage()` ашиглах, шууд текст бичихгүй
-
-### DB утгууд
-- DB-д хадгалагдах утгууд (District, PetType гэх мэт) **Монгол хэвээр** байна
-- Зөвхөн харагдац (UI) дээр `t()` ашиглан орчуулна
-- Form-д `e.target.value as PetType` гэх cast хэрэгтэй (string → Mongolian union)
-
-### Зураг
-- Leaflet-ийг `import('leaflet')` динамикаар ачаалах (client-only)
-- `next/image` ашиглах (WebP, responsive sizes, lazy-load)
-- Зураг upload-аас өмнө `compressImage()`-ээр шахах
-
-### Алдаа барих
-- `getErrorMessage(err)` (lib/utils.ts) — unknown catch err-д ашиглах
-- Toast: `useToast()` hook ашиглах (alert()-ийн оронд)
-
-## Тест
-
-```bash
-npm run typecheck   # tsc --noEmit
-npm run lint        # ESLint
-npm test            # vitest (unit + component)
-npm run test:e2e    # Playwright (dev server шаардлагатай)
-```
-
-## Үүсгэх зүйлс
-
-- `createSittingListing`, `createPetReport`, `createAdoption` гэх мэт CRUD функцууд
-- RLS өөрчлөлтийг [шинэ migration](docs/DATABASE.md)-аар хийнэ. Өмнөх SQL файлыг засахгүй.
-- Vercel cron job — `vercel.json`-д бүртгэгдсэн `/api/vaccine-reminders`
-
-## Хийхгүй зүйлс
-
-- `localStorage`-ийг render path дээр `typeof window`-тэй хамт ашиглахгүй (hydration error)
-- `Date.now()`, `Math.random()`, `new Date()` render path дээр ашиглахгүй
-- `window.matchMedia`-ийг render path дээр шууд шалгахгүй (`useSyncExternalStore` ашиглах)
-- Бусад хүний `lib/` файлуудыг өөрчлөхгүй (адил файлууд бий болохоос сэргийлэх)
-
-## Deploy
-
-- **Vercel** — автомат deploy (main руу push → deploy)
-- `.env.local` дахь нууцуудыг GitHub-д бүү оруул
-- `GROQ_API_KEY` — сонголттой (AI зөвлөхийн Groq)
-- `NEXT_PUBLIC_SUPABASE_URL/ANON_KEY` — заавал
-
-## Next.js 16 анхааруулга
-
-Энэ хувилбар нь standard Next.js-ээс ялгаатай — `params` нь Promise байна:
-```tsx
-// ЗӨВ (Next.js 16)
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-}
-
-// БУРУУ (Next.js 14)
-export default function Page({ params }: { params: { id: string } }) {
-  const { id } = params;
-}
-```
-`node_modules/next/dist/docs/` дээрх зааврыг уншиж, deprecation-ийг анхаар.
-
-[Frontend redesign-ийн түүхэн төлөвлөгөө](docs/archive/FRONTEND-REDESIGN-PLAN.md).
+- Аль нэг шалгалт унавал commit, push хийхгүй. Алдаа, хамрах хүрээг тэмдэглэ. Засвар хийвэл дахин шалга. UI-д `npm run test:e2e` болон [туршилтын матриц](docs/TESTING.md)-ыг ашигла. CI-д нэмэлтээр dependency audit, migration түүх, цэвэр DB, SQL, E2E шалгадаг. Нэг локал сан дээр E2E-г дараалан ажиллуулахад 429 гарвал [давтан шалгалтын зааврыг](docs/TESTING.md) дага. Хязгаар болон тестийн хүлээлтийг хэвээр хадгал.
+- Ажил дуусахад [PROJECT_STATUS.md](PROJECT_STATUS.md)-ийн төлөв, бодитоор хийсэн шалгалт, үлдсэн ажлыг шинэчил. Хэрэглэгчид нөлөөлөх өөрчлөлтийг [CHANGELOG.md](CHANGELOG.md)-ийн нийтлээгүй хэсэгт оруул. Эрэмбэ өөрчлөгдвөл [ROADMAP.md](ROADMAP.md), токен эсвэл UI дүрэм өөрчлөгдвөл [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)-ийг дагуулж зас.
+- Шууд нийтлэх хүсэлт ирсэн үед зөвхөн тухайн даалгаврын файлыг сонго. `main` руу push хийхэд Vercel deploy эхэлдэг. GitHub CI, Vercel, `/api/health`-ийн `version` ба `checks.database`, өөрчилсөн хэрэглэгчийн урсгалыг тус тусад нь шалга. Cron замууд `vercel.json` дотор бий.
+- Production тасарвал хамгийн сүүлийн DB-тэй нийцтэй, ажиллаж байсан хувилбарыг сэргээхийг түрүүлж үз. [Буцаах заавар](docs/DEPLOYMENT.md)-ыг дага. ZIP хүсвэл зөвхөн шинэ, өөрчлөгдсөн файлыг репотой ижил замаар өг. Гадуур нь `Mur-main/` хавтас үүсгэхгүй.
+- Өөрчлөлт, тестийн тоо, шалгаагүй зүйл, дараагийн алхмыг монголоор товч тайлагна. Өмнөх [дизайны төлөвлөгөө](docs/archive/FRONTEND-REDESIGN-PLAN.md)-г түүхэн лавлагаа болгон ашигла.

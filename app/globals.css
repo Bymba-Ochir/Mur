@@ -37,7 +37,7 @@
 
 /* ═══════════════════════════════════════════════════════
    МӨР — Design tokens: Indigo / Coral / Sky
-   Dark by default. Light override via [data-theme="light"].
+   Light by default. Dark override via [data-theme="dark"].
    ═══════════════════════════════════════════════════════ */
 :root {
   --brand-primary: #625BF6;
@@ -90,6 +90,13 @@
   --border-subtle: rgba(23, 26, 43, 0.08);
   --border-strong: rgba(23, 26, 43, 0.16);
   --border-focus: #625BF6;
+  --field-border: #858A9C;
+  --field-label: var(--primary-dark);
+  --danger: var(--alert-deep);
+  --alert-bg: rgba(217, 72, 95, 0.09);
+  --font-heading: var(--font-display);
+  --surface-subtle: var(--surface-3);
+  --text: var(--text-primary);
 
   /* ── Glassmorphism ── */
   --glass-bg: rgba(255, 255, 255, 0.85);
@@ -194,6 +201,12 @@
   --border-subtle: rgba(183, 188, 196, 0.14);
   --border-strong: rgba(183, 188, 196, 0.28);
   --border-focus: #8178F7;
+  --field-border: var(--text-tertiary);
+  --field-label: var(--primary-light);
+  --danger: var(--alert-light);
+  --alert-bg: rgba(232, 122, 138, 0.12);
+  --surface-subtle: var(--surface-3);
+  --text: var(--text-primary);
 
   --glass-bg: rgba(23, 28, 39, 0.78);
   --glass-border: rgba(183, 188, 196, 0.14);

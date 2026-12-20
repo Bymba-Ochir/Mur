@@ -8,7 +8,7 @@ on:
 
 env:
   # Mur uses CPU inference on the server, so Linux CI does not need the CUDA binaries.
-  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+  ONNXRUNTIME_NODE_INSTALL: skip
 
 jobs:
   quality:

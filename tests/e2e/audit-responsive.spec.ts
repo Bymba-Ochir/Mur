@@ -409,13 +409,25 @@ for (const { width, height } of [
     if (width === 390) {
       await page.keyboard.press('Enter');
       await expect(popup.getByText(name, { exact: true })).toBeVisible();
-      await dismiss.press('Enter');
+      await expect(dismiss).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(popup).toHaveCount(0);
       await expect(clinicMarker).toBeFocused();
+
+      const otherName = await map.locator('img.leaflet-marker-icon').evaluateAll((markers, name) =>
+        markers.map(marker => marker.getAttribute('alt')).find(alt => alt && alt !== name), name);
+      expect(otherName).toBeTruthy();
+      const otherMarker = map.getByAltText(otherName!, { exact: true });
+      await otherMarker.press('Enter');
+      await expect(popup).toHaveCount(1);
+      await expect(popup.getByText(otherName!, { exact: true })).toBeVisible();
+      await expect(dismiss).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(otherMarker).toBeFocused();
     }
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(clinic.getByRole('button', { name: 'Сонгосон эмнэлэг' })).toBeFocused();
+    await expect(clinic.getByRole('button', { name: width === 390 ? 'Газрын зураг дээр харах' : 'Сонгосон эмнэлэг' })).toBeFocused();
   });
 }
 

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useEffectEvent, useRef } from 'react';
-import type { PopupEvent } from 'leaflet';
+import type { LeafletKeyboardEvent, PopupEvent } from 'leaflet';
 import type { MappedVetClinic } from '../lib/types';
 import { addMapTiles, mapMarkerIcon } from '../lib/leafletMap';
 import { useLanguage } from '../lib/i18n';
@@ -30,6 +30,7 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
 }) {
   const { lang, t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null); const mapRef = useRef<ReturnType<typeof import('leaflet').map> | null>(null); const leafletRef = useRef<typeof import('leaflet') | null>(null); const layerRef = useRef<ReturnType<typeof import('leaflet').layerGroup> | null>(null);
+  const focusPopupForClinic = useRef<string | null>(null);
 
   const syncControlLabels = useEffectEvent(() => {
     const container = containerRef.current;
@@ -63,8 +64,14 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
       if (points.length) map.fitBounds(points, { padding: [24, 24], maxZoom: 14, animate: false });
     }
 
+    const focusSelectedPopup = focusPopupForClinic.current !== null && focusPopupForClinic.current === selectedId;
+    focusPopupForClinic.current = null;
     layer.clearLayers();
-    renderMarkers(leaflet, layer, clinics, selectedId, onSelect, userCoords, popupDimensions(map.getSize(), inDialog), userLocationLabel);
+    renderMarkers(leaflet, layer, clinics, selectedId, onSelect && (id => {
+      // Selection redraws the markers, so focus the replacement popup.
+      focusPopupForClinic.current = id;
+      onSelect(id);
+    }), userCoords, popupDimensions(map.getSize(), inDialog), focusSelectedPopup, userLocationLabel);
   });
 
   useEffect(() => {
@@ -109,7 +116,7 @@ export default function ClinicMap({ clinics, selectedId, userCoords, onSelect, l
   `}</style></div>;
 }
 
-function renderMarkers(leaflet: typeof import('leaflet'), layer: ReturnType<typeof import('leaflet').layerGroup>, clinics: MappedVetClinic[], selectedId: string | null | undefined, onSelect: ((id: string) => void) | undefined, userCoords: [number, number] | null | undefined, popupOptions: import('leaflet').PopupOptions, userLocationLabel = 'Your location') {
+function renderMarkers(leaflet: typeof import('leaflet'), layer: ReturnType<typeof import('leaflet').layerGroup>, clinics: MappedVetClinic[], selectedId: string | null | undefined, onSelect: ((id: string) => void) | undefined, userCoords: [number, number] | null | undefined, popupOptions: import('leaflet').PopupOptions, focusSelectedPopup: boolean, userLocationLabel = 'Your location') {
   for (const clinic of clinics) {
     const marker = leaflet.marker([clinic.location.lat, clinic.location.lng], { icon: mapMarkerIcon(leaflet), alt: clinic.name }); const popup = document.createElement('div');
     const title = document.createElement('strong'); title.textContent = clinic.name; const address = document.createElement('p'); address.textContent = clinic.address; const services = document.createElement('small'); services.textContent = clinic.services.join(', ');
@@ -120,9 +127,22 @@ function renderMarkers(leaflet: typeof import('leaflet'), layer: ReturnType<type
       // Run before Leaflet removes the focused close control.
       popup.getElement()?.querySelector('.leaflet-popup-close-button')?.addEventListener('click', focusMarker, true);
     });
-    if (onSelect) marker.on('click', () => onSelect(clinic.id));
+    const focusPopupClose = () => marker.getPopup()?.getElement()
+      ?.querySelector<HTMLElement>('.leaflet-popup-close-button')?.focus({ preventScroll: true });
+    const handleMarkerActivation = () => {
+      if (!marker.isPopupOpen()) return;
+      if (onSelect && clinic.id !== selectedId) onSelect(clinic.id);
+      else focusPopupClose();
+    };
+    marker.on('click', handleMarkerActivation);
+    marker.on('keypress', ({ originalEvent }: LeafletKeyboardEvent) => {
+      if (originalEvent.key === 'Enter') handleMarkerActivation();
+    });
     marker.addTo(layer);
-    if (clinic.id === selectedId) marker.openPopup();
+    if (clinic.id === selectedId) {
+      marker.openPopup();
+      if (focusSelectedPopup) focusPopupClose();
+    }
   }
   if (userCoords) {
     leaflet.circleMarker(userCoords, { radius: 7, color: '#625BF6', fillColor: '#625BF6', fillOpacity: .82, weight: 2 }).addTo(layer).bindPopup(userLocationLabel, popupOptions);

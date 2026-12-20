@@ -31,7 +31,7 @@ export default function Home() {
             <Button as="link" href="/report-lost" variant="primary">
               <Icon name="pin" size={18} />{t('hero_action_lost')}
             </Button>
-            <Button as="link" href="/report-found" variant="ghost">
+            <Button as="link" href="/report-found" variant="secondary">
               <Icon name="paw" size={18} />{t('hero_action_found')}
             </Button>
             <Button as="link" href="/listings" variant="ghost" className="hero-search">
@@ -174,7 +174,7 @@ export default function Home() {
           min-height: max(48px, var(--touch-target));
           padding: 8px 12px;
           border: 1px solid var(--border-subtle);
-          border-radius: 10px;
+          border-radius: var(--r-sm);
           background: var(--surface-2);
           color: var(--text-primary);
           box-shadow: none;
@@ -210,7 +210,7 @@ export default function Home() {
           color: var(--home-link);
           background: var(--surface-2);
           border: 1px solid var(--home-link);
-          border-radius: 10px;
+          border-radius: var(--r-sm);
           font-size: var(--text-sm);
           font-weight: 650;
           cursor: pointer;

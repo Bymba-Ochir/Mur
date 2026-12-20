@@ -68,20 +68,33 @@ test('clinic sidebar fits short desktop screens without an inner scrollbar', asy
   }
 });
 
-test('clinic map scrolls normally above results on tablet', async ({ page }) => {
-  for (const width of [1100, 768]) {
+test('tablet map opens on demand and becomes a sidebar above 1100px', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
+  const sidebar = page.locator('.map-panel');
+
+  for (const width of [768, 1100]) {
     await page.setViewportSize({ width, height: 844 });
-    await openClinics(page);
-    const panel = page.locator('.map-panel');
-    const initial = await panel.evaluate(element => element.getBoundingClientRect().toJSON());
-    const listTop = await page.locator('.clinic-results').evaluate(element => element.getBoundingClientRect().top);
-    expect(initial.bottom).toBeLessThanOrEqual(listTop);
-    await page.evaluate(y => window.scrollTo(0, y + 300), initial.top);
-    await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().top + window.scrollY)).toBeCloseTo(initial.top, 0);
-    expect(await panel.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(0);
-    expect(await panel.evaluate(element => getComputedStyle(element).position)).toBe('static');
+    await page.goto('/clinics');
+    await expect(toggle).toBeVisible();
+    await expect(page.locator('.clinic-results')).toBeVisible();
+    await expect(sidebar).toHaveCount(0);
+    await expect(page.locator('.clinic-map')).toHaveCount(0);
+    await toggle.click();
+    await expect(dialog.locator('.leaflet-control-zoom-in')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(toggle).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   }
+
+  // The same page should switch layouts on resize, without needing a reload.
+  await page.setViewportSize({ width: 1101, height: 844 });
+  await expect(toggle).toHaveCount(0);
+  await expect(sidebar.locator('.leaflet-control-zoom-in')).toBeVisible();
+  await expect(sidebar).toHaveCSS('position', 'sticky');
+  await expect(page.locator('.clinic-map')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 
 test('clinic search leads directly to results and opens the map on request on phones', async ({ page }) => {

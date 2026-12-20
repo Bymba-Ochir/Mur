@@ -55,18 +55,22 @@
     "supabase": "2.122.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^4.1.12"
   },
   "overrides": {
     "@huggingface/transformers": {
-      "sharp": "$sharp"
+      "sharp": "$sharp",
+      "onnxruntime-node": {
+        ".": "1.22.0",
+        "adm-zip": "0.6.1"
+      }
     },
     "@sentry/bundler-plugins": {
-      "glob": "14.0.3"
+      "glob": "14.0.9"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.19"
     }
   }
 }

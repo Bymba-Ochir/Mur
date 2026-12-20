@@ -24,3 +24,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Validate migrations against a fresh local DB (`db:reset`, `db:test`). Do not
   replay the imported history on the existing production database. Production
   baseline reconciliation and SQL execution are separate manual work.
+
+## Mur project handoff
+
+Read [PROJECT_STATUS.md](PROJECT_STATUS.md) at the start of project work. Preserve unrelated local edits.
+After a change, refresh the verified status and record user-visible changes in [CHANGELOG.md](CHANGELOG.md).
+Update [ROADMAP.md](ROADMAP.md) when priorities change and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) when UI conventions change.
+Keep user-facing explanations in Mongolian.

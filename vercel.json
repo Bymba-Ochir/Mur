@@ -1,5 +1,5 @@
 {
-  "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip npm ci",
   "crons": [
     {
       "path": "/api/background-jobs",

@@ -13,7 +13,21 @@
 # Claude Code — хувийн тохиргоо, API key агуулж болно
 .claude/settings.json
 .claude/settings.local.json
-/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/mur-check/
+/.claude/skills/mur-check/*
+!/.claude/skills/mur-check/SKILL.md
+!/.claude/skills/mur-review/
+/.claude/skills/mur-review/*
+!/.claude/skills/mur-review/SKILL.md
+!/.claude/skills/mur-release/
+/.claude/skills/mur-release/*
+!/.claude/skills/mur-release/SKILL.md
+!/.claude/skills/mur-update/
+/.claude/skills/mur-update/*
+!/.claude/skills/mur-update/SKILL.md
 
 # backup файлууд (auth.users имэйл зэрэг PII агуулж болно)
 /backups/
