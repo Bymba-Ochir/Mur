@@ -26,6 +26,7 @@ export type SightingsFormHandle = { open: () => void };
 type MapPoint = { lat: number; lng: number };
 type SightingFeedProps = {
   petId: string;
+  resolved: boolean;
   guestSiteKey?: string;
   initialCenter?: MapPoint | null;
   feed: SightingFeed;
@@ -47,7 +48,7 @@ export default function SightingsList(props: SightingFeedProps) {
   return <SightingFormAndList key={props.petId} {...props} />;
 }
 
-function SightingFormAndList({ petId, guestSiteKey, initialCenter, feed, onShowOnMap, ownerPanel, ref }: SightingFeedProps) {
+function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, feed, onShowOnMap, ownerPanel, ref }: SightingFeedProps) {
   const showToast = useToast();
   const { t, lang } = useLanguage();
   const { user } = useAuth();
@@ -71,6 +72,7 @@ function SightingFormAndList({ petId, guestSiteKey, initialCenter, feed, onShowO
   const formRef = useRef<HTMLFormElement>(null);
 
   function openForm() {
+    if (resolved) return false;
     if (!user && !guest) {
       showToast(t('sightings_login'), 'error');
       return false;
@@ -135,7 +137,7 @@ function SightingFormAndList({ petId, guestSiteKey, initialCenter, feed, onShowO
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting || preparingPhoto || !message.trim() || (!user && (!guest || !challengeToken))) return;
+    if (resolved || submitting || preparingPhoto || !message.trim() || (!user && (!guest || !challengeToken))) return;
     if (Boolean(observedAt.date) !== Boolean(observedAt.time)) {
       showToast(t('date_time_incomplete'), 'error');
       return;
@@ -190,14 +192,16 @@ function SightingFormAndList({ petId, guestSiteKey, initialCenter, feed, onShowO
         <h2 id="sightings-heading">
           {t('sightings_title')} ({sightings.length}{hasMore ? '+' : ''})
         </h2>
-        <button
-          onClick={toggleForm}
-          className="sighting-toggle"
-          aria-expanded={showForm && !showInbox}
-          aria-controls="sighting-form"
-        >
-          {showForm && !showInbox ? t('sightings_close') : t('sightings_add')}
-        </button>
+        {!resolved && (
+          <button
+            onClick={toggleForm}
+            className="sighting-toggle"
+            aria-expanded={showForm && !showInbox}
+            aria-controls="sighting-form"
+          >
+            {showForm && !showInbox ? t('sightings_close') : t('sightings_add')}
+          </button>
+        )}
       </div>
 
       {ownerPanel && <div className="sighting-views" role="group" aria-label={t('sightings_views_label')}>
@@ -211,7 +215,7 @@ function SightingFormAndList({ petId, guestSiteKey, initialCenter, feed, onShowO
 
       {loadError && <div role="alert" className="sighting-error"><Icon name="alert" size={16} aria-hidden="true" /><span>{loadError || t('sightings_load_error')}</span><button type="button" onClick={() => void load()}>{t('sightings_retry')}</button></div>}
 
-      {showForm && (
+      {!resolved && showForm && (
         <form id="sighting-form" ref={formRef} tabIndex={-1} aria-label={t('sightings_message_label')} onSubmit={handleSubmit} className="sighting-form">
           {guest && <p className="sighting-privacy">
             <Icon name="lock" size={16} />

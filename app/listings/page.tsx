@@ -3,7 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import type { ChangeEvent, MouseEvent } from 'react';
 import { fetchPets, fetchPetMatches, rankBySimilarity } from '../../lib/petService';
 import { getImageEmbeddings, getImageHash } from '../../lib/similarity';
-import { HIGH_LISTING_PHOTO_SIMILARITY, MIN_LISTING_PHOTO_SIMILARITY } from '../../lib/imageEmbedding';
+import { HIGH_LISTING_PHOTO_SIMILARITY, MIN_LISTING_PHOTO_SIMILARITY, PRIMARY_LISTING_PHOTO_SIMILARITY } from '../../lib/imageEmbedding';
 import { findSameListingPhotos, prepareListingCover } from '../../lib/listingPhotoMatch';
 import PetCard from '../../components/PetCard';
 import NotifySubscribe from '../../components/NotifySubscribe';
@@ -57,6 +57,7 @@ export default function ListingsPage() {
   const [pagination, setPagination] = useState<{ query: string; phase: 'loading' | 'error' } | null>(null);
   const [match, setMatch] = useState<ImageMatch | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<SelectedPhoto | null>(null);
+  const [includeWeaker, setIncludeWeaker] = useState(false);
   const [photoProgress, setPhotoProgress] = useState('');
   const [savingSearch, setSavingSearch] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -103,27 +104,47 @@ export default function ListingsPage() {
   }
   const hasFilters = Boolean(status || type || district || search.trim());
   if (user && showLogin) setShowLogin(false);
-  if (match && match.query !== query) setMatch(null);
+  if (match && match.query !== query) {
+    setMatch(null);
+    setIncludeWeaker(false);
+  }
   const activeMatch = match?.query === query && match.selection === selectedPhoto ? match : null;
   const matching = selectedPhoto !== null && activeMatch === null;
   const pendingResults = loading || matching;
-  const rankedPets = useMemo(() => {
-    if (activeMatch?.phase === 'same-photos') return activeMatch.pets;
+  const photoResults = useMemo(() => {
+    if (activeMatch?.phase === 'same-photos') {
+      return { primary: activeMatch.pets, additional: NO_PETS, onlyWeak: false };
+    }
     const candidates = activeMatch?.phase === 'database' ? activeMatch.pets
       : activeMatch?.phase === 'browser' ? rankBySimilarity(activeMatch.embeddings, pets) : null;
-    return candidates?.filter(pet => (pet.similarity ?? 0) >= MIN_LISTING_PHOTO_SIMILARITY) ?? null;
+    if (!candidates) return null;
+    const primary: Pet[] = [];
+    const additional: Pet[] = [];
+    for (const pet of candidates) {
+      const score = pet.similarity ?? 0;
+      if (score >= PRIMARY_LISTING_PHOTO_SIMILARITY) primary.push(pet);
+      else if (score >= MIN_LISTING_PHOTO_SIMILARITY) additional.push(pet);
+    }
+    // If these are the only leads, show them immediately instead of hiding them.
+    if (!primary.length) return { primary: additional, additional: NO_PETS, onlyWeak: additional.length > 0 };
+    return { primary, additional, onlyWeak: false };
   }, [activeMatch, pets]);
-  const hasImageResults = Boolean(rankedPets?.length);
-  const visiblePets = rankedPets?.length ? rankedPets : pets;
+  const hasImageResults = Boolean(photoResults?.primary.length);
+  const visiblePets = photoResults?.primary.length
+    ? includeWeaker && photoResults.additional.length
+      ? [...photoResults.primary, ...photoResults.additional]
+      : photoResults.primary
+    : pets;
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'empty_no_posts_title');
   const resultCount = `${visiblePets.length} ${t(visiblePets.length === 1 ? 'results_count_one' : 'results_count')}`;
   const photoError = activeMatch?.phase === 'error' ? t('listings_match_error') : '';
   const photoStatus = matching ? photoProgress || t('listings_match_searching')
     : photoError ? (pets.length ? `${photoError} ${t('listings_match_regular_results')}` : photoError)
-    : !rankedPets ? ''
-    : !rankedPets.length ? t(pets.length ? 'listings_match_none_keep' : 'listings_match_none')
+    : !photoResults ? ''
+    : !hasImageResults ? t(pets.length ? 'listings_match_none_keep' : 'listings_match_none')
     : activeMatch?.phase === 'same-photos' ? t('match_same_photo')
-    : `${rankedPets.length} ${t(rankedPets.length === 1 ? 'match_results_one' : 'match_results')}`;
+    : photoResults.onlyWeak ? `${t('listings_match_only_weak')} (${visiblePets.length})`
+    : `${visiblePets.length} ${t(visiblePets.length === 1 ? 'match_results_one' : 'match_results')}`;
   const resultStatus = photoStatus || (loading ? t('listings_loading')
     : loadError !== null ? ''
     : visiblePets.length === 0 ? emptyTitle : resultCount);
@@ -228,6 +249,7 @@ export default function ListingsPage() {
     const selection = { file };
     photoWork.current = { selection, controller: new AbortController() };
     setSelectedPhoto(selection);
+    setIncludeWeaker(false);
     setPhotoProgress('');
     setMatch(null);
   }
@@ -402,10 +424,18 @@ export default function ListingsPage() {
             <Button variant="ghost" size="sm" onClick={clearImageMatch}>{t(matching ? 'match_cancel' : 'listings_match_clear')}</Button>
           </div>
         )}
-        <p className={photoStatus ? `results-status match-status${photoError ? ' err' : hasImageResults ? ' success' : ''}` : 'sr-only results-status'} role="status">{resultStatus}</p>
+        <p className={photoStatus ? `results-status match-status${photoError ? ' err' : hasImageResults && !photoResults?.onlyWeak ? ' success' : ''}` : 'sr-only results-status'} role="status">{resultStatus}</p>
         {activeMatch?.phase === 'browser' && <p className="match-note">{t('match_browser_fallback')}</p>}
+        {photoResults && photoResults.additional.length > 0 && (
+          <div className="match-more">
+            <Button variant="ghost" aria-expanded={includeWeaker} aria-controls="listing-results"
+              onClick={() => setIncludeWeaker(value => !value)}>
+              {t(includeWeaker ? 'listings_match_show_less' : 'listings_match_show_more')} ({photoResults.additional.length})
+            </Button>
+          </div>
+        )}
       </div>
-      <section className="results-section" aria-label={t('listings_results_region')} aria-busy={pendingResults || loadingMore}>
+      <section id="listing-results" className="results-section" aria-label={t('listings_results_region')} aria-busy={pendingResults || loadingMore}>
       {loadError !== null ? (
         <div className="state-panel state-panel--error" role="alert">
           <span className="state-panel__icon" aria-hidden="true"><Icon name="alert" size={28} /></span>
@@ -548,6 +578,8 @@ export default function ListingsPage() {
           color: var(--text-secondary); background: var(--surface-2); border-radius: var(--r-sm);
           font-size: var(--text-xs); line-height: 1.5;
         }
+        .match-more { margin-top: var(--sp-2); }
+        .match-more :global(.btn-base) { max-width: 100%; white-space: normal; }
         .match-status.err { color: var(--alert); background: color-mix(in srgb, var(--alert) 8%, var(--surface-2)); }
         .match-status.success { color: var(--success-text); background: var(--success-bg); }
         .results-section { min-height: 240px; }

@@ -16,6 +16,8 @@ const CDN_URL: string = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@
 import { EMBEDDING_MODEL, poolDinoEmbedding } from './imageEmbedding';
 export { EMBEDDING_MODEL, EMBEDDING_VERSION, EMBEDDING_DIMENSIONS, poolDinoEmbedding } from './imageEmbedding';
 
+type NavigatorWithGPU = Navigator & { gpu?: { requestAdapter(): Promise<unknown> } };
+
 let embedderPromise: Promise<any> | null = null;
 
 async function getEmbedder(onProgress?: (message: string) => void): Promise<any> {
@@ -30,22 +32,27 @@ async function getEmbedder(onProgress?: (message: string) => void): Promise<any>
           onProgress(`Загвар татаж байна... ${Math.round(p.progress || 0)}%`);
         }
       };
-      const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
-      if (hasWebGPU) {
-        try {
+      // A browser may expose WebGPU without an adapter. A failed WebGPU
+      // session can prevent this runtime from subsequently starting WASM.
+      try {
+        const gpu = (globalThis.navigator as NavigatorWithGPU | undefined)?.gpu;
+        if (await gpu?.requestAdapter()) {
           onProgress?.('GPU хурдасгуур бэлтгэж байна...');
           return await pipeline('image-feature-extraction', EMBEDDING_MODEL, {
             dtype: 'q8', device: 'webgpu', progress_callback,
           });
-        } catch (error) {
-          console.warn('WebGPU ажилласангүй, WASM fallback ашиглана:', error);
         }
+      } catch (error) {
+        console.warn('WebGPU ажилласангүй, WASM fallback ашиглана:', error);
       }
       onProgress?.('Тохирох AI хөдөлгүүр бэлтгэж байна...');
       return pipeline('image-feature-extraction', EMBEDDING_MODEL, {
         dtype: 'q8', device: 'wasm', progress_callback,
       });
-    })();
+    })().catch(error => {
+      embedderPromise = null;
+      throw error;
+    });
   }
   return embedderPromise;
 }

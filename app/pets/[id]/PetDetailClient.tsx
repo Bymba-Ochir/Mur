@@ -232,7 +232,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         </section>
       )}
 
-      <SightingsList ref={sightingsForm} petId={pet.id} feed={feed} onShowOnMap={pinId => {
+      <SightingsList ref={sightingsForm} petId={pet.id} resolved={Boolean(pet.resolved)} feed={feed} onShowOnMap={pinId => {
           setPrivateSighting(null);
           setMapFocus({ pinId });
         }}

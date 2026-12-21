@@ -70,6 +70,12 @@ it.each(['database', 'browser'])('labels strong and borderline photos, dropping 
 
   uploadPhoto();
 
+  await screen.findByText('1 match_results_one');
+  expect(screen.queryByText('Borderline photo')).not.toBeInTheDocument();
+  const toggle = screen.getByRole('button', { name: 'listings_match_show_more (1)' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await screen.findByText('2 match_results');
   const review = screen.getByText('listings_match_review');
   const similar = screen.getByText('listings_card_similar_photo');
@@ -79,6 +85,42 @@ it.each(['database', 'browser'])('labels strong and borderline photos, dropping 
   expect(screen.getByText('listings_card_slightly_similar_photo')).toBeVisible();
   expect(screen.queryByText('Weak photo')).not.toBeInTheDocument();
   expect(screen.queryByText(/\d+%/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'listings_match_show_less (1)' }));
+  expect(screen.queryByText('Borderline photo')).not.toBeInTheDocument();
+  expect(mocks.getImageEmbeddings).toHaveBeenCalledOnce();
+  expect(mocks.fetchPetMatches).toHaveBeenCalledOnce();
+});
+
+it('shows every possible lead when no photo reaches the primary group', async () => {
+  mocks.fetchPetMatches.mockResolvedValue([pet('a', 'First lead', 49), pet('b', 'Last lead', 38)]);
+  render(<ListingsPage />);
+  await screen.findByText('Existing dog');
+  uploadPhoto();
+  await screen.findByText('listings_match_only_weak (2)');
+  expect(screen.getByText('First lead')).toBeVisible();
+  expect(screen.getByText('Last lead')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /listings_match_show/ })).not.toBeInTheDocument();
+  expect(screen.queryByText('Existing dog')).not.toBeInTheDocument();
+});
+
+it('keeps 50 visible, groups 49 after it and collapses again on a new photo or filter', async () => {
+  mocks.fetchPetMatches.mockResolvedValue([pet('low', 'Extra result', 49), pet('main', 'Main result', 50)]);
+  render(<ListingsPage />);
+  await screen.findByText('Existing dog');
+  uploadPhoto();
+  const expand = () => screen.findByRole('button', { name: 'listings_match_show_more (1)' });
+  fireEvent.click(await expand());
+  const main = screen.getByText('Main result');
+  expect(main.compareDocumentPosition(screen.getByText('Extra result')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  uploadPhoto();
+  await expand();
+  expect(screen.queryByText('Extra result')).not.toBeInTheDocument();
+  fireEvent.click(await expand());
+  fireEvent.change(screen.getByLabelText('listings_status_label'), { target: { value: 'lost' } });
+  await expand();
+  expect(screen.queryByText('Extra result')).not.toBeInTheDocument();
+  expect(mocks.getImageEmbeddings).toHaveBeenCalledTimes(2);
+  expect(mocks.fetchPetMatches).toHaveBeenCalledTimes(3);
 });
 
 it('restores the loaded listings when a successful photo search is cleared', async () => {

@@ -276,6 +276,43 @@ test('listings reach the results with photo search collapsed on a short landscap
   await expect(photoPanel).toBeHidden();
 });
 
+test('photo search uses WASM without a GPU adapter and retries a failed model load', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mur-lang', 'mn');
+    localStorage.setItem('mur-analytics-consent', 'declined');
+    Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => null } });
+  });
+  const api = 'http://127.0.0.1:54321/rest/v1';
+  await page.route(api + '/pets?**', route => route.fulfill({ json: [] }));
+  await page.route(api + '/rpc/match_pet_cover_ids', route => route.fulfill({ json: [] }));
+  await page.route(api + '/rpc/match_pets_hybrid', route => route.fulfill({ json: [] }));
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2', route => route.fulfill({
+    contentType: 'application/javascript',
+    headers: { 'access-control-allow-origin': '*' },
+    body: `
+      export const env = {};
+      let attempts = 0;
+      export async function pipeline(task, model, {device}) {
+        const root = document.documentElement;
+        root.dataset.attempts = (root.dataset.attempts || '') + device + ',';
+        if (++attempts === 1) throw new Error('temporary model failure');
+        return async () => ({ data: new Float32Array(384).fill(1) });
+      }
+    `,
+  }));
+  await page.goto('/listings');
+  const file = {
+    name: 'test.png', mimeType: 'image/png',
+    buffer: await sharp({ create: { width: 4, height: 4, channels: 3, background: 'white' } }).png().toBuffer(),
+  };
+  const input = page.locator('#match-file');
+  await input.setInputFiles(file);
+  await expect(page.locator('.match-status')).toContainText('Зургаар хайхад алдаа гарлаа.');
+  await input.setInputFiles(file);
+  await expect(page.locator('.match-status')).toContainText('Төстэй зар олдсонгүй.');
+  await expect(page.locator('html')).toHaveAttribute('data-attempts', 'wasm,wasm,');
+});
+
 test('a failed photo search stays visible when the upload panel is collapsed', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.addInitScript(() => {

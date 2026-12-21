@@ -318,3 +318,39 @@ test('sightings alone create a map, with overlapping reports readable as text', 
     return mapRect.top <= y && mapRect.bottom >= y && navbar.contains(document.elementFromPoint(x, y));
   })).toBe(true);
 });
+
+test('resolving a listing closes the sighting form and preserves the existing feed', async ({ page }) => {
+  if (!session || !userId) throw new Error('Local map account required');
+  const id = randomUUID();
+  const admin = createAdminClient();
+  const inserted = await admin.from('pets').insert({
+    id, created_by: userId, status: 'lost', type: 'Муур', name: 'Resolved fixture',
+    district: 'Баянзүрх', place: 'Туршилтын талбай', color: 'Бор', phone_hidden: true,
+  });
+  if (inserted.error) throw inserted.error;
+  try {
+    const message = 'Өмнө нь бүртгэсэн мэдээлэл';
+    const sighting = await admin.rpc('create_sighting_if_active', {
+      target_id: randomUUID(), target_pet: id, target_reporter: userId,
+      target_message: message, target_place: null, target_lat: null, target_lng: null, target_sighted_at: null,
+    });
+    if (sighting.error) throw sighting.error;
+    await page.addInitScript(auth => localStorage.setItem('sb-127-auth-token', JSON.stringify(auth)), session);
+    await page.goto(`/pets/${id}`);
+    const resolveButton = page.getByRole('button', { name: 'Амьтан олдлоо', exact: true });
+    await expect(resolveButton).toBeVisible();
+    await page.locator('.sighting-toggle').click();
+    await expect(page.locator('#sighting-form')).toBeVisible();
+    page.once('dialog', dialog => dialog.accept());
+    await resolveButton.click();
+    await expect(page.locator('.detail-status')).toHaveAttribute('data-state', 'resolved');
+    for (const reload of [false, true]) {
+      if (reload) await page.reload();
+      await expect(page.locator('#sightings-public-panel').getByText(message, { exact: true })).toBeVisible();
+      await expect(page.locator('[aria-controls="sighting-form"], #sighting-form')).toHaveCount(0);
+    }
+  } finally {
+    const removed = await admin.from('pets').delete().eq('id', id).eq('created_by', userId);
+    if (removed.error) throw removed.error;
+  }
+});
