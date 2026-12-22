@@ -261,7 +261,10 @@ it('does not display a previous search error while a different query is loading'
     .mockRejectedValueOnce(new Error('Previous search failed'))
     .mockResolvedValueOnce({ pets: [pet('found', 'Found example')], hasMore: false });
   render(<ListingsPage />);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Previous search failed');
+  const error = await screen.findByRole('alert');
+  expect(error).toHaveTextContent('listings_load_failed');
+  expect(error).toHaveTextContent('report_try_connection');
+  expect(error).not.toHaveTextContent('Previous search failed');
 
   fireEvent.change(screen.getByLabelText('listings_status_label'), { target: { value: 'found' } });
 

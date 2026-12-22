@@ -81,10 +81,11 @@ test('first click on an empty report map creates a working marker', async ({ pag
   await page.addInitScript(auth => localStorage.setItem('sb-127-auth-token', JSON.stringify(auth)), session);
   await page.goto('/report-lost');
   const next = page.getByRole('button', { name: 'Дараах', exact: true });
-  await next.click();
   await page.locator('#pet-color').fill('Хар');
   await next.click();
   const map = page.locator('.location-map');
+  await expect(map).toHaveCount(0);
+  await page.locator('#map-toggle').click();
   await expect(map).toBeVisible();
   await expect(map.locator('.leaflet-control-zoom-in')).toBeVisible();
   await map.click({ position: { x: 140, y: 100 } });

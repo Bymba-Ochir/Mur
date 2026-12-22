@@ -33,6 +33,32 @@ async function uploadPetPhoto(file: File, statusFolder: PetStatus, userId: strin
   return data.publicUrl;
 }
 
+type ReportIdentity = Pick<PetReportInput, 'status' | 'type' | 'district' | 'color' | 'place'>;
+
+function normalizedDetail(value: string) {
+  return value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+// Advisory only. A slow lookup should never prevent a new report.
+export async function findSimilarOwnReport(userId: string, report: ReportIdentity): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1800);
+  try {
+    const { data, error } = await supabase.from(TABLE).select('id,color,place')
+      .eq('created_by', userId).eq('resolved', false).eq('is_hidden', false).is('archived_at', null)
+      .eq('status', report.status).eq('type', report.type).eq('district', report.district)
+      .order('created_at', { ascending: false }).limit(25).abortSignal(controller.signal);
+    if (error || !data) return null;
+    const color = normalizedDetail(report.color);
+    const place = normalizedDetail(report.place);
+    return data.find(row => normalizedDetail(row.color ?? '') === color && normalizedDetail(row.place ?? '') === place)?.id ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * Шинэ алдсан/олдсон амьтны бүртгэл нэмэх
  * @param data - { status, name, type, color, place, district, phone, photoFile, lat, lng }
@@ -40,7 +66,7 @@ async function uploadPetPhoto(file: File, statusFolder: PetStatus, userId: strin
  */
 export async function createPetReport(
   data: PetReportInput,
-  onProgress?: (message: string) => void,
+  onProgress?: (uploaded: number, total: number) => void,
   mutationId = createIdempotencyKey(),
 ): Promise<string> {
   const { data: { user } } = await supabase.auth.getUser();
@@ -69,8 +95,19 @@ export async function createPetReport(
   };
 
   const files = (data.photoFiles?.length ? data.photoFiles : data.photoFile ? [data.photoFile] : []).slice(0, 4);
-  if (files.length) onProgress?.(`1/${files.length} зураг хадгалж байна...`);
-  const photoUrls = await Promise.all(files.map((file, index) => uploadPetPhoto(file, data.status, user.id, mutationId, index)));
+  let uploaded = 0;
+  let failed = false;
+  onProgress?.(0, files.length);
+  const photoUrls = await Promise.all(files.map(async (file, index) => {
+    try {
+      const url = await uploadPetPhoto(file, data.status, user.id, mutationId, index);
+      if (!failed) onProgress?.(++uploaded, files.length);
+      return url;
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
+  }));
   const { data: petId, error } = await supabase.rpc('publish_pet_report', {
     target_id: mutationId,
     report: payload,

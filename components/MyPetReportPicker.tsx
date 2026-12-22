@@ -106,7 +106,12 @@ function PetOptions({ presetId, onSelect }: { presetId: string | null; onSelect:
         .option-copy>span{font-size:var(--text-xs);color:var(--muted)}
         .picker-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--text-xs)}
         [role="alert"] p{color:var(--alert)}
-        @media(max-width:520px){.picker-heading{align-items:flex-start;flex-direction:column;gap:8px}}
+        @media(max-width:520px){
+          .my-pet-picker{margin-bottom:12px;padding-bottom:10px}
+          .picker-heading{align-items:flex-start;flex-direction:column;gap:0}
+          .picker-heading h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+          .picker-heading :global(.btn-base){min-height:var(--touch-target)}
+        }
       `}</style>
     </section>
   );

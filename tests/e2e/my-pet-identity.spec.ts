@@ -75,7 +75,6 @@ for (const scenario of [{ width: 390, theme: 'light' }, { width: 1440, theme: 'd
     await card.getByRole('link', { name: 'Алдсан зар үүсгэх', exact: true }).click();
     await page.getByRole('button', { name: name + ' — Мэдээллийг ашиглах', exact: true }).click();
     await expect(page.locator('.selected-photo img')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Дараах', exact: true }).click();
     await expect(page.getByLabel('Нэр (мэдэх бол)', { exact: true })).toHaveValue(name);
     await expect(page.getByLabel('Онцгой шинж тэмдэг *', { exact: true })).toHaveValue('Зүүн чих сэтэрхий');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);

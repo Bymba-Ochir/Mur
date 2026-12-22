@@ -71,7 +71,6 @@ describe('lost reports from My pets', () => {
   it('fills only public pet details after selection and preserves report edits', async () => {
     mount();
     expect(mocks.fetchMyPets).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: DICT.mn.form_next_plain }));
     fireEvent.change(screen.getByLabelText(DICT.mn.color_label), { target: { value: 'хар халзан' } });
     fireEvent.click(screen.getByRole('button', { name: DICT.mn.form_mypet_choose }));
     fireEvent.click(await screen.findByRole('button', { name: 'Бор — ' + DICT.mn.form_mypet_use }));
@@ -130,14 +129,14 @@ describe('lost reports from My pets', () => {
   it('focuses the step heading and the first invalid report field', () => {
     mount('found');
     const next = () => screen.getByRole('button', { name: DICT.mn.form_next_plain });
-    fireEvent.click(next());
-    expect(screen.getByRole('heading', { name: `2/4: ${DICT.mn.form_step_info}` })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: `1/3: ${DICT.mn.form_step_info}` })).toBeVisible();
+    expect(screen.getByLabelText(DICT.mn.photo_label, { selector: 'input' })).toBeInTheDocument();
     const color = screen.getByLabelText(DICT.mn.color_label);
     fireEvent.click(next());
     expect(color).toHaveFocus();
     fireEvent.change(color, { target: { value: 'Цагаан' } });
     fireEvent.click(next());
-    expect(screen.getByRole('heading', { name: `3/4: ${DICT.mn.form_step_location}` })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: `2/3: ${DICT.mn.form_step_location}` })).toHaveFocus();
     const district = screen.getByLabelText(DICT.mn.district_label);
     const place = screen.getByLabelText(DICT.mn.place_label_found);
     expect(district).toHaveValue('');
@@ -149,7 +148,7 @@ describe('lost reports from My pets', () => {
     expect(place).toHaveFocus();
     fireEvent.change(place, { target: { value: 'Сургуулийн урд' } });
     fireEvent.click(next());
-    const contact = screen.getByRole('heading', { name: `4/4: ${DICT.mn.form_step_contact}` });
+    const contact = screen.getByRole('heading', { name: `3/3: ${DICT.mn.form_step_contact}` });
     expect(contact).toHaveFocus();
     expect(screen.getByRole('button', { name: DICT.mn.submit_found })).toBeVisible();
     expect(mocks.form.district).toBe('Хан-Уул');
@@ -157,6 +156,6 @@ describe('lost reports from My pets', () => {
     expect(screen.getByRole('textbox', { name: DICT.mn.contact_phone_label })).toHaveFocus();
     expect(mocks.submit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: DICT.mn.form_back_plain }));
-    expect(screen.getByRole('heading', { name: `3/4: ${DICT.mn.form_step_location}` })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: `2/3: ${DICT.mn.form_step_location}` })).toHaveFocus();
   });
 });

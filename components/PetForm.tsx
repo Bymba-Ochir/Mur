@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { DISTRICTS, type District } from '../lib/districts';
 import { DISTRICT_COORDS } from '../lib/districtCoords';
@@ -24,6 +24,15 @@ import { usePetDraft } from '../lib/usePetDraft';
 import { loadMyPetPhotoFile } from '../lib/myPetPhoto';
 
 type FieldErrors = Partial<Record<'color' | 'district' | 'place' | 'phone', string>>;
+
+function subscribeToConnection(listener: () => void) {
+  window.addEventListener('online', listener);
+  window.addEventListener('offline', listener);
+  return () => {
+    window.removeEventListener('online', listener);
+    window.removeEventListener('offline', listener);
+  };
+}
 
 export default function PetForm({ status }: { status: PetStatus }) {
   const { lang, t } = useLanguage();
@@ -56,7 +65,9 @@ export default function PetForm({ status }: { status: PetStatus }) {
 
 function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: string }) {
   const { t } = useLanguage();
-  const steps = [t('form_step_photo'), t('form_step_info'), t('form_step_location'), t('form_step_contact')];
+  const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine, () => true);
+  const [showMap, setShowMap] = useState(false);
+  const steps = [t('form_step_info'), t('form_step_location'), t('form_step_contact')];
   const typeLabels: Record<PetType, string> = { 'Нохой': t('type_dog'), 'Муур': t('type_cat'), 'Бусад': t('type_other') };
   const [step, setStep] = useState(0);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -101,6 +112,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   function resetAll() {
     setForm({ name: '', type: 'Нохой', breed: '', color: '', place: '', district: '', phone: '', phoneHidden: false, hasReward: false, reward: '' });
     setStep(0);
+    setShowMap(false);
     setFieldErrors({});
     setSavedPhotoError(false);
     photo.reset();
@@ -109,10 +121,12 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     location.reset();
   }
 
-  const snapshot = useMemo(() => ({ form, step, photos: photo.photoFiles, coords: location.coords }), [form, step, photo.photoFiles, location.coords]);
+  // Persist the original draft IDs (photo 0, details 1, location 2, contact 3).
+  // Both of the first two IDs now reopen the combined details step.
+  const snapshot = useMemo(() => ({ form, step: step === 0 ? 0 : step + 1, photos: photo.photoFiles, coords: location.coords }), [form, step, photo.photoFiles, location.coords]);
   const draft = usePetDraft(userId, status, snapshot);
   const submit = usePetSubmit({
-    status, form, photoFiles: photo.photoFiles, coords: location.coords,
+    userId, status, form, checking: step === 2 && online && !draft.pending, photoFiles: photo.photoFiles, coords: location.coords,
     onAttempt: draft.saveAttempt,
     onSuccess: async () => { await draft.clear(); resetAll(); },
   });
@@ -123,7 +137,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     // Older drafts could have the default district without an explicit selection.
     const needsDistrict = saved.version === 1 && saved.form.district === 'Баянзүрх' && !saved.attempt;
     setForm(needsDistrict ? { ...saved.form, district: '' } : saved.form);
-    changeStep(needsDistrict ? Math.min(saved.step, 2) : saved.step);
+    const restoredStep = Math.max(0, saved.step - 1);
+    changeStep(needsDistrict ? Math.min(restoredStep, 1) : restoredStep);
     manualDistrict.current = !needsDistrict && Boolean(saved.form.district);
     setDistrictView(!saved.coords && manualDistrict.current ? saved.form.district || null : null);
     location.setCoords(saved.coords);
@@ -152,12 +167,12 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
 
   function validateStep(targetStep: number) {
     const errors: FieldErrors = {};
-    if (targetStep === 1 && !form.color.trim()) errors.color = t('form_color_required');
-    if (targetStep === 2) {
+    if (targetStep === 0 && !form.color.trim()) errors.color = t('form_color_required');
+    if (targetStep === 1) {
       if (!form.district) errors.district = t('form_district_required');
       if (!form.place.trim()) errors.place = t('form_place_required');
     }
-    if (targetStep === 3 && !form.phoneHidden && !/^\d{8}$/.test(form.phone)) errors.phone = t('form_phone_invalid');
+    if (targetStep === 2 && !form.phoneHidden && !/^\d{8}$/.test(form.phone)) errors.phone = t('form_phone_invalid');
     setFieldErrors(errors);
     const firstError = (Object.keys(errors) as (keyof FieldErrors)[])[0];
     if (firstError) setFocusRequest({ target: firstError });
@@ -165,14 +180,16 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   }
 
   function goNext() {
-    if (validateStep(step)) changeStep(Math.min(step + 1, steps.length - 1));
+    if (!validateStep(step)) return;
+    changeStep(Math.min(step + 1, steps.length - 1));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    if (photo.compressing) { event.preventDefault(); return; }
-    if (!form.color.trim()) { event.preventDefault(); setStep(1); validateStep(1); return; }
-    if (!form.district || !form.place.trim()) { event.preventDefault(); setStep(2); validateStep(2); return; }
-    if (!validateStep(3)) {
+    if (photo.compressing || submit.submitting || (!online && step === 2)) { event.preventDefault(); return; }
+    if (step < 2) { event.preventDefault(); goNext(); return; }
+    if (!form.color.trim()) { event.preventDefault(); setStep(0); validateStep(0); return; }
+    if (!form.district || !form.place.trim()) { event.preventDefault(); setStep(1); validateStep(1); return; }
+    if (!validateStep(2)) {
       event.preventDefault();
       return;
     }
@@ -237,15 +254,16 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         <p className="draft-status" role={draft.error ? 'alert' : 'status'}>
           {t(draft.error || (draft.saving ? 'form_draft_saving' : draft.saved ? 'form_draft_saved' : 'form_draft_hint'))}
         </p>
-        {status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
-        {savedPhotoError && <p className="field-error" role="alert">{t('form_mypet_photo_error')}</p>}
+        {!online && <p className="connection-warning" role="alert">{t('form_offline')}</p>}
+        {step === 0 && status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
+        {step === 0 && savedPhotoError && <p className="field-error" role="alert">{t('form_mypet_photo_error')}</p>}
         <PawTrail labels={steps} current={step} ariaLabel={t('form_steps_aria')} />
         <h2 id="pet-step-heading" className="progress-text" tabIndex={-1}>{step + 1}/{steps.length}: {steps[step]}</h2>
 
         {step === 0 && (
           <fieldset className="form-step">
             <legend className="sr-only">{steps[0]}</legend>
-            <label id="photo-label">{t('photo_label')}</label>
+            <label className="sr-only" id="photo-label">{t('photo_label')}</label>
             <div
               className="upload-zone"
               onClick={photo.openFilePicker}
@@ -276,42 +294,40 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
                 <span id="photo-hint" className="upload-message"><Icon name="camera" size={24} />{t('photo_upload_action')}<small>{t('photo_hint')}</small></span>
               )}
             </div>
+            {photo.compressing && <Button variant="ghost" size="sm" onClick={() => photo.restore(photo.photoFiles)}>{t('form_cancel_photo')}</Button>}
+            <input id="photo-input" className="sr-only" type="file" accept="image/*" multiple onChange={photo.handlePhoto} disabled={photo.compressing} aria-label={t('photo_label')} />
             <details className="photo-quality">
               <summary className="pq-title">{t('photo_requirements_title')}</summary>
+              <FieldHint mn="1–4 зураг сонгоно. Нүүр, бүтэн бие, онцлог шинж болон сүүлд харагдсан орчны зургийг оруулбал танихад хялбар." en="Choose 1–4 photos: face, full body, distinctive markings, and the last-seen area." />
               <ul><li>{t('photo_quality_bright')}</li><li>{t('photo_quality_close')}</li></ul>
               <p className="pq-match">{t('photo_quality_match')}</p>
             </details>
-            <input id="photo-input" className="sr-only" type="file" accept="image/*" multiple onChange={photo.handlePhoto} disabled={photo.compressing} aria-label={t('photo_label')} />
-            <FieldHint mn="1–4 зураг сонгоно. Нүүр, бүтэн бие, онцлог шинж болон сүүлд харагдсан орчны зургийг оруулбал танихад хялбар." en="Choose 1–4 photos: face, full body, distinctive markings, and the last-seen area." />
+
+            <label className="species-label" htmlFor="pet-type">{t('type_label')}</label>
+            <select id="pet-type" name="type" value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as PetType, breed: '' }))}>
+              {TYPE_VALUES.map((value) => <option key={value} value={value}>{typeLabels[value]}</option>)}
+            </select>
+
+            <label htmlFor="pet-color">{t('color_label')}</label>
+            <FieldHint mn="Зүс, толбо, сорви эсвэл хүзүүвчийг бичнэ үү." en="Describe the coat, markings, scars or collar." />
+            <input id="pet-color" name="color" value={form.color} onChange={handleChange} placeholder={t('color_placeholder')} required maxLength={100} aria-invalid={Boolean(fieldErrors.color)} aria-describedby={fieldErrors.color ? 'pet-color-error' : undefined} />
+            {fieldErrors.color && <p id="pet-color-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.color}</p>}
+
+            <details className="extra-details" open={Boolean(form.name || form.breed)}>
+              <summary className="pq-title">{t('form_extra_pet')}</summary>
+              <label htmlFor="pet-name">{t('name_label')}</label>
+              <FieldHint mn="Хүзүүвч дээр нэр байсан эсвэл нэрийг нь мэддэг бол бичнэ. Заавал биш." en="Enter the name only when known or shown on a tag. Optional." />
+              <input id="pet-name" name="name" value={form.name} onChange={handleChange} placeholder={t('name_placeholder')} maxLength={100} />
+              <label htmlFor="pet-breed">{t('breed_label')}</label>
+              <FieldHint mn="Эргэлзэж байвал “Тодорхойгүй” эсвэл “Холимог үүлдэр” сонгоно." en="Choose Unknown or Mixed breed when unsure." />
+              <BreedSelect id="pet-breed" type={form.type} value={form.breed} onChange={(breed) => setForm((current) => ({ ...current, breed }))} />
+            </details>
           </fieldset>
         )}
 
         {step === 1 && (
           <fieldset className="form-step">
             <legend className="sr-only">{steps[1]}</legend>
-            <label htmlFor="pet-name">{t('name_label')}</label>
-            <FieldHint mn="Хүзүүвч дээр нэр байсан эсвэл нэрийг нь мэддэг бол бичнэ. Заавал биш." en="Enter the name only when known or shown on a tag. Optional." />
-            <input id="pet-name" name="name" value={form.name} onChange={handleChange} placeholder={t('name_placeholder')} maxLength={100} />
-
-            <label htmlFor="pet-type">{t('type_label')}</label>
-            <select id="pet-type" name="type" value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as PetType, breed: '' }))}>
-              {TYPE_VALUES.map((value) => <option key={value} value={value}>{typeLabels[value]}</option>)}
-            </select>
-
-            <label htmlFor="pet-breed">{t('breed_label')}</label>
-            <FieldHint mn="Эргэлзэж байвал “Тодорхойгүй” эсвэл “Холимог үүлдэр” сонгоно." en="Choose Unknown or Mixed breed when unsure." />
-            <BreedSelect id="pet-breed" type={form.type} value={form.breed} onChange={(breed) => setForm((current) => ({ ...current, breed }))} />
-
-            <label htmlFor="pet-color">{t('color_label')}</label>
-            <FieldHint mn="Зүс, содон толбо, сорви, хүзүүвч зэрэг амьтныг таних шинжийг бичээрэй." en="Describe features that help identify the pet, such as coat markings, scars, or a collar." />
-            <input id="pet-color" name="color" value={form.color} onChange={handleChange} placeholder={t('color_placeholder')} required maxLength={100} aria-invalid={Boolean(fieldErrors.color)} aria-describedby={fieldErrors.color ? 'pet-color-error' : undefined} />
-            {fieldErrors.color && <p id="pet-color-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.color}</p>}
-          </fieldset>
-        )}
-
-        {step === 2 && (
-          <fieldset className="form-step">
-            <legend className="sr-only">{steps[2]}</legend>
             <button type="button" onClick={location.handleUseLocation} disabled={location.locating} className="locate-btn"><Icon name="pin" size={18} />{location.locating ? t('locate_loading') : t('locate_btn')}</button>
 
             <label htmlFor="pet-district">{t('district_label')}</label>
@@ -336,17 +352,20 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             <input id="pet-place" name="place" value={form.place} onChange={handleChange} placeholder={t('place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'pet-place-error' : undefined} />
             {fieldErrors.place && <p id="pet-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.place}</p>}
 
-            <label id="map-label">{t('map_label')} <span className="optional-label">{t('map_optional')}</span></label>
-            <div className="map-wrap" aria-labelledby="map-label"><LocationMap lat={location.coords?.lat} lng={location.coords?.lng} districtCenter={districtView ? DISTRICT_COORDS[districtView] : null} editable onPick={location.pickPoint} label={t('map_label')} /></div>
+            {!coords && <Button id="map-toggle" variant="ghost" aria-expanded={showMap} aria-controls="report-map" onClick={() => setShowMap(value => !value)}>
+              <Icon name="pin" size={16} />{t('map_label')} <span className="optional-label">{t('map_optional')}</span>
+            </Button>}
+            <div id="report-map" className="map-wrap" hidden={!showMap && !coords}>{(showMap || coords) && <LocationMap lat={location.coords?.lat} lng={location.coords?.lng} districtCenter={districtView ? DISTRICT_COORDS[districtView] : null} editable onPick={location.pickPoint} label={t('map_label')} />}</div>
             {location.coords && <p className="coordinates" aria-live="polite"><Icon name="pin" size={15} />{t('location_coords')}: {location.coords.lat.toFixed(4)}, {location.coords.lng.toFixed(4)}
               <Button variant="ghost" size="sm" onClick={() => location.setCoords(null)}>{t('form_remove_pin')}</Button>
             </p>}
           </fieldset>
         )}
 
-        {step === 3 && (
-          <fieldset className="form-step">
-            <legend className="sr-only">{steps[3]}</legend>
+        {step === 2 && (
+          <fieldset className="form-step" disabled={submit.submitting}>
+            <legend className="sr-only">{steps[2]}</legend>
+            <p className="report-summary">{typeLabels[form.type]} · {form.color}<br />{form.district} · {form.place}</p>
             {status === 'lost' && (
               <>
                 <label className="reward-check" htmlFor="pet-has-reward">
@@ -361,22 +380,27 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             {coords && (
               <section className="location-review" aria-labelledby="location-review-title">
                 <h2 id="location-review-title">{t('form_location_review')}</h2>
-                <p>{form.district} · {form.place}</p>
                 <div className="map-wrap"><LocationMap lat={coords.lat} lng={coords.lng} label={t('map_label')} /></div>
                 <p className="coordinates">{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</p>
               </section>
             )}
-            {submit.error && <p className="submit-error" role="alert"><Icon name="alert" size={17} />{submit.error}</p>}
+            {submit.similarId && (
+              <div className="similar-report" role="alert">
+                <p>{t('form_duplicate')}</p>
+                <a href={`/pets/${submit.similarId}`} target="_blank" rel="noopener noreferrer">{t('form_previous')} ↗</a>
+              </div>
+            )}
+            {submit.error && online && <p className="submit-error" role="alert"><Icon name="alert" size={17} />{submit.error}</p>}
 
-            <Button type="submit" disabled={submit.submitting || photo.compressing} variant="primary" fullWidth className="form-submit" aria-busy={submit.submitting || photo.compressing}>
-              {submit.submitting ? submit.statusMsg || t('submitting') : status === 'lost' ? t('submit_lost') : t('submit_found')}
+            <Button type="submit" disabled={submit.submitting || photo.compressing || !online} variant="primary" fullWidth className="form-submit" aria-busy={submit.submitting || photo.compressing}>
+              {submit.submitting ? submit.statusMsg || t('submitting') : submit.similarId ? t('form_post_new') : submit.error ? t('err_retry') : status === 'lost' ? t('submit_lost') : t('submit_found')}
             </Button>
-            {submit.submitting && submit.statusMsg.includes('AI') && <p className="ai-wait" aria-live="polite">{t('form_ai_wait')}</p>}
+            <span className="sr-only" role="status">{submit.statusMsg}</span>
           </fieldset>
         )}
 
         <div className="nav-row">
-          {step > 0 && <Button type="button" onClick={() => { setFieldErrors({}); changeStep(step - 1); }} variant="ghost"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
+          {step > 0 && <Button type="button" disabled={submit.submitting} onClick={() => { setFieldErrors({}); changeStep(step - 1); }} variant="ghost"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
           {step < steps.length - 1 && <Button type="button" onClick={goNext} disabled={photo.compressing} variant="primary">{t('form_next_plain')}<Icon name="arrowRight" size={18} /></Button>}
         </div>
       </form>
@@ -407,7 +431,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         input:hover, select:hover { border-color: var(--muted); }
         input:focus-visible, select:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
         input[aria-invalid='true'] { border-color: var(--alert); }
-        .upload-zone { display: flex; align-items: center; justify-content: center; min-height: 8rem; padding: 16px; color: var(--muted); background: var(--overcast); border: 1.5px dashed var(--line); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+        .upload-zone { display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: var(--sp-3); color: var(--muted); background: var(--overcast); border: 1.5px dashed var(--line); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
         .upload-zone:hover { border-color: var(--border-strong); background: var(--surface-3); }
         .upload-zone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
         .upload-message { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); font-weight: 700; }
@@ -425,6 +449,13 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         .photo-quality ul { display: grid; gap: var(--sp-1); margin: 0; padding-left: var(--sp-5); }
         .photo-quality li { margin: 0; line-height: 1.5; }
         .pq-match { margin: var(--sp-2) 0 0; }
+        .extra-details { margin-top: var(--sp-3); border-top: 1px solid var(--line); }
+        .extra-details label { margin: var(--sp-3) 0 var(--sp-1); }
+        .extra-details summary { font-size: var(--text-sm); min-height: var(--touch-target); }
+        .report-summary, .similar-report, .connection-warning { padding: var(--sp-3); background: var(--surface-3); border-radius: var(--r-md); color: var(--ink); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+        .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
+        .similar-report a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; font-weight: 600; color: var(--ink); }
+        .pet-form :global(#map-toggle) { margin-top: var(--sp-4); white-space: normal; height: auto; }
         .optional-label { color: var(--muted); font-weight: 500; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }
         .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-sm); }
@@ -446,6 +477,19 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 38rem); gap: 0; } .preview-col { display: none; } }
         @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: 1rem; } .locate-btn { width: 100%; } }
+        @media (max-width: 640px) {
+          .draft-status { margin-bottom: var(--sp-2); }
+          .progress-text { margin: var(--sp-2) 0 var(--sp-3); }
+          .upload-zone { min-height: 4.5rem; padding: var(--sp-2); }
+          .upload-message { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center; text-align: left; }
+          .upload-message :global(svg) { grid-row: 1 / 3; }
+          .upload-message small { grid-column: 2; }
+          .photo-quality { margin: 0; }
+          .pq-title { display: list-item; padding-block: var(--sp-3); min-height: var(--touch-target); }
+          .form-step > label { margin-top: var(--sp-3); }
+          .form-step > .species-label { margin-top: 0; }
+          .nav-row { margin-top: var(--sp-2); }
+        }
         @media (max-width: 420px) { .pet-form { padding: var(--sp-4); border-radius: var(--r-md); } .nav-row { gap: var(--sp-2); } .selected-photo, .selected-photo img { min-height: 6.5rem; } }
         @media (prefers-reduced-motion: reduce) { input, select, .upload-zone { transition: none; } }
       `}</style>

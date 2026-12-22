@@ -57,7 +57,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
   const sightingsForm = useRef<SightingsFormHandle>(null);
   const [mapFocus, setMapFocus] = useState<LocationMapFocus | null>(null);
   const [privateSighting, setPrivateSighting] = useState<GuestSightingDetails | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'missing' | 'load' | null>(null);
   const url = useCurrentLocation();
   const [resolving, setResolving] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -79,7 +79,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
       setPet(p);
       setEditForm({ name: p.name, color: p.color, place: p.place, district: p.district, phone: p.phone, phoneHidden: p.phoneHidden });
     } catch (e) {
-      setError(getErrorMessage(e, t('form_generic_error')));
+      const missing = e && typeof e === 'object' && 'code' in e && (e.code === 'PGRST116' || e.code === '22P02');
+      setError(missing ? 'missing' : 'load');
     }
   }
 
@@ -133,8 +134,20 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
     }
   }
 
-  if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('detail_not_found')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} onClick={handleReturnToListings} variant="ghost">{t('detail_back_listings')}</Button></div></div></div>;
-  if (!pet) return <div className="page-shell page-shell--detail"><div className="detail-skeleton" aria-live="polite"><span className="sr-only">{t('detail_loading')}</span><div className="skeleton-media skel-row" /><div className="skeleton-copy"><div className="skeleton-line skeleton-line--short skel-row" /><div className="skeleton-line skeleton-line--title skel-row" /><div className="skeleton-line skel-row" /><div className="skeleton-card skel-row" /></div></div></div>;
+  if (error) return (
+    <div className="page-shell page-shell--narrow">
+      <div className="state-panel state-panel--error" role="alert">
+        <span className="state-panel__icon"><Icon name="alert" size={28} /></span>
+        <h2>{t(error === 'missing' ? 'detail_not_found' : 'detail_load_failed')}</h2>
+        {error === 'load' && <p>{t('report_try_connection')}</p>}
+        <div className="detail-actions">
+          {error === 'load' && <Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button>}
+          <Button as="link" href={returnPath} onClick={handleReturnToListings} variant="ghost">{t('detail_back_listings')}</Button>
+        </div>
+      </div>
+    </div>
+  );
+  if (!pet) return <div className="page-shell page-shell--detail"><div className="detail-skeleton" role="status" aria-live="polite"><span className="sr-only">{t('detail_loading')}</span><div className="skeleton-media skel-row" /><div className="skeleton-copy"><div className="skeleton-line skeleton-line--short skel-row" /><div className="skeleton-line skeleton-line--title skel-row" /><div className="skeleton-line skel-row" /><div className="skeleton-card skel-row" /></div></div></div>;
 
   const typeLabel = pet.type === 'Нохой' ? t('type_dog') : pet.type === 'Муур' ? t('type_cat') : t('type_other');
   const title = `${pet.status === 'lost' ? t('nav_lost') : t('nav_found')} ${typeLabel}${pet.name ? ' — ' + pet.name : ''}`;

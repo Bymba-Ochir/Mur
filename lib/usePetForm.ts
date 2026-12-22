@@ -11,7 +11,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { compressImage } from './imageCompress';
 import { checkImageContent } from './contentModeration';
 import { suggestDistrict } from './districtCoords';
-import { createPetReport } from './petService';
+import { createPetReport, findSimilarOwnReport } from './petService';
 import { useToast } from '../components/Toast';
 import { useLanguage } from './i18n';
 import type { District } from './districts';
@@ -86,6 +86,7 @@ export function usePhotoUpload() {
 
   async function handlePhoto(e: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(e.target.files ?? []).slice(0, 4);
+    e.target.value = '';
     if (!selected.length) return;
     const currentGeneration = ++generation.current;
     setCompressing(true);
@@ -94,7 +95,10 @@ export function usePhotoUpload() {
       for (let index = 0; index < selected.length; index += 1) {
         setCompressStatus(`${index + 1}/${selected.length} ${t('photo_optimizing')}`);
         const compressed = await compressImage(selected[index]);
-        const check = await checkImageContent(compressed, setCompressStatus);
+        if (!mounted.current || currentGeneration !== generation.current) return;
+        const check = await checkImageContent(compressed, message => {
+          if (mounted.current && currentGeneration === generation.current) setCompressStatus(message);
+        });
         if (!mounted.current || currentGeneration !== generation.current) return;
         if (!check.ok) {
           showToast(`${index + 1}-р зураг: ${check.reason}`, 'error');
@@ -108,10 +112,9 @@ export function usePhotoUpload() {
         showToast(`${accepted.length} ${t('photo_ready')}`, 'success');
       }
     } catch {
-      if (mounted.current && currentGeneration === generation.current) replacePhotos(selected);
+      if (mounted.current && currentGeneration === generation.current) showToast(t('form_photo_failed'), 'error');
     } finally {
       if (mounted.current && currentGeneration === generation.current) { setCompressing(false); setCompressStatus(''); }
-      e.target.value = '';
     }
   }
 
@@ -189,8 +192,10 @@ export function usePetLocation(onDistrictGuess?: (district: District | null) => 
 
 // ---------- Submit: createPetReport + төлөв ----------
 export function usePetSubmit({
-  status, form, photoFiles, coords, onSuccess, onAttempt,
+  userId, status, form, checking, photoFiles, coords, onSuccess, onAttempt,
 }: {
+  userId: string;
+  checking: boolean;
   status: PetStatus;
   form: PetFormData;
   photoFiles: File[];
@@ -198,7 +203,6 @@ export function usePetSubmit({
   onSuccess: (id: string) => void | Promise<void>;
   onAttempt?: (attempt: IdempotencyAttempt) => Promise<unknown>;
 }) {
-  const showToast = useToast();
   const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
@@ -206,20 +210,51 @@ export function usePetSubmit({
   const [newPetId, setNewPetId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const attemptRef = useRef<IdempotencyAttempt | null>(null);
+  const inFlight = useRef(false);
+  const [similar, setSimilar] = useState<{ id: string; fingerprint: string } | null>(null);
+  const fingerprint = fingerprintSubmission({ status, form, coords }, photoFiles);
+  const similarId = similar?.fingerprint === fingerprint ? similar.id : null;
+  const lookup = useRef<{ started: number; result: Promise<string | null> } | null>(null);
+  const { district, type, color, place } = form;
+
+  // Start the bounded, owner-only lookup while the contact choice is being filled.
+  useEffect(() => {
+    if (!checking || !district || attemptRef.current) return;
+    lookup.current = {
+      started: Date.now(),
+      result: findSimilarOwnReport(userId, { status, district, type, color, place }),
+    };
+    return () => { lookup.current = null; };
+  }, [checking, userId, status, district, type, color, place]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (inFlight.current || done) return;
     if (!form.district) {
       setError(t('form_district_required'));
       return;
     }
+    if (navigator.onLine === false) return;
+    inFlight.current = true;
     setSubmitting(true);
     setError(null);
-    setStatusMsg(t('submitting'));
-    const fingerprint = fingerprintSubmission({ status, form, coords }, photoFiles);
-    const attempt = resolveIdempotencyAttempt(attemptRef.current, fingerprint);
-    attemptRef.current = attempt;
+    let publishing = false;
     try {
+      if (!similarId && attemptRef.current?.fingerprint !== fingerprint) {
+        setStatusMsg(t('form_checking_reports'));
+        const pending = lookup.current;
+        const id = await (pending && Date.now() - pending.started < 15000
+          ? pending.result
+          : findSimilarOwnReport(userId, { status, district: form.district, type, color, place }));
+        if (id) {
+          setSimilar({ id, fingerprint });
+          return;
+        }
+      }
+      setSimilar(null);
+      setStatusMsg(t('submitting'));
+      const attempt = resolveIdempotencyAttempt(attemptRef.current, fingerprint);
+      attemptRef.current = attempt;
       await onAttempt?.(attempt);
       const id = await createPetReport(
         {
@@ -238,7 +273,10 @@ export function usePetSubmit({
           lat: coords?.lat,
           lng: coords?.lng,
         },
-        setStatusMsg,
+        (count, total) => {
+          publishing = count === total;
+          setStatusMsg(publishing ? t('form_confirming') : `${t('form_uploading')} ${count}/${total}`);
+        },
         attempt.key,
       );
       attemptRef.current = null;
@@ -250,8 +288,9 @@ export function usePetSubmit({
       const msg = getErrorMessage(err);
       setError(isInputValidationError(err) || (msg && msg.includes('олон удаа'))
         ? msg
-        : t('form_generic_error'));
+        : publishing ? t('form_unconfirmed') : t('form_generic_error'));
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
       setStatusMsg('');
     }
@@ -261,10 +300,11 @@ export function usePetSubmit({
     setSubmitting(false);
     setStatusMsg('');
     setDone(false);
+    setSimilar(null);
     setNewPetId(null);
     setError(null);
     attemptRef.current = null;
   }
 
-  return { submitting, statusMsg, done, newPetId, error, handleSubmit, reset, restoreAttempt: (value: IdempotencyAttempt | null) => { attemptRef.current = value; } };
+  return { submitting, similarId, statusMsg, done, newPetId, error, handleSubmit, reset, restoreAttempt: (value: IdempotencyAttempt | null) => { attemptRef.current = value; } };
 }

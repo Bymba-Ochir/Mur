@@ -45,7 +45,7 @@ type ImageMatch = { query: string; selection: SelectedPhoto } & (
 
 type ListingResult = { query: string } & (
   | { phase: 'ready'; pets: Pet[]; page: number; hasMore: boolean }
-  | { phase: 'error'; message: string }
+  | { phase: 'error' }
 );
 
 export default function ListingsPage() {
@@ -73,7 +73,7 @@ export default function ListingsPage() {
   const currentPage = currentResult?.phase === 'ready' ? currentResult : null;
   const pets = currentPage?.pets ?? NO_PETS;
   const loading = currentResult === null;
-  const loadError = currentResult?.phase === 'error' ? currentResult.message : null;
+  const loadError = currentResult?.phase === 'error';
   const currentPagination = pagination?.query === query ? pagination.phase : null;
   const loadingMore = currentPagination === 'loading';
   const loadMoreFailed = currentPagination === 'error';
@@ -146,7 +146,7 @@ export default function ListingsPage() {
     : photoResults.onlyWeak ? `${t('listings_match_only_weak')} (${visiblePets.length})`
     : `${visiblePets.length} ${t(visiblePets.length === 1 ? 'match_results_one' : 'match_results')}`;
   const resultStatus = photoStatus || (loading ? t('listings_loading')
-    : loadError !== null ? ''
+    : loadError ? ''
     : visiblePets.length === 0 ? emptyTitle : resultCount);
 
   function photoMatchLabel(pet: Pet) {
@@ -192,10 +192,10 @@ export default function ListingsPage() {
         lastPage += 1;
         hasMore = next.hasMore;
       }
-    } catch (err) {
+    } catch {
       if (version !== requestVersion.current) return;
       if (pageToLoad === 0 && lastPage < 0) {
-        setResults({ query, phase: 'error', message: getErrorMessage(err) });
+        setResults({ query, phase: 'error' });
         return;
       }
       pageFailed = true;
@@ -436,11 +436,11 @@ export default function ListingsPage() {
         )}
       </div>
       <section id="listing-results" className="results-section" aria-label={t('listings_results_region')} aria-busy={pendingResults || loadingMore}>
-      {loadError !== null ? (
+      {loadError ? (
         <div className="state-panel state-panel--error" role="alert">
           <span className="state-panel__icon" aria-hidden="true"><Icon name="alert" size={28} /></span>
-          <h2>{t('err_title')}</h2>
-          <p>{loadError}</p>
+          <h2>{t('listings_load_failed')}</h2>
+          <p>{t('report_try_connection')}</p>
           <Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button>
         </div>
       ) : pendingResults ? (
