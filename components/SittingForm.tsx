@@ -10,6 +10,7 @@ import Button from './ui/Button';
 import Icon from './ui/icons';
 import ShareButtons from './ShareButtons';
 import FieldHint from './ui/FieldHint';
+import PublicPlaceHint from './ui/PublicPlaceHint';
 import SittingCareFields, { type SittingCareValues } from './SittingCareFields';
 import { EMPTY_DATE_TIME, parseDateTimeInput } from '../lib/dateTime';
 import AuthRequired from './AuthRequired';
@@ -226,8 +227,8 @@ function AuthenticatedSittingForm() {
               {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
             </select>
             <label htmlFor="s-place">{t('adoption_place_label')}</label>
-            <FieldHint mn="Үйлчилгээ үзүүлэх боломжтой хороо эсвэл ойролцоо газрыг бичнэ." en="Enter the khoroo or nearby area where you can provide the service." />
-            <input id="s-place" value={place} onChange={(e) => { setPlace(e.target.value); setFieldErrors((current) => ({ ...current, place: undefined })); }} placeholder={t('adoption_place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 's-place-error' : undefined} />
+            <PublicPlaceHint id="s-place-hint" />
+            <input id="s-place" value={place} onChange={(e) => { setPlace(e.target.value); setFieldErrors((current) => ({ ...current, place: undefined })); }} placeholder={t('adoption_place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 's-place-hint s-place-error' : 's-place-hint'} />
             {fieldErrors.place && <p className="field-error" id="s-place-error" role="alert">{fieldErrors.place}</p>}
 
             <button type="button" onClick={location.handleUseLocation} disabled={location.locating} className="locate-btn">

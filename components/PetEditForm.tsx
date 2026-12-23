@@ -4,6 +4,7 @@ import { DISTRICTS } from '../lib/districts';
 import type { District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
+import PublicPlaceHint from './ui/PublicPlaceHint';
 import PhonePrivacyField from './PhonePrivacyField';
 
 export interface PetEditValues {
@@ -53,7 +54,8 @@ export default function PetEditForm({
       </select>
 
       <label htmlFor="edit-place">{t('detail_place').replace(':', '')}</label>
-      <input id="edit-place" className="field" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} maxLength={300} required />
+      <PublicPlaceHint id="edit-place-hint" />
+      <input id="edit-place" aria-describedby="edit-place-hint" className="field" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} maxLength={300} required />
 
       <PhonePrivacyField id="edit-phone" phone={form.phone} hidden={Boolean(form.phoneHidden)} onPhoneChange={phone => setForm(current => ({ ...current, phone }))} onHiddenChange={phoneHidden => setForm(current => ({ ...current, phoneHidden }))} error={phoneError} />
 

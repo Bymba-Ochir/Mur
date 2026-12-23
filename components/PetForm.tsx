@@ -16,6 +16,7 @@ import type { MyPet, PetStatus, PetType } from '../lib/types';
 import MyPetReportPicker from './MyPetReportPicker';
 import BreedSelect from './BreedSelect';
 import FieldHint from './ui/FieldHint';
+import PublicPlaceHint from './ui/PublicPlaceHint';
 import AuthRequired from './AuthRequired';
 import PhonePrivacyField from './PhonePrivacyField';
 import { useAuth } from '../lib/useAuth';
@@ -338,8 +339,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             {fieldErrors.district && <p id="pet-district-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.district}</p>}
 
             <label htmlFor="pet-place">{status === 'lost' ? t('place_label_lost') : t('place_label_found')}</label>
-            <FieldHint mn="Хороо, гудамж, дэлгүүр зэрэг хүн танихуйц ойролцоо газрыг бичнэ." en="Enter a recognizable nearby khoroo, street or landmark." />
-            <input id="pet-place" name="place" value={form.place} onChange={handleChange} placeholder={t('place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'pet-place-error' : undefined} />
+            <PublicPlaceHint id="pet-place-hint" />
+            <input id="pet-place" name="place" value={form.place} onChange={handleChange} placeholder={t('place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'pet-place-hint pet-place-error' : 'pet-place-hint'} />
             {fieldErrors.place && <p id="pet-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.place}</p>}
 
             {!coords && <Button id="map-toggle" variant="ghost" aria-expanded={showMap} aria-controls="report-map" onClick={() => setShowMap(value => !value)}>

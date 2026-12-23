@@ -76,6 +76,10 @@ Cron-ийн одоо байгаа background-jobs endpoint өдөр бүр үл�
 
 Local шалгалт: anonymous / өөр account-ийн REST, joined JSON, хувийн contact RPC болон HTML-ээс дугаар задрахгүй, эзний нуух/ил болгох, гурван төрлийн чат, block, duplicate retry болон устгалын cascade-ийг шалга.
 
+## Зургийн файлын жагсаалт
+
+[20261223154624_limit_photo_listing_to_owner.sql](../supabase/migrations/20261223154624_limit_photo_listing_to_owner.sql)-ийг 2026-12-24-нд жинхэнэ санд ажиллуулсан. Өөр орчинд Supabase SQL Editor дээр гараар ажиллуул. Код deploy хийх дараалал хамаагүй. Дараа нь Security Advisor-ийн «Public Bucket Allows Listing» анхааруулга `avatars`, `pet-photos` дээр арилсныг, зарын зураг нээгдэж байгааг шалга.
+
 ## Deploy дараах шалгалт
 
 Нүүр, жагсаалт, login/logout, зар оруулах, өөрийн зар засах, өөр хэрэглэгчийн мэдээлэлд хандахыг хориглох, messages, profile/settings, push, AI, төлбөрийг тус тус шалгана. Нэвтрэх болон төлбөрийн token логт үлдэхгүйг шалга.
