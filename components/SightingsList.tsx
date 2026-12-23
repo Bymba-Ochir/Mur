@@ -268,7 +268,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
           {guest && guestSiteKey && <GuestSightingChallenge key={challengeAttempt} siteKey={guestSiteKey} onToken={setChallengeToken} />}
           <div className="sighting-submit">
             <Button type="submit" disabled={submitting || preparingPhoto || (guest && !challengeToken)} aria-busy={submitting} variant="primary">
-              {submitting ? t('sightings_submitting') : t('sightings_submit')}
+              {submitting ? t('sightings_submitting') : t(guest ? 'guest_sighting_submit' : 'sightings_submit')}
             </Button>
           </div>
         </form>
@@ -322,7 +322,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-error button { color:var(--alert); background:none; border:0; font:650 inherit; text-decoration:underline; cursor:pointer; }
         .sighting-photo-consent { display:flex; align-items:flex-start; gap:var(--sp-2); cursor:pointer; }
         .sighting-photo-consent input { flex:none; margin-top:3px; }
-        .sighting-form { scroll-margin-top:calc(var(--nav-h) + 24px); display:grid; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
+        .sighting-form { grid-template-columns: minmax(0, 1fr); scroll-margin-top:calc(var(--nav-h) + 24px); display:grid; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
         .sighting-field { display:grid; gap:4px; min-width:0; }
         .sighting-privacy { display:flex; align-items:flex-start; gap:8px; padding:12px; border-radius:8px; background:var(--surface-3); color:var(--text-secondary); font-size:var(--text-sm); }
         .sighting-privacy :global(svg) { flex:none; margin-top:2px; }
