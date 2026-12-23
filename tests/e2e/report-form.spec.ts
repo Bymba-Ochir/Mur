@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures';
 import { loadEnvConfig } from '@next/env';
+import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import type { Session } from '@supabase/supabase-js';
@@ -234,4 +235,144 @@ test('a type-only draft is saved and older step IDs reopen the correct screen', 
     if (legacy === 3) await expect(page.locator('#pet-phone-hidden')).toBeChecked();
     await expect(page.locator('.draft-status')).toContainText('хадгалагдлаа');
   }
+});
+
+async function mockPhotoCheck(page: import('@playwright/test').Page) {
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/transformers@*', route => route.fulfill({
+    contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' },
+    body: 'export const env={};export async function pipeline(){return async (_,labels)=>[{label:labels[0],score:1}]}',
+  }));
+}
+
+test('separate photo picks survive resume, respect the limit and allow keyboard removal', async ({ page }) => {
+  await mockPhotoCheck(page);
+  const files = await Promise.all(['red', 'green', 'blue', 'yellow', 'purple'].map(async color => ({
+    name: color + '.jpg', mimeType: 'image/jpeg',
+    buffer: await sharp({ create: { width: 64, height: 48, channels: 3, background: color } }).jpeg().toBuffer(),
+  })));
+  await page.goto('/report-lost');
+  const input = page.locator('#photo-input');
+  const previews = page.locator('.selected-photo img');
+  await input.setInputFiles(files[0]);
+  await expect(previews).toHaveCount(1);
+  await input.setInputFiles(files[1]);
+  await expect(previews).toHaveCount(2);
+  const add = page.getByRole('button', { name: /Зураг нэмэх/ });
+  await expect(add).toBeVisible();
+  await input.setInputFiles(files.slice(2));
+  await expect(previews).toHaveCount(4);
+  await expect(add).toHaveCount(0);
+  await expect(page.locator('.draft-status')).toContainText('хадгалагдлаа');
+  await page.reload();
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх', exact: true }).click();
+  await expect(previews).toHaveCount(4);
+  const names = await page.evaluate(async id => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('mur-pet-drafts');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<string[]>((resolve, reject) => {
+        const request = db.transaction('drafts').objectStore('drafts').get(id + ':lost');
+        request.onsuccess = () => resolve(request.result.photos.map((f: File) => f.name));
+        request.onerror = () => reject(request.error);
+      });
+    } finally { db.close(); }
+  }, userId);
+  expect(names).toEqual(files.slice(0, 4).map(f => f.name));
+  await page.getByRole('button', { name: '2: Зураг хасах' }).press('Enter');
+  await expect(previews).toHaveCount(3);
+  await expect(add).toBeVisible();
+  await input.setInputFiles(files[4]);
+  await expect(previews).toHaveCount(4);
+});
+
+test('location denial allows manual entry, retry and removing the pin', async ({ page }) => {
+  await page.addInitScript(() => {
+    let denied = true;
+    Object.defineProperty(navigator, 'geolocation', { value: {
+      getCurrentPosition(ok: PositionCallback, fail: PositionErrorCallback) {
+        if (denied) { denied = false; fail({ code: 1 } as GeolocationPositionError); return; }
+        ok({ coords: { latitude: 47.92, longitude: 106.965 } } as GeolocationPosition);
+      },
+    } });
+  });
+  await page.goto('/report-found');
+  await page.locator('#pet-color').fill('Цагаан');
+  await page.getByRole('button', { name: 'Дараах', exact: true }).click();
+  const locate = page.locator('.locate-btn');
+  await locate.click();
+  await expect(page.getByText(/Байршлын зөвшөөрөл олгогдоогүй/)).toBeVisible();
+  await expect(locate).toBeEnabled();
+  await page.locator('#pet-district').selectOption({ label: 'Хан-Уул' });
+  await page.locator('#pet-place').fill('Туршилтын талбай');
+  await locate.click();
+  await expect(page.locator('.coordinates')).toContainText('47.9200, 106.9650');
+  await expect(page.locator('#pet-district')).toHaveValue('Хан-Уул');
+  await page.getByRole('button', { name: 'Цэг арилгах' }).click();
+  await expect(page.locator('.coordinates')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Дараах', exact: true }).click();
+  await expect(page.locator('.report-summary')).toContainText('Хан-Уул · Туршилтын талбай');
+  await expect(page.locator('.location-review')).toHaveCount(0);
+});
+
+test('a stalled location request expires and a late response cannot replace manual input', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', { value: {
+      getCurrentPosition(ok: PositionCallback) {
+        window.addEventListener('test-gps-ready', () => ok({
+          coords: { latitude: 47.92, longitude: 106.965 },
+        } as GeolocationPosition), { once: true });
+      },
+    } });
+  });
+  await page.goto('/report-lost');
+  await page.locator('#pet-color').fill('Хар');
+  await page.getByRole('button', { name: 'Дараах', exact: true }).click();
+  const locate = page.locator('.locate-btn');
+  await page.clock.install();
+  await locate.click();
+  await expect(locate).toBeDisabled();
+  await page.clock.fastForward(10500);
+  await expect(locate).toBeEnabled();
+  await page.evaluate(() => { window.dispatchEvent(new Event('test-gps-ready')); });
+  await expect(page.locator('.coordinates')).toHaveCount(0);
+  await locate.click();
+  await page.locator('#pet-district').selectOption({ label: 'Хан-Уул' });
+  await page.evaluate(() => { window.dispatchEvent(new Event('test-gps-ready')); });
+  await expect(page.locator('#pet-district')).toHaveValue('Хан-Уул');
+  await expect(page.locator('.coordinates')).toHaveCount(0);
+});
+
+test('a browser rejecting native File storage restores the same image bytes after reload', async ({ page }) => {
+  await mockPhotoCheck(page);
+  await page.goto('/report-found');
+  const input = page.locator('#photo-input');
+  await expect(input).toBeAttached();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === 'drafts' && value?.photos?.[0] instanceof File) {
+        document.documentElement.dataset.rejectedFile = 'true';
+        throw new DOMException('Cannot clone a File', 'DataCloneError');
+      }
+      return put.call(this, value, key);
+    };
+  });
+  await input.setInputFiles({
+    name: 'sample.jpg', mimeType: 'image/jpeg',
+    buffer: await sharp({ create: { width: 40, height: 60, channels: 3, background: '#a0522d' } }).jpeg().toBuffer(),
+  });
+  const image = page.locator('.selected-photo img');
+  const imageBytes = () => image.evaluate(async img =>
+    Array.from(new Uint8Array(await (await fetch((img as HTMLImageElement).src)).arrayBuffer())));
+  await expect(page.locator('.draft-status')).toContainText('хадгалагдлаа');
+  await expect(page.locator('html')).toHaveAttribute('data-rejected-file', 'true');
+  const original = await imageBytes();
+  expect(original.length).toBeGreaterThan(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх', exact: true }).click();
+  await expect(image).toBeVisible();
+  expect(await imageBytes()).toEqual(original);
 });

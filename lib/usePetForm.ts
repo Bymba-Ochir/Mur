@@ -39,6 +39,8 @@ export interface PetFormData {
 }
 
 // ---------- Зураг: шахалт + content moderation ----------
+export const MAX_REPORT_PHOTOS = 4;
+
 export function usePhotoUpload() {
   const showToast = useToast();
   const { t } = useLanguage();
@@ -85,8 +87,10 @@ export function usePhotoUpload() {
   }
 
   async function handlePhoto(e: ChangeEvent<HTMLInputElement>) {
-    const selected = Array.from(e.target.files ?? []).slice(0, 4);
+    const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
+    const selected = picked.slice(0, Math.max(0, MAX_REPORT_PHOTOS - photoFiles.length));
+    if (picked.length > selected.length) showToast(t('form_photo_limit'), 'info');
     if (!selected.length) return;
     const currentGeneration = ++generation.current;
     setCompressing(true);
@@ -108,7 +112,10 @@ export function usePhotoUpload() {
         accepted.push(compressed);
       }
       if (accepted.length) {
-        replacePhotos(accepted);
+        const added = accepted.map(file => URL.createObjectURL(file));
+        urls.current = [...urls.current, ...added];
+        setPhotoFiles(current => [...current, ...accepted]);
+        setPreviews(urls.current);
         showToast(`${accepted.length} ${t('photo_ready')}`, 'success');
       }
     } catch {
@@ -142,12 +149,17 @@ export function usePetLocation(onDistrictGuess?: (district: District | null) => 
   const [coords, updateCoords] = useState<Point | null>(null);
   const [locating, setLocating] = useState(false);
   const request = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const districtGuess = coords && suggestDistrict(coords.lat, coords.lng);
 
-  useEffect(() => () => { request.current++; }, []);
+  useEffect(() => () => {
+    request.current++;
+    clearTimeout(timer.current);
+  }, []);
 
   function cancelLocation() {
     request.current++;
+    clearTimeout(timer.current);
     setLocating(false);
   }
 
@@ -167,20 +179,30 @@ export function usePetLocation(onDistrictGuess?: (district: District | null) => 
       return;
     }
     const token = ++request.current;
+    const timeout = 10000;
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        if (token !== request.current) return;
-        const { latitude, longitude } = pos.coords;
-        pickPoint({ lat: latitude, lng: longitude });
-        showToast(t('location_point_set'), 'success');
-      },
-      () => {
-        if (token !== request.current) return;
-        setLocating(false);
-        showToast(t('location_failed'), 'error');
-      }
-    );
+    function fail(denied = false) {
+      if (token !== request.current) return;
+      cancelLocation();
+      showToast(denied ? t('form_location_denied') : t('location_failed'), 'error');
+    }
+    // Some browsers wait for permission before starting the native timeout.
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => fail(), timeout);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (token !== request.current) return;
+          const { latitude, longitude } = pos.coords;
+          pickPoint({ lat: latitude, lng: longitude });
+          showToast(t('location_point_set'), 'success');
+        },
+        error => fail(error.code === 1),
+        { timeout },
+      );
+    } catch {
+      fail();
+    }
   }
 
   function reset() {
@@ -240,7 +262,8 @@ export function usePetSubmit({
     setError(null);
     let publishing = false;
     try {
-      if (!similarId && attemptRef.current?.fingerprint !== fingerprint) {
+      const retry = attemptRef.current?.fingerprint === fingerprint;
+      if (!similarId && !retry) {
         setStatusMsg(t('form_checking_reports'));
         const pending = lookup.current;
         const id = await (pending && Date.now() - pending.started < 15000
@@ -278,6 +301,7 @@ export function usePetSubmit({
           setStatusMsg(publishing ? t('form_confirming') : `${t('form_uploading')} ${count}/${total}`);
         },
         attempt.key,
+        { retry },
       );
       attemptRef.current = null;
       await onSuccess(id);

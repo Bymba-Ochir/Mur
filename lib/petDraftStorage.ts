@@ -61,6 +61,27 @@ export function isPetDraft(value: unknown, userId: string, status: PetStatus): v
       && draft.attempt.fingerprint === fingerprintSubmission({ status, form, coords: draft.coords }, draft.photos)));
 }
 
+// In some WebKit contexts IndexedDB rejects File/Blob but accepts ArrayBuffer.
+// Keep native File storage where possible and preserve the retry fingerprint in both formats.
+type StoredPhoto = { bytes: ArrayBuffer; name: string; type: string; lastModified: number };
+type StoredDraft = Omit<PetDraft, 'photos'> & { photos: File[] | StoredPhoto[] };
+let usePhotoBytes = false;
+
+function restorePhotos(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || !('photos' in value) || !Array.isArray(value.photos)) return value;
+  if (value.photos.length > 4 || value.photos.every(photo => photo instanceof File)) return value;
+  let total = 0;
+  const photos: File[] = [];
+  for (const photo of value.photos) {
+    if (!(photo?.bytes instanceof ArrayBuffer) || typeof photo.name !== 'string'
+      || typeof photo.type !== 'string' || !photo.type.startsWith('image/') || !Number.isFinite(photo.lastModified)) return null;
+    total += photo.bytes.byteLength;
+    if (total > MAX_PHOTO_BYTES) return null;
+    photos.push(new File([photo.bytes], photo.name, { type: photo.type, lastModified: photo.lastModified }));
+  }
+  return { ...value, photos };
+}
+
 export async function readPetDraft(userId: string, status: PetStatus): Promise<PetDraft | null> {
   const db = await openDatabase();
   try {
@@ -71,7 +92,8 @@ export async function readPetDraft(userId: string, status: PetStatus): Promise<P
       const request = store.get(key);
       let draft: PetDraft | null = null;
       request.onsuccess = () => {
-        if (isPetDraft(request.result, userId, status)) draft = request.result;
+        const restored = restorePhotos(request.result);
+        if (isPetDraft(restored, userId, status)) draft = restored;
         else if (request.result !== undefined) store.delete(key);
       };
       transaction.oncomplete = () => resolve(draft);
@@ -83,11 +105,31 @@ export async function readPetDraft(userId: string, status: PetStatus): Promise<P
   }
 }
 
-/** Read/compare/write in one IndexedDB transaction prevents stale tabs restoring cleared drafts. */
 export async function writePetDraft(
   userId: string, status: PetStatus, expectedRevision: string | null, draft: PetDraft | null,
 ): Promise<void> {
   if (draft && !isPetDraft(draft, userId, status)) throw new Error('Invalid draft');
+  if (!draft?.photos.length) return persist(userId, status, expectedRevision, draft);
+  if (!usePhotoBytes) {
+    try {
+      await persist(userId, status, expectedRevision, draft);
+      return;
+    } catch (error) {
+      if (!(error instanceof DOMException) || !['UnknownError', 'DataCloneError'].includes(error.name)) throw error;
+    }
+  }
+  // Read bytes before opening a new transaction. Recheck the same revision inside it.
+  const photos = await Promise.all(draft.photos.map(async file => ({
+    name: file.name, type: file.type, lastModified: file.lastModified, bytes: await file.arrayBuffer(),
+  })));
+  await persist(userId, status, expectedRevision, { ...draft, photos });
+  usePhotoBytes = true;
+}
+
+/** Read/compare/write in one IndexedDB transaction prevents stale tabs restoring cleared drafts. */
+async function persist(
+  userId: string, status: PetStatus, expectedRevision: string | null, draft: StoredDraft | null,
+): Promise<void> {
   const db = await openDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -95,19 +137,23 @@ export async function writePetDraft(
       const store = transaction.objectStore(STORE);
       const key = `${userId}:${status}`;
       const request = store.get(key);
-      let conflict = false;
+      let failure: unknown;
       request.onsuccess = () => {
         if ((request.result?.revision ?? null) !== expectedRevision) {
-          conflict = true;
+          failure = new Error('DRAFT_CONFLICT');
           transaction.abort();
           return;
         }
-        if (draft) store.put(draft, key);
-        else store.delete(key);
+        try {
+          const write = draft ? store.put(draft, key) : store.delete(key);
+          write.onerror = () => { failure = write.error; };
+        } catch (error) {
+          failure = error;
+          transaction.abort();
+        }
       };
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(conflict ? new Error('DRAFT_CONFLICT') : transaction.error);
+      transaction.onabort = () => reject(failure ?? transaction.error);
     });
   } finally {
     db.close();

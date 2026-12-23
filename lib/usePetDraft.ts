@@ -45,9 +45,20 @@ export function usePetDraft(userId: string, status: PetStatus, snapshot: PetDraf
     return () => { active = false; mounted.current = false; };
   }, [userId, status, failure]);
 
-  const save = useCallback((value: PetDraftSnapshot, currentAttempt: IdempotencyAttempt | null) => {
+  const save = useCallback((value: PetDraftSnapshot | null, currentAttempt: IdempotencyAttempt | null) => {
     const operation = writes.current.then(async () => {
       if (!editable.current) return;
+      if (!value) {
+        // Removing the last photo or clearing the last field must clear the saved copy too.
+        if (revision.current) await writePetDraft(userId, status, revision.current, null);
+        revision.current = null;
+        attempt.current = null;
+        if (mounted.current) {
+          setError('');
+          setSavedSignature('');
+        }
+        return;
+      }
       const fingerprint = fingerprintSubmission({ status, form: value.form, coords: value.coords }, value.photos);
       const next: PetDraft = {
         ...value, version: 2, userId, status, revision: createIdempotencyKey(), updatedAt: Date.now(),
@@ -65,9 +76,26 @@ export function usePetDraft(userId: string, status: PetStatus, snapshot: PetDraf
   }, [userId, status, failure]);
 
   useEffect(() => {
-    if (phase !== 'editing' || !hasProgress || signature === savedSignature) return;
-    const timeout = setTimeout(() => { void save(snapshot, attempt.current); }, 250);
-    return () => clearTimeout(timeout);
+    if (phase !== 'editing' || (hasProgress ? signature === savedSignature : !savedSignature)) return;
+    let flushed = false;
+    function flush() {
+      if (flushed) return;
+      flushed = true;
+      void save(hasProgress ? snapshot : null, attempt.current);
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') flush();
+    }
+    // Mobile browsers can suspend the debounce timer when switching apps.
+    const timeout = setTimeout(flush, 250);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', flush);
+    onVisibilityChange();
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', flush);
+    };
   }, [phase, hasProgress, signature, savedSignature, snapshot, save]);
 
   function resume(): PetDraft | null {

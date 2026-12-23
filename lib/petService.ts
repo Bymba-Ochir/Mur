@@ -22,15 +22,35 @@ function petSearchTerm(search?: string) {
   return search?.trim().replace(/[%_]/g, '') ?? '';
 }
 
-/**
- * Зураг Storage bucket-д хуулаад, public URL буцаана (зөвхөн дотор ашиглана)
- */
-async function uploadPetPhoto(file: File, statusFolder: PetStatus, userId: string, mutationId: string, index: number): Promise<string> {
-  const path = `${userId}/${statusFolder}/${idempotentFileName(mutationId, index, file.name)}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file);
-  if (error && !/already exists|duplicate|resource already exists/i.test(error.message)) throw error;
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-  return data.publicUrl;
+// On retry, check only this account's attempt. A missing listing or a slow
+// storage service falls back to the existing non-overwriting upload.
+async function uploadedPhotoSizes(folder: string, mutationId: string): Promise<Map<string, number>> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const { data, error } = await supabase.storage.from(BUCKET).list(
+      folder, { search: mutationId, limit: 4 }, { signal: controller.signal },
+    );
+    if (error || !data) return new Map();
+    const sizes = new Map<string, number>();
+    for (const { name, metadata } of data) {
+      if (typeof metadata?.size === 'number') sizes.set(name, metadata.size);
+    }
+    return sizes;
+  } catch {
+    return new Map();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function uploadPetPhoto(file: File, path: string, alreadyStored: boolean): Promise<string> {
+  const bucket = supabase.storage.from(BUCKET);
+  if (!alreadyStored) {
+    const { error } = await bucket.upload(path, file);
+    if (error && !/already exists|duplicate|resource already exists/i.test(error.message)) throw error;
+  }
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
 
 type ReportIdentity = Pick<PetReportInput, 'status' | 'type' | 'district' | 'color' | 'place'>;
@@ -68,6 +88,7 @@ export async function createPetReport(
   data: PetReportInput,
   onProgress?: (uploaded: number, total: number) => void,
   mutationId = createIdempotencyKey(),
+  { retry = false }: { retry?: boolean } = {},
 ): Promise<string> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Эхлээд нэвтэрнэ үү.');
@@ -98,9 +119,12 @@ export async function createPetReport(
   let uploaded = 0;
   let failed = false;
   onProgress?.(0, files.length);
+  const folder = `${user.id}/${data.status}`;
+  const stored = retry && files.length ? await uploadedPhotoSizes(folder, mutationId) : null;
   const photoUrls = await Promise.all(files.map(async (file, index) => {
     try {
-      const url = await uploadPetPhoto(file, data.status, user.id, mutationId, index);
+      const name = idempotentFileName(mutationId, index, file.name);
+      const url = await uploadPetPhoto(file, `${folder}/${name}`, stored?.get(name) === file.size);
       if (!failed) onProgress?.(++uploaded, files.length);
       return url;
     } catch (error) {

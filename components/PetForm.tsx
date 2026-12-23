@@ -1,6 +1,6 @@
 'use client';
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { DISTRICTS, type District } from '../lib/districts';
 import { DISTRICT_COORDS } from '../lib/districtCoords';
 import { useLanguage } from '../lib/i18n';
@@ -10,7 +10,7 @@ import ShareButtons from './ShareButtons';
 import LocationMap from './LocationMap';
 import PetPreviewCard from './PetPreviewCard';
 import PawTrail from './PawTrail';
-import { usePhotoUpload, usePetLocation, usePetSubmit, TYPE_VALUES } from '../lib/usePetForm';
+import { MAX_REPORT_PHOTOS, usePhotoUpload, usePetLocation, usePetSubmit, TYPE_VALUES } from '../lib/usePetForm';
 import type { PetFormData } from '../lib/usePetForm';
 import type { MyPet, PetStatus, PetType } from '../lib/types';
 import MyPetReportPicker from './MyPetReportPicker';
@@ -196,13 +196,6 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     void submit.handleSubmit(event);
   }
 
-  function handleUploadKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      photo.openFilePicker();
-    }
-  }
-
   function addAnother() {
     submit.reset();
     resetAll();
@@ -263,39 +256,36 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         {step === 0 && (
           <fieldset className="form-step">
             <legend className="sr-only">{steps[0]}</legend>
-            <label className="sr-only" id="photo-label">{t('photo_label')}</label>
-            <div
-              className="upload-zone"
-              onClick={photo.openFilePicker}
-              onKeyDown={handleUploadKeyDown}
-              role="button"
-              tabIndex={0}
-              aria-labelledby="photo-label"
-              aria-describedby={photo.previews.length || photo.compressing ? undefined : 'photo-hint'}
-              aria-busy={photo.compressing}
-            >
-              {photo.compressing ? (
-                <span className="upload-message" role="status"><Icon name="sparkles" />{photo.compressStatus || t('photo_optimizing')}</span>
-              ) : photo.previews.length ? (
-                <div className="selected-photos">
-                  {photo.previews.map((preview, index) => (
-                    <div key={preview} className="selected-photo">
-                      {/* Blob preview-г next/image оновчлох шаардлагагүй. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={preview} alt={`${t('photo_preview_alt')} ${index + 1}`} />
-                      <span className="photo-number">{index + 1}</span>
-                      <button type="button" className="photo-remove" onClick={(event) => { event.stopPropagation(); photo.removePhoto(index); }} aria-label={`${index + 1}: ${t('photo_remove')}`}>
-                        <Icon name="close" size={18} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <span id="photo-hint" className="upload-message"><Icon name="camera" size={24} />{t('photo_upload_action')}<small>{t('photo_hint')}</small></span>
-              )}
-            </div>
-            {photo.compressing && <Button variant="ghost" size="sm" onClick={() => photo.restore(photo.photoFiles)}>{t('form_cancel_photo')}</Button>}
-            <input id="photo-input" className="sr-only" type="file" accept="image/*" multiple onChange={photo.handlePhoto} disabled={photo.compressing} aria-label={t('photo_label')} />
+            {photo.compressing ? (
+              <div className="upload-zone processing" role="status">
+                <span className="upload-message"><Icon name="sparkles" />{photo.compressStatus || t('photo_optimizing')}</span>
+                <Button variant="ghost" size="sm" onClick={() => photo.restore(photo.photoFiles)}>{t('form_cancel_photo')}</Button>
+              </div>
+            ) : (
+              <div className={photo.previews.length ? 'selected-photos' : undefined}>
+                {photo.previews.map((preview, index) => (
+                  <div key={preview} className="selected-photo">
+                    {/* Blob preview-г next/image оновчлох шаардлагагүй. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={preview} alt={`${t('photo_preview_alt')} ${index + 1}`} />
+                    <span className="photo-number">{index + 1}</span>
+                    <button type="button" className="photo-remove" onClick={() => photo.removePhoto(index)} aria-label={`${index + 1}: ${t('photo_remove')}`}>
+                      <Icon name="close" size={18} />
+                    </button>
+                  </div>
+                ))}
+                {photo.previews.length < MAX_REPORT_PHOTOS && (
+                  <button type="button" className="upload-zone" onClick={photo.openFilePicker}>
+                    <span className="upload-message">
+                      <Icon name="camera" size={24} />
+                      {photo.previews.length ? t('form_add_photos') : t('photo_upload_action')}
+                      <small>{photo.previews.length ? `${photo.previews.length}/${MAX_REPORT_PHOTOS}` : t('photo_hint')}</small>
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+            <input id="photo-input" hidden type="file" accept="image/*" multiple onChange={photo.handlePhoto} disabled={photo.compressing || photo.previews.length >= MAX_REPORT_PHOTOS} aria-label={t('photo_label')} />
             <details className="photo-quality">
               <summary className="pq-title">{t('photo_requirements_title')}</summary>
               <FieldHint mn="1–4 зураг сонгоно. Нүүр, бүтэн бие, онцлог шинж болон сүүлд харагдсан орчны зургийг оруулбал танихад хялбар." en="Choose 1–4 photos: face, full body, distinctive markings, and the last-seen area." />
@@ -431,14 +421,15 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         input:hover, select:hover { border-color: var(--muted); }
         input:focus-visible, select:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
         input[aria-invalid='true'] { border-color: var(--alert); }
-        .upload-zone { display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: var(--sp-3); color: var(--muted); background: var(--overcast); border: 1.5px dashed var(--line); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
-        .upload-zone:hover { border-color: var(--border-strong); background: var(--surface-3); }
+        .upload-zone { width: 100%; font: inherit; display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: var(--sp-3); color: var(--muted); background: var(--overcast); border: 1.5px dashed var(--line); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+        .upload-zone.processing { flex-direction: column; cursor: default; gap: var(--sp-2); }
+        button.upload-zone:hover { border-color: var(--border-strong); background: var(--surface-3); }
         .upload-zone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
         .upload-message { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); font-weight: 700; }
         .upload-message small { color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
         .selected-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; }
         .selected-photo { position: relative; min-height: 7.5rem; overflow: hidden; background: var(--surface-3); border-radius: var(--r-sm); }
-        .selected-photo img { display: block; width: 100%; height: 100%; min-height: 7.5rem; object-fit: cover; }
+        .selected-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .photo-number { position: absolute; left: var(--sp-2); bottom: var(--sp-2); min-width: 1.6rem; padding: var(--sp-1) var(--sp-2); color: var(--text-on-accent); background: color-mix(in srgb, var(--ink) 76%, transparent); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 800; }
         .photo-remove { position: absolute; top: var(--sp-2); right: var(--sp-2); display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); padding: 0; color: var(--text-on-accent); background: color-mix(in srgb, var(--ink) 78%, transparent); border: 0; border-radius: 50%; cursor: pointer; }
         .photo-remove:hover { background: var(--alert); }
@@ -484,13 +475,14 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
           .upload-message { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center; text-align: left; }
           .upload-message :global(svg) { grid-row: 1 / 3; }
           .upload-message small { grid-column: 2; }
+          .selected-photos .upload-message { display: flex; gap: 2px; text-align: center; font-size: var(--text-sm); }
           .photo-quality { margin: 0; }
           .pq-title { display: list-item; padding-block: var(--sp-3); min-height: var(--touch-target); }
           .form-step > label { margin-top: var(--sp-3); }
           .form-step > .species-label { margin-top: 0; }
           .nav-row { margin-top: var(--sp-2); }
         }
-        @media (max-width: 420px) { .pet-form { padding: var(--sp-4); border-radius: var(--r-md); } .nav-row { gap: var(--sp-2); } .selected-photo, .selected-photo img { min-height: 6.5rem; } }
+        @media (max-width: 420px) { .pet-form { padding: var(--sp-4); border-radius: var(--r-md); } .nav-row { gap: var(--sp-2); } .selected-photo { min-height: 6.5rem; } }
         @media (prefers-reduced-motion: reduce) { input, select, .upload-zone { transition: none; } }
       `}</style>
     </div>

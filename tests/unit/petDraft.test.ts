@@ -57,3 +57,54 @@ it('keeps publishing available when browser storage is unavailable and shows a w
   await waitFor(() => expect(result.current.error).toBe('form_draft_error'));
   expect(result.current.phase).toBe('editing');
 });
+
+it('flushes the latest edit once when the page is hidden before the debounce expires', async () => {
+  const { result, rerender } = renderHook(value => usePetDraft(userId, 'found', value), { initialProps: snapshot });
+  await waitFor(() => expect(result.current.phase).toBe('editing'));
+  const latest = { ...snapshot, form: { ...snapshot.form, color: 'Сүүлчийн засвар' } };
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  try {
+    rerender(latest);
+    expect(writePetDraft).not.toHaveBeenCalled();
+    await act(async () => {
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(writePetDraft).toHaveBeenCalledTimes(1);
+    expect(writePetDraft).toHaveBeenCalledWith(userId, 'found', null, expect.objectContaining(latest));
+    expect(result.current.saved).toBe(true);
+  } finally { visibility.mockRestore(); }
+});
+
+it('removes a saved photo-only draft when the user removes the last photo', async () => {
+  const empty: PetDraftSnapshot = {
+    form: { name: '', type: 'Нохой', breed: '', color: '', place: '', district: '', phone: '', hasReward: false, reward: '' },
+    photos: [], step: 0, coords: null,
+  };
+  const { result, rerender } = renderHook((value: PetDraftSnapshot) => usePetDraft(userId, 'lost', value), {
+    initialProps: { ...empty, photos: snapshot.photos },
+  });
+  await waitFor(() => expect(result.current.phase).toBe('editing'));
+  await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+  const saved = vi.mocked(writePetDraft).mock.calls[0][3]!;
+  expect(saved.photos).toEqual(snapshot.photos);
+  rerender(empty);
+  await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+  expect(writePetDraft).toHaveBeenLastCalledWith(userId, 'lost', saved.revision, null);
+  expect(result.current.saved).toBe(false);
+  expect(result.current.error).toBe('');
+});
+
+it('never writes a pending draft or restores one after publishing on pagehide', async () => {
+  vi.mocked(readPetDraft).mockResolvedValue(draft());
+  const { result } = renderHook(() => usePetDraft(userId, 'lost', snapshot));
+  await waitFor(() => expect(result.current.phase).toBe('prompt'));
+  await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+  expect(writePetDraft).not.toHaveBeenCalled();
+  act(() => { result.current.resume(); });
+  await act(() => result.current.clear());
+  await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+  expect(writePetDraft).toHaveBeenCalledTimes(1);
+  expect(writePetDraft).toHaveBeenCalledWith(userId, 'lost', revision, null);
+});
