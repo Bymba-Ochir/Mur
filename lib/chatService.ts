@@ -5,6 +5,9 @@ import type { Conversation, Message, ConversationPreview, ConversationPetSummary
 import { hydrateListingPhotos } from './photoRepository';
 import { COMPACT_PAGE_SIZE, finalizePage } from './pagination';
 import type { ContactListingKind } from './listingContact';
+import { createIdempotencyKey } from './idempotency';
+
+export const MESSAGE_PAGE_SIZE = 50;
 
 // ─── Маппинг ────────────────────────────────────────────────────────────────
 
@@ -135,26 +138,37 @@ export async function fetchConversationById(id: string): Promise<Conversation | 
 }
 
 /**
- * Харилцааны мессежүүдийг татах
+ * Хамгийн сүүлийн мессежүүдийг (эсвэл `before`-оос өмнөхийг) хуучнаас шинэ рүү эрэмбэлж татах
  */
-export async function fetchMessages(conversationId: string): Promise<Message[]> {
-  const { data, error } = await supabase
+export async function fetchMessages(
+  conversationId: string,
+  before?: Pick<Message, 'id' | 'createdAt'>,
+): Promise<{ messages: Message[]; hasMore: boolean }> {
+  let query = supabase
     .from('messages')
     .select('*')
-    .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    if (error.code === '42501') throw new Error('Хэрэглэгчийн харилцах тохиргооноос шалтгаалан мессеж илгээх боломжгүй.');
-    throw error;
+    .eq('conversation_id', conversationId);
+  if (before) {
+    query = query.or(`created_at.lt."${before.createdAt}",and(created_at.eq."${before.createdAt}",id.lt.${before.id})`);
   }
-  return (data as MessageRow[]).map(mapMessageRow);
+  const { data, error } = await query
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(MESSAGE_PAGE_SIZE + 1);
+
+  if (error) throw error;
+  const page = finalizePage(data as MessageRow[], 0, MESSAGE_PAGE_SIZE);
+  return { messages: page.items.map(mapMessageRow).reverse(), hasMore: page.hasMore };
 }
 
 /**
- * Мессеж илгээх
+ * Мессеж илгээх. Дахин оролдохдоо ижил `messageId` дамжуулбал давхар мессеж үүсэхгүй.
  */
-export async function sendMessage(conversationId: string, content: string): Promise<Message> {
+export async function sendMessage(
+  conversationId: string,
+  content: string,
+  messageId = createIdempotencyKey(),
+): Promise<Message> {
   const trimmed = content.trim();
   if (!trimmed) throw new Error('Мессеж хоосон байна');
 
@@ -164,6 +178,7 @@ export async function sendMessage(conversationId: string, content: string): Prom
   const { data, error } = await supabase
     .from('messages')
     .insert({
+      id: messageId,
       conversation_id: conversationId,
       sender_id: user.id,
       content: trimmed,
@@ -171,6 +186,14 @@ export async function sendMessage(conversationId: string, content: string): Prom
     .select()
     .single();
 
+  if (error?.code === '23505') {
+    // An earlier attempt was stored but its response never arrived.
+    const { data: stored, error: storedError } = await supabase.from('messages').select('*')
+      .eq('id', messageId).eq('conversation_id', conversationId).eq('sender_id', user.id).maybeSingle();
+    if (storedError) throw storedError;
+    if (stored) return mapMessageRow(stored as MessageRow);
+  }
+  if (error?.code === '42501') throw new Error('Хэрэглэгчийн харилцах тохиргооноос шалтгаалан мессеж илгээх боломжгүй.');
   if (error) throw error;
   return mapMessageRow(data as MessageRow);
 }
@@ -211,11 +234,14 @@ export async function markConversationRead(conversationId: string): Promise<void
 
 /**
  * Realtime мессеж хүлээн авах (INSERT events)
+ * onReady: сервер өөрчлөлт дамжуулж эхлэх бүрд (дахин холбогдоход ч) дуудагдана.
+ * Үүнээс өмнө ирсэн мессежийг дуудагч өөрөө нөхөж татна.
  * Буцаах утга: цэвэрлэх функц (unsubscribe)
  */
 export function subscribeToMessages(
   conversationId: string,
   onInsert: (msg: Message) => void,
+  onReady: () => void,
 ): () => void {
   const channel = supabase
     .channel(`messages:${conversationId}`)
@@ -231,6 +257,10 @@ export function subscribeToMessages(
         onInsert(mapMessageRow(payload.new as MessageRow));
       },
     )
+    // Joining the channel is not enough: inserts flow only after this event.
+    .on('system', {}, (payload) => {
+      if (payload.extension === 'postgres_changes' && payload.status === 'ok') onReady();
+    })
     .subscribe();
 
   return () => {

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from '../../../components/ui/Button';
@@ -9,12 +9,25 @@ import { useLanguage } from '../../../lib/i18n';
 import { fetchConversationById, fetchMessages, sendMessage, subscribeToMessages, otherParticipant, markConversationRead } from '../../../lib/chatService';
 import { getErrorMessage } from '../../../lib/utils';
 import { conversationListingHref } from '../../../lib/conversationListing';
+import { createIdempotencyKey } from '../../../lib/idempotency';
 import type { Conversation, Message, PetType } from '../../../lib/types';
 
 
 function sameCalendarDay(a: string, b: string) {
   const first = new Date(a); const second = new Date(b);
   return first.getFullYear() === second.getFullYear() && first.getMonth() === second.getMonth() && first.getDate() === second.getDate();
+}
+
+// Server timestamps share one UTC format, so they sort as text.
+function compareMessages(a: Message, b: Message) {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1;
+  return a.id === b.id ? 0 : a.id < b.id ? -1 : 1;
+}
+
+function mergeMessages(current: Message[], incoming: Message[]) {
+  const byId = new Map(current.map(message => [message.id, message]));
+  for (const message of incoming) byId.set(message.id, message);
+  return [...byId.values()].sort(compareMessages);
 }
 
 export default function MessageThreadClient({ id }: { id: string }) {
@@ -35,11 +48,20 @@ function MessageThreadContent({ id }: { id: string }) {
   const [failedMessage, setFailedMessage] = useState('');
   const [nearBottom, setNearBottom] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [olderError, setOlderError] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const seenIds = useRef(new Set<string>());
   const active = useRef(false);
   const sendPending = useRef(false);
+  // Kept until the message is confirmed, so a retry reuses the same ID.
+  const attempt = useRef<{ id: string; content: string } | null>(null);
+  // Everything up to this message is loaded. Live messages do not move it.
+  const syncedTo = useRef<Message | null>(null);
+  const lastMessageId = useRef<string | undefined>(undefined);
+  const scrollBeforeOlder = useRef<{ top: number; height: number } | null>(null);
   useEffect(() => {
     active.current = true;
     return () => { active.current = false; };
@@ -50,6 +72,53 @@ function MessageThreadContent({ id }: { id: string }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, []);
 
+  const receive = useCallback((incoming: Message[]) => {
+    for (const message of incoming) seenIds.current.add(message.id);
+    setMessages(current => mergeMessages(current, incoming));
+    const failed = attempt.current;
+    if (failed && !sendPending.current && seenIds.current.has(failed.id)) {
+      attempt.current = null;
+      setFailedMessage(''); setSendError('');
+      setInput(current => current.trim() === failed.content ? '' : current);
+    }
+  }, []);
+
+  // Realtime never replays what it missed, so fetch back to the last synced message.
+  const syncLatest = useCallback(async () => {
+    const anchor = syncedTo.current;
+    const found: Message[] = [];
+    let page = await fetchMessages(id);
+    found.unshift(...page.messages);
+    while (anchor && active.current && page.hasMore && compareMessages(found[0], anchor) > 0) {
+      page = await fetchMessages(id, found[0]);
+      found.unshift(...page.messages);
+    }
+    const newest = found.at(-1);
+    if (!active.current || !newest) return;
+    if (!anchor) setHasOlder(page.hasMore);
+    if (!syncedTo.current || compareMessages(newest, syncedTo.current) > 0) syncedTo.current = newest;
+    receive(found);
+    if (found.some(message => message.senderId !== user?.id && !message.readAt)) await markConversationRead(id);
+  }, [id, receive, user?.id]);
+
+  async function loadOlder() {
+    const oldest = messages[0];
+    if (!oldest || loadingOlder) return;
+    setLoadingOlder(true); setOlderError(false);
+    try {
+      const page = await fetchMessages(id, oldest);
+      if (!active.current) return;
+      const list = messagesRef.current;
+      if (list) scrollBeforeOlder.current = { top: list.scrollTop, height: list.scrollHeight };
+      setHasOlder(page.hasMore);
+      receive(page.messages);
+    } catch {
+      if (active.current) setOlderError(true);
+    } finally {
+      if (active.current) setLoadingOlder(false);
+    }
+  }
+
   function retryLoad() {
     setLoading(true); setError(null); setReloadKey((value) => value + 1);
   }
@@ -59,11 +128,12 @@ function MessageThreadContent({ id }: { id: string }) {
     let cancelled = false;
     async function load() {
       try {
-        const [conversation, loadedMessages] = await Promise.all([fetchConversationById(id), fetchMessages(id)]);
+        const [conversation, page] = await Promise.all([fetchConversationById(id), fetchMessages(id)]);
         if (cancelled) return;
         if (!conversation) { setError(t('chat_not_found')); return; }
-        seenIds.current = new Set(loadedMessages.map((message) => message.id));
-        setConv(conversation); setMessages(loadedMessages); setError(null);
+        seenIds.current = new Set(page.messages.map((message) => message.id));
+        syncedTo.current = page.messages.at(-1) ?? null;
+        setConv(conversation); setMessages(page.messages); setHasOlder(page.hasMore); setError(null);
         void markConversationRead(id).catch(() => undefined);
       } catch (err) {
         if (!cancelled) setError(getErrorMessage(err, t('thread_load_error')));
@@ -80,35 +150,49 @@ function MessageThreadContent({ id }: { id: string }) {
     let subscribed = true;
     const unsubscribe = subscribeToMessages(conv.id, (message) => {
       if (!subscribed) return;
-      if (!seenIds.current.has(message.id)) {
-        seenIds.current.add(message.id);
-        setMessages((current) => [...current, message]);
-      }
+      receive([message]);
       if (user && message.senderId !== user.id) void markConversationRead(conv.id).catch(() => undefined);
-    });
-    return () => { subscribed = false; unsubscribe(); };
-  }, [conv, user]);
+    }, sync);
+    // A failed catch-up is repeated by the next reconnect, focus or online event.
+    function sync() { if (subscribed) void syncLatest().catch(() => undefined); }
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    window.addEventListener('online', sync);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      subscribed = false; unsubscribe();
+      window.removeEventListener('online', sync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [conv, user, receive, syncLatest]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const list = messagesRef.current;
+    const previous = scrollBeforeOlder.current;
+    scrollBeforeOlder.current = null;
     const latest = messages.at(-1);
-    if (nearBottom || latest?.senderId === user?.id) scrollToBottom();
+    const isNew = latest?.id !== lastMessageId.current;
+    lastMessageId.current = latest?.id;
+    if (list && previous) list.scrollTop = previous.top + list.scrollHeight - previous.height;
+    else if (nearBottom || (isNew && latest?.senderId === user?.id)) scrollToBottom();
   }, [messages, nearBottom, scrollToBottom, user?.id]);
 
   async function handleSend(text?: string) {
     const trimmed = (text ?? input).trim();
     if (!trimmed || trimmed.length > 2000 || sendPending.current || !conv || !active.current) return;
+    if (attempt.current?.content !== trimmed) attempt.current = { id: createIdempotencyKey(), content: trimmed };
+    const { id: messageId } = attempt.current;
     sendPending.current = true;
     setSending(true); setInput(''); setSendError(''); setFailedMessage('');
     try {
-      const message = await sendMessage(conv.id, trimmed);
+      const message = await sendMessage(conv.id, trimmed, messageId);
       if (!active.current) return;
-      if (!seenIds.current.has(message.id)) {
-        seenIds.current.add(message.id);
-        setMessages((current) => [...current, message]);
-      }
+      attempt.current = null;
+      receive([message]);
       inputRef.current?.focus();
     } catch (err) {
-      if (active.current) { setInput(trimmed); setFailedMessage(trimmed); setSendError(getErrorMessage(err, t('thread_send_error'))); }
+      // Live delivery can confirm the message even when its response is lost.
+      if (seenIds.current.has(messageId)) attempt.current = null;
+      else if (active.current) { setInput(trimmed); setFailedMessage(trimmed); setSendError(getErrorMessage(err, t('thread_send_error'))); }
     } finally {
       sendPending.current = false;
       if (active.current) setSending(false);
@@ -159,6 +243,7 @@ function MessageThreadContent({ id }: { id: string }) {
 
       <div className="chat-body">
         <div ref={messagesRef} className="chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label={t('thread_messages_label')} onScroll={handleMessageScroll}>
+          {hasOlder && <div className="older-messages"><Button size="sm" variant="ghost" onClick={() => void loadOlder()} disabled={loadingOlder} aria-busy={loadingOlder}>{t('thread_load_older')}</Button>{olderError && <p role="alert">{t('report_try_connection')}</p>}</div>}
           {messages.length === 0 && <div className="chat-empty"><span aria-hidden="true"><Icon name="message" size={28} /></span><h2>{t('thread_empty_title')}</h2><p>{t('thread_empty_desc')}</p></div>}
           {messages.map((message, index) => {
             const own = message.senderId === user.id;
@@ -178,6 +263,7 @@ function MessageThreadContent({ id }: { id: string }) {
       </form>
 
       <style jsx>{`
+        .older-messages{display:flex;align-items:center;flex-direction:column;gap:var(--sp-1);margin-bottom:var(--sp-3)}.older-messages p{margin:0;color:var(--danger);font-size:var(--text-xs)}
         .chat-page{display:flex;position:relative;width:100%;max-width:48rem;height:calc(100dvh - var(--nav-h) - var(--sp-6) - var(--safe-bottom));margin:0 auto;overflow:hidden;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.chat-header{display:flex;align-items:center;gap:var(--sp-3);min-height:5rem;padding:var(--sp-3) var(--sp-4);flex:0 0 auto;background:var(--card);border-bottom:1px solid var(--border-subtle);}.chat-back{display:flex;align-items:center;justify-content:center;min-width:var(--touch-target);min-height:var(--touch-target);color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-md);text-decoration:none}.chat-back:focus-visible,.chat-pet-link:focus-visible,.jump-latest:focus-visible,.chat-send-btn:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}.participant-avatar{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex:0 0 auto;color:var(--primary);background:var(--eyebrow-bg);border-radius:50%;font-weight:800}.chat-header-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.chat-other{overflow:hidden;color:var(--ink);font-size:var(--text-sm);text-overflow:ellipsis;text-transform:capitalize;white-space:nowrap}.chat-pet-link{display:flex;align-items:center;gap:var(--sp-2);width:max-content;max-width:100%;color:var(--primary);text-decoration:none}.chat-pet-thumb{position:relative;display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;overflow:hidden;flex:0 0 auto;background:var(--thumb-bg);border-radius:var(--r-sm)}.chat-pet-thumb :global(.chat-pet-photo){object-fit:cover}.chat-pet-link>span:last-child{display:flex;min-width:0;flex-direction:column}.chat-pet-link small{color:var(--muted);font-size:9px}.chat-pet-name{overflow:hidden;font-size:var(--text-xs);font-weight:650;text-overflow:ellipsis;white-space:nowrap}.removed-listing{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--muted);font-size:var(--text-xs)}.header-status{display:inline-flex;align-items:center;gap:var(--sp-1);padding:5px 8px;color:var(--success);background:var(--success-bg);border-radius:var(--r-pill);font-size:10px;font-weight:800;white-space:nowrap}.removed-notice{display:flex;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4);color:var(--ink);background:color-mix(in srgb,var(--warning) 22%,var(--card));font-size:var(--text-xs)}.removed-notice p{margin:0}.chat-body{position:relative;display:flex;min-height:0;flex:1}.chat-messages{display:flex;width:100%;overflow-y:auto;flex-direction:column;gap:var(--sp-2);padding:var(--sp-5);scrollbar-gutter:stable;background:var(--surface-1);overscroll-behavior:contain}.message-row{display:contents}.day-divider{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-2) 0;color:var(--muted);font-size:10px}.day-divider::before,.day-divider::after{height:1px;flex:1;background:var(--line);content:''}.day-divider span{padding:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);white-space:nowrap}.bubble{width:max-content;max-width:min(82%,34rem);padding:var(--sp-3) var(--sp-4);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);border-bottom-left-radius:var(--r-sm);box-shadow:var(--shadow-xs)}.bubble.own{align-self:flex-end;color:var(--text-primary);background:var(--eyebrow-bg);border-color:color-mix(in srgb,var(--primary) 25%,var(--border-subtle));border-bottom-right-radius:var(--r-sm);border-bottom-left-radius:var(--r-lg)}.bubble.other{align-self:flex-start}.bubble p{margin:0;overflow-wrap:anywhere;font-size:var(--text-sm);line-height:1.65;white-space:pre-wrap}.bubble footer{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-1);font-size:9px;opacity:.76}.bubble footer span{display:inline-flex;align-items:center;gap:2px}.bubble.own footer span.read{font-weight:750;opacity:1}.jump-latest{position:absolute;right:50%;bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-1);min-height:2.25rem;padding:var(--sp-2) var(--sp-3);color:var(--primary);background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);box-shadow:var(--shadow-md);font:700 var(--text-xs) var(--font-body);cursor:pointer;transform:translateX(50%)}.jump-latest :global(svg){transform:rotate(90deg)}.chat-empty{margin:auto;padding:var(--sp-6);color:var(--muted);text-align:center}.chat-empty>span{display:flex;align-items:center;justify-content:center;width:4rem;height:4rem;margin:0 auto var(--sp-3);color:var(--primary);background:var(--eyebrow-bg);border-radius:50%}.chat-empty h2{margin:0 0 var(--sp-2);color:var(--ink);font-size:var(--text-lg)}.chat-empty p{max-width:24rem;margin:0;font-size:var(--text-sm);line-height:1.6}.chat-composer{flex:0 0 auto;padding:var(--sp-3) var(--sp-4) calc(var(--sp-3) + var(--safe-bottom));background:var(--card);border-top:1px solid var(--line)}.composer-label{display:block;margin-bottom:var(--sp-1);color:var(--ink);font-size:var(--text-xs);font-weight:700}.composer-row{display:flex;align-items:flex-end;gap:var(--sp-2);padding:var(--sp-2);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg)}.composer-row:focus-within{outline:2px solid var(--border-focus);outline-offset:1px}.composer-row textarea{width:100%;min-height:2.75rem;max-height:8rem;padding:var(--sp-2);color:var(--ink);background:transparent;border:0;outline:0;resize:vertical;font:var(--text-sm) var(--font-body);line-height:1.5}.chat-send-btn{display:flex;align-items:center;justify-content:center;width:var(--touch-target);height:var(--touch-target);flex:0 0 auto;color:var(--text-on-accent);background:var(--primary-dark);border:0;border-radius:var(--r-sm);cursor:pointer;transition:transform var(--dur-fast) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}.chat-send-btn:hover:not(:disabled){background:color-mix(in srgb,var(--primary-dark) 88%,#000)}.chat-send-btn:disabled{opacity:.48;cursor:not-allowed}.composer-meta{display:flex;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-1);color:var(--muted);font-size:9px}.private-note{display:flex;align-items:center;justify-content:center;gap:var(--sp-1);margin:var(--sp-2) 0 0;color:var(--muted);font-size:9px}.send-error{display:flex;align-items:flex-start;gap:var(--sp-2);margin-bottom:var(--sp-2);padding:var(--sp-3);color:var(--alert);background:var(--alert-bg);border-radius:var(--r-md)}.send-error>div{min-width:0;flex:1}.send-error strong,.send-error p{display:block;margin:0}.send-error p{margin-top:2px;font-size:var(--text-xs)}.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
         @media(max-width:700px){.chat-page{height:calc(100dvh - var(--nav-h) - var(--sp-4) - var(--safe-bottom));border-right:0;border-left:0;border-radius:0}.chat-header{min-height:4.5rem;padding:var(--sp-2) var(--sp-3)}.participant-avatar{width:2.5rem;height:2.5rem;background:var(--eyebrow-bg);color:var(--primary);}.chat-messages{padding:var(--sp-4)}.bubble{max-width:90%;padding:var(--sp-3)}.chat-composer{padding:var(--sp-3) var(--sp-3) calc(var(--sp-3) + var(--safe-bottom))}.header-status{font-size:0}.header-status :global(svg){width:15px;height:15px}}@media(max-width:430px){.participant-avatar{display:none;background:var(--eyebrow-bg);color:var(--primary);}.chat-pet-thumb{display:none}.composer-meta>span:first-child{max-width:75%}.private-note{display:none}.send-error{align-items:stretch;flex-direction:column}.send-error :global(.btn-base){width:100%}}@media(prefers-reduced-motion:reduce){.chat-send-btn{transition:none}.spin{animation:none}.jump-latest{scroll-behavior:auto}}
       `}</style>
