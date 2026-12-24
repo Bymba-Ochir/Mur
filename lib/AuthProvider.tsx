@@ -25,13 +25,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    // A sign-out or account switch is newer than the first lookup, whose late reply must not undo it.
+    let accountChanged = false;
+    let accountId: string | null | undefined;
     // getUser() — шинэ supabase-js-д getSession()-ээс илүүдэхүйц (token verify)
     supabase.auth.getUser()
-      .then(({ data }) => { if (active) setUser(data.user ?? null); })
-      .catch(() => { if (active) setUser(null); })
+      .then(({ data }) => { if (active && !accountChanged) setUser(data.user ?? null); })
+      .catch(() => { if (active && !accountChanged) setUser(null); })
       .finally(() => { if (active) setLoading(false); });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextId = session?.user.id ?? null;
+      if (event !== 'INITIAL_SESSION' && nextId !== accountId) accountChanged = true;
+      accountId = nextId;
       setUser(session?.user ?? null);
       setLoading(false);
     });

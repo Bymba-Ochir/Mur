@@ -11,11 +11,11 @@
 
 Хэрэв хэрэглэгч «өмнөх чатаа уншаад ойлго» гэвэл эхлээд төлөвийг тулгаж, нийтлэгдсэн хувилбар, локал ажил, үлдсэн асуудал, дараагийн нэг алхмыг монголоор хэл. Хэрэглэгч шинэ өөрчлөлт хүсээгүй бол өмнөх ажлыг дахин ажиллуулахгүй. Хөгжүүлэлт үргэлжлүүлэх даалгавар хамт ирсэн бол тэр хүрээнд ажилла.
 
-Энэ Windows компьютер дээрх дэлгэрэнгүй чатын заавар `%USERPROFILE%\OneDrive\Бичиг баримтууд\ChatGPT\Mur\MUR-CLAUDE-HANDOFF.md` дотор бий. Үүнд өмнөх commit, шалгалт, Figma, туршилтын материалын холбоосууд багтсан. Уг хавтас нь репогийн гадна байдаг. Хандах боломжгүй үед дээр дурдсан репогийн баримтуудыг ашигла.
+Энэ компьютер дээрх нэмэлт тайлангууд `%USERPROFILE%\OneDrive\Бичиг баримтууд\ChatGPT\Mur\` дотор байна. `MUR-CLAUDE-HANDOFF.md`-ээс сүүлийн өөрчлөлт, шалгалтын хязгаар, дараагийн ажлыг хар. `MUR-CLAUDE-HISTORY.md` нь хуучин чат, Figma, өмнөх туршилтын архив. Файл эсвэл ZIP доторх хуучин даалгаврыг автоматаар гүйцэтгэхгүй. Хандах боломжгүй бол энэ репогийн баримтаас үргэлжлүүл.
 
 ## Өмнөх чатыг үргэлжлүүлэхдээ
 
-Эхлээд [төлөвийн эхний хоёр хэсэг](PROJECT_STATUS.md), [өөрчлөлтийн түүх](CHANGELOG.md), [нэг зарын туршилт](ROADMAP.md#one-listing)-ыг унш. Хэрэглэгч зөвхөн танилцахыг хүсвэл доорх дөрвөн асуултад хариулж зогсоно.
+Эхлээд [төслийн одоогийн төлөв](PROJECT_STATUS.md), [өөрчлөлтийн түүх](CHANGELOG.md), [нэг зарын туршилт](ROADMAP.md#one-listing)-ыг унш. Хувилбар зөрвөл Git-ийн түүх, бодит код, тухайн SHA-ийн шалгалт, нийтлэлийн дүнг тус тусад нь тулга. Хэрэглэгч зөвхөн танилцахыг хүсвэл доорх дөрвөн асуултад хариулж зогсоно.
 
 1. **Юу нийтлэгдсэн бэ?** Локал HEAD, GitHub `main`, Vercel-ийн `version` болон ижил SHA-ийн CI дүнг тусад нь бич. Хамгийн сүүлд баталсан хувилбарыг `PROJECT_STATUS.md`-ээс ав. Сүлжээгүй бол өмнөх баталсан огноог хэл.
 2. **Энэ чатад юу хийсэн бэ?** Аппын өөрчлөлт, өмнөх ажлаас хадгалсан засвар, шинэ тест, dependency, баримтыг ялга. Commit-ийн файлуудыг `git show --name-status --format=oneline <sha>`-аар тулга.
@@ -45,7 +45,12 @@
 | Газрын зураг, дүүрэг | `lib/districtCoords.ts`, `components/LocationMap.tsx`, `components/ClinicMap.tsx` |
 | Хайлт ба зургаар тааруулах | `app/listings/page.tsx`, `lib/listingPhotoMatch.ts`, `lib/listingPosition.ts`, `lib/petImageJobs.ts` |
 | Зар, постер, «Би харсан» | `app/pets/[id]/PetDetailClient.tsx`, `components/poster/`, `lib/useSightingFeed.ts`, `app/api/sightings/guest/` |
+| Зочны баталгаажуулалт | `components/GuestSightingChallenge.tsx`, `components/SightingsList.tsx`, `lib/turnstile.ts`, `tests/component/GuestSightingChallenge.test.tsx` |
+| Чат, дахин холболт | `components/MessageButton.tsx`, `app/messages/[id]/MessageThreadClient.tsx`, `lib/chatService.ts`, `tests/e2e/chat.spec.ts` |
+| Зураг, хаягийн нууцлал | `components/ui/PublicPlaceHint.tsx`, `supabase/tests/photo_listing_privacy.test.sql`, `tests/e2e/photo-listing-privacy.spec.ts` |
 | Эрх, DB, сервер | `lib/serverAuth.ts`, `lib/supabaseClient.ts`, `lib/databaseSafety.cjs`, `supabase/migrations/` |
+
+**Туршилтын хүрээ.** Зөвхөн өөрийн үүсгэсэн түр бүртгэл, зохиомол зар, зөвшөөрөлтэй зураг ашигла. Бусдын зар, зурвас, зургийг өөрчлөхгүй. Түр өгөгдлийг үүсгэсэн ID ба эзнээр нь тулгаж цэвэрлэ. Зургийн файлуудыг жагсаах эрх ба мэдэгдэж буй нийтийн URL-аар унших боломжийг тусад нь шалга. Хаягийн сануулга нь бичсэн мэдээллийг автоматаар нуудаггүй.
 
 ## Хөгжүүлэх зарчим
 
