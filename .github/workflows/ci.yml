@@ -74,8 +74,12 @@ jobs:
       - name: Start local server and run E2E
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:3000
+          # Cloudflare's public dummy keys. The preload replaces only their Siteverify reply.
+          TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+          TURNSTILE_HOSTNAME: localhost
         run: |
-          npm run start &
+          NODE_OPTIONS="--import ./tests/support/siteverify.mjs" npm run start &
           for i in $(seq 1 60); do curl -sf http://localhost:3000 >/dev/null && break; sleep 1; done
           npx playwright test
       - if: always()
