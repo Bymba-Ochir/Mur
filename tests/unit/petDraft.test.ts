@@ -79,7 +79,7 @@ it('flushes the latest edit once when the page is hidden before the debounce exp
 
 it('removes a saved photo-only draft when the user removes the last photo', async () => {
   const empty: PetDraftSnapshot = {
-    form: { name: '', type: 'Нохой', breed: '', color: '', place: '', district: '', phone: '', hasReward: false, reward: '' },
+    form: { name: '', type: '', breed: '', color: '', place: '', district: '', phone: '', hasReward: false, reward: '' },
     photos: [], step: 0, coords: null,
   };
   const { result, rerender } = renderHook((value: PetDraftSnapshot) => usePetDraft(userId, 'lost', value), {

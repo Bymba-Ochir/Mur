@@ -14,7 +14,7 @@ const intentRoutes: Record<Intent, string> = {
 };
 
 const guideIcons: Record<Intent, IconName> = {
-  lost: 'alert', found: 'eye', adopt: 'heart', browse: 'search',
+  lost: 'alert', found: 'paw', adopt: 'heart', browse: 'search',
 };
 
 const intents = ['lost', 'found', 'browse', 'adopt'] as const;

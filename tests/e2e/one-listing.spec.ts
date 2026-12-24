@@ -94,6 +94,14 @@ function collectReplies(page: Page) {
   ])));
 }
 
+/** Stands in for Cloudflare's script. The server side of this is tests/support/siteverify.mjs. */
+async function passGuestCheck(page: Page) {
+  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.turnstile={render(_,o){setTimeout(()=>o.callback(o.action==="guest_sighting"?"one-listing-test-token":"wrong"));return "1"},remove(){}}',
+  }));
+}
+
 const next = (page: Page) => page.getByRole('button', { name: 'Дараах', exact: true }).click();
 const card = (page: Page, petId: string) => page.locator(`.listing-card-link[href*="/pets/${petId}"]`);
 const bubble = (page: Page, text: string) => page.locator('.bubble p').getByText(text, { exact: true });
@@ -147,6 +155,7 @@ test('one lost listing goes from the form to a chat and is closed by its owner',
           buffer: await sharp({ create: { width: 320, height: 240, channels: 3, background: '#8b5a2b' } }).jpeg().toBuffer(),
         });
         await expect(page.locator('.selected-photo img')).toHaveCount(1);
+        await page.getByRole('radio', { name: 'Нохой' }).check();
         await page.locator('#pet-color').fill(color);
         await next(page);
         await page.locator('.locate-btn').click();
@@ -400,17 +409,15 @@ test('a saved pet becomes a listing that is found by photo, shared by QR and ans
       });
 
       await test.step('a guest opens the link and reports a sighting with a photo', async () => {
-        await visitor.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', route => route.fulfill({
-          contentType: 'application/javascript',
-          body: 'window.turnstile={render(_,o){setTimeout(()=>o.callback(o.action==="guest_sighting"?"one-listing-test-token":"wrong"));return "1"},remove(){}}',
-        }));
+        await passGuestCheck(visitor);
         await visitor.goto(link);
         await visitor.locator('.sighting-toggle').click();
         await visitor.locator('#sighting-message').fill(privateNote);
         await visitor.locator('#sighting-place').fill(privatePlace);
+        await visitor.getByRole('button', { name: 'Өөр цаг', exact: true }).click();
         await visitor.locator('#sighting-date').fill('2026-12-20');
         await visitor.locator('#sighting-time').fill('13:47');
-        await visitor.getByRole('button', { name: 'Газрын зураг дээр тэмдэглэх', exact: true }).click();
+        await visitor.getByRole('button', { name: 'Газрын зургаас сонгох', exact: true }).click();
         await visitor.locator('#sighting-picker .location-map').click({ position: { x: 90, y: 90 } });
         await expect(visitor.locator('.sighting-tools [role="status"]')).toBeVisible();
         await visitor.locator('#sighting-photo').setInputFiles({ name: 'seen.jpg', mimeType: 'image/jpeg', buffer: await petPhoto() });
@@ -463,5 +470,55 @@ test('a saved pet becomes a listing that is found by photo, shared by QR and ans
         }
       });
     } finally { await visitorContext.close(); }
+  });
+});
+
+test('a guest on the spot can report a sighting without typing anything', async ({ page }) => {
+  await withAccounts(async owner => {
+    const admin = createAdminClient();
+    const created = await admin.from('pets').insert({
+      status: 'lost', type: 'Муур', color: 'Туршилтын зүс', district: 'Баянзүрх', place: 'Туршилтын талбай', phone: '99001122', created_by: owner.id,
+    }).select('id').single();
+    expect(created.error).toBeNull();
+    const petId = created.data!.id;
+    await prepare(page);
+    await passGuestCheck(page);
+    await page.route('https://tile.openstreetmap.org/**', route => route.abort());
+    await page.addInitScript(() => {
+      let denied = false;
+      Object.defineProperty(navigator, 'geolocation', { value: {
+        getCurrentPosition(ok: PositionCallback, fail: PositionErrorCallback) {
+          if (!denied) { denied = true; fail({ code: 1 } as GeolocationPositionError); return; }
+          ok({ coords: { latitude: 47.92, longitude: 106.965 } } as GeolocationPosition);
+        },
+      } });
+    });
+    await page.goto(`/pets/${petId}`);
+    await page.locator('.sighting-toggle').click();
+    const form = page.locator('#sighting-form');
+    const send = form.getByRole('button', { name: 'Эзэнд илгээх', exact: true });
+
+    await test.step('an empty report is explained instead of ignored', async () => {
+      await send.click();
+      await expect(form.getByRole('alert')).toHaveText('Харсан газраа тэмдэглэх, эсвэл зураг, тайлбар нэмээрэй.');
+    });
+
+    await test.step('place and time take one tap each', async () => {
+      const here = form.getByRole('button', { name: 'Би яг тэнд байна', exact: true });
+      await here.click();
+      await expect(page.getByText(/Байршлыг тань тогтоож чадсангүй/).first()).toBeVisible();
+      await here.click();
+      await expect(form.getByText('Цэг сонгосон', { exact: true })).toBeVisible();
+      await expect(form.locator('.location-map')).toBeVisible();
+      await form.getByRole('button', { name: 'Сая', exact: true }).click();
+      await expect(form.getByRole('button', { name: 'Сая', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await send.click();
+      await expect(page.getByText('Мэдээллийг зарын эзэнд илгээлээ. Баярлалаа!').first()).toBeVisible();
+    });
+
+    const reports = await admin.from('guest_sightings').select('message,place,lat,lng,sighted_at').eq('pet_id', petId);
+    expect(reports.data).toHaveLength(1);
+    expect(reports.data![0]).toMatchObject({ message: 'Энэ амьтныг харсан.', place: null, lat: 47.92, lng: 106.965 });
+    expect(Date.now() - Date.parse(reports.data![0].sighted_at)).toBeLessThan(5 * 60_000);
   });
 });

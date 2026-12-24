@@ -14,7 +14,7 @@ export default function PetPreviewCard({
 }: {
   status: PetStatus;
   name: string;
-  type: PetType;
+  type: PetType | '';
   breed?: string;
   color: string;
   district: District | '';
@@ -24,7 +24,7 @@ export default function PetPreviewCard({
   hasReward?: boolean;
 }) {
   const { t, lang } = useLanguage();
-  const typeLabel = type === 'Муур' ? t('type_cat') : type === 'Нохой' ? t('type_dog') : t('type_other');
+  const typeLabel = type === 'Муур' ? t('type_cat') : type === 'Нохой' ? t('type_dog') : type ? t('type_other') : '';
 
   return (
     <div className="preview-wrap">
@@ -33,7 +33,7 @@ export default function PetPreviewCard({
         status={status}
         badgeLabel={status === 'lost' ? t('nav_lost').toUpperCase() : t('nav_found').toUpperCase()}
         name={name}
-        type={type}
+        type={type || 'Бусад'}
         typeLabel={typeLabel}
         breed={breed ? getBreedLabel(breed, lang) : undefined}
         color={color}

@@ -9,7 +9,7 @@ import { getConsentStatus } from '../lib/analyticsConsent';
 import GuestSightingChallenge from './GuestSightingChallenge';
 import type { SightingFeed } from '../lib/useSightingFeed';
 import { sightingMapPinId } from '../lib/sightingPresentation';
-import { dateTimeFormat, EMPTY_DATE_TIME, parseDateTimeInput } from '../lib/dateTime';
+import { dateTimeFormat, dateTimeInputMinutesAgo, EMPTY_DATE_TIME, parseDateTimeInput } from '../lib/dateTime';
 import { relativeTime } from '../lib/relativeTime';
 import { useToast } from './Toast';
 import Button from './ui/Button';
@@ -20,10 +20,22 @@ import { getErrorMessage } from '../lib/utils';
 import { useAuth } from '../lib/useAuth';
 import Icon from './ui/icons';
 import { createIdempotencyKey } from '../lib/idempotency';
+import { usePetLocation } from '../lib/usePetLocation';
 
 export type SightingsFormHandle = { open: () => void };
 
 type MapPoint = { lat: number; lng: number };
+
+const TIME_CHOICES = [
+  { value: 'now', label: 'sightings_time_now' },
+  { value: 'hour', label: 'sightings_time_hour' },
+  { value: 'today', label: 'sightings_time_today' },
+  { value: 'other', label: 'sightings_time_other' },
+] as const;
+type TimeChoice = typeof TIME_CHOICES[number]['value'];
+
+// Leaves room for the "seen today" sentence within the 1000 characters the server accepts.
+const NOTE_LIMIT = 950;
 type SightingFeedProps = {
   petId: string;
   resolved: boolean;
@@ -56,7 +68,8 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   const [message, setMessage] = useState('');
   const [place, setPlace] = useState('');
   const [observedAt, setObservedAt] = useState(EMPTY_DATE_TIME);
-  const [pin, setPin] = useState<MapPoint | null>(null);
+  const [timeChoice, setTimeChoice] = useState<TimeChoice | null>(null);
+  const [needsDetail, setNeedsDetail] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -70,6 +83,9 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   const showInbox = Boolean(ownerPanel && (ownerView ?? notificationLink));
 
   const formRef = useRef<HTMLFormElement>(null);
+  // Opens the map so the detected point can be checked and moved.
+  const location = usePetLocation(() => { submitKey.current = null; setShowPicker(true); }, 'sightings_location_failed');
+  const pin = location.coords;
 
   function openForm() {
     if (resolved) return false;
@@ -89,6 +105,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   function toggleForm() {
     if (showForm && !showInbox) {
       setChallengeToken(null);
+      location.cancelLocation();
       setShowForm(false);
     } else {
       openForm();
@@ -137,7 +154,11 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (resolved || submitting || preparingPhoto || !message.trim() || (!user && (!guest || !challengeToken))) return;
+    if (resolved || submitting || preparingPhoto || location.locating || (!user && (!guest || !challengeToken))) return;
+    const note = message.trim();
+    const missing = !note && !place.trim() && !pin && !photo;
+    setNeedsDetail(missing);
+    if (missing) return;
     if (Boolean(observedAt.date) !== Boolean(observedAt.time)) {
       showToast(t('date_time_incomplete'), 'error');
       return;
@@ -152,7 +173,9 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       const key = submitKey.current ?? createIdempotencyKey();
       submitKey.current = key;
       const details = {
-        message, place, lat: pin?.lat ?? null, lng: pin?.lng ?? null,
+        // "Today" has no exact time, so it is written down instead of stored as one.
+        message: [note, timeChoice === 'today' && t('sightings_note_today')].filter(Boolean).join('\n') || t('sightings_note_default'),
+        place, lat: pin?.lat ?? null, lng: pin?.lng ?? null,
         sightedAt: observed?.toISOString() ?? null,
       };
       if (guest && challengeToken) await createGuestSighting(petId, details, key, challengeToken, photo?.file, allowPublicPhoto);
@@ -161,7 +184,8 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       setMessage('');
       setPlace('');
       setObservedAt(EMPTY_DATE_TIME);
-      setPin(null);
+      setTimeChoice(null);
+      location.reset();
       setPhoto(null);
       setAllowPublicPhoto(false);
       setShowPicker(false);
@@ -181,7 +205,16 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
 
   function pickLocation(value: MapPoint | null) {
     submitKey.current = null;
-    setPin(value);
+    location.setCoords(value);
+  }
+
+  function chooseTime(choice: TimeChoice) {
+    submitKey.current = null;
+    const next = timeChoice === choice ? null : choice;
+    setTimeChoice(next);
+    // The database refuses a time later than its own clock, and a phone clock can run slightly ahead.
+    const minutesAgo = next === 'now' ? 2 : next === 'hour' ? 60 : null;
+    setObservedAt(minutesAgo === null ? EMPTY_DATE_TIME : dateTimeInputMinutesAgo(minutesAgo));
   }
 
   const formatSeenTime = dateTimeFormat(lang);
@@ -221,53 +254,69 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
             <Icon name="lock" size={16} />
             <span>{t('guest_sighting_privacy')}</span>
           </p>}
-          <div className="sighting-field">
-            <label htmlFor="sighting-message">{t('sightings_message_label')}</label>
-            <textarea id="sighting-message" className="field" value={message} onChange={(e) => { submitKey.current = null; setMessage(e.target.value); }} placeholder={t('sightings_placeholder')} required maxLength={1000} rows={3} />
-          </div>
-          <DateTimeField id="sighting" label={t('sightings_time_label')} value={observedAt}
-            onChange={value => { submitKey.current = null; setObservedAt(value); }} />
-          <div className="sighting-field">
-            <label htmlFor="sighting-place">{t('sightings_place_label')} {t('map_optional')}</label>
-            <input id="sighting-place" className="field" value={place} onChange={(e) => { submitKey.current = null; setPlace(e.target.value); }} placeholder={t('sightings_place_placeholder')} maxLength={300} />
-          </div>
-          <div className="sighting-tools">
-            <Button variant="ghost" size="sm" aria-expanded={showPicker} aria-controls="sighting-picker" onClick={() => setShowPicker(value => !value)}>
-              <Icon name="pin" size={16} aria-hidden="true" />
-              {showPicker ? t('sightings_map_hide') : t('sightings_map_pick')}
-            </Button>
-            <label className="sighting-photo-picker">
-              <input id="sighting-photo" type="file" accept={SIGHTING_PHOTO_TYPES.join(',')}
-                aria-label={t('sightings_photo_optional')} disabled={submitting || preparingPhoto} onChange={selectPhoto} />
-              <Icon name="camera" size={16} aria-hidden="true" />{t('sightings_photo_add')}
-            </label>
-            {pin && <>
+          <div className="sighting-question" role="group" aria-labelledby="sighting-where">
+            <h3 id="sighting-where">{t('sightings_where')}</h3>
+            <div className="sighting-choices">
+              <button type="button" className="sighting-choice" disabled={submitting || location.locating} aria-busy={location.locating} onClick={location.handleUseLocation}>
+                <Icon name="pin" size={18} aria-hidden="true" />{t(location.locating ? 'locate_loading' : 'sightings_here')}
+              </button>
+              <button type="button" className="sighting-choice" aria-expanded={showPicker} aria-controls="sighting-picker" onClick={() => setShowPicker(value => !value)}>
+                <Icon name="search" size={18} aria-hidden="true" />{t(showPicker ? 'sightings_map_hide' : 'sightings_map_pick')}
+              </button>
+            </div>
+            {pin && <div className="sighting-tools">
               <span className="sighting-hint" role="status">{t('sightings_map_selected')}</span>
               <Button variant="ghost" size="sm" onClick={() => pickLocation(null)}>{t('sightings_map_clear')}</Button>
-            </>}
+            </div>}
+            <div id="sighting-picker" hidden={!showPicker}>
+              {showPicker && <>
+                <p className="sighting-hint map-hint">{t(guest ? 'guest_sighting_map_hint' : 'sightings_map_hint')}</p>
+                <LocationMap lat={pin?.lat} lng={pin?.lng} initialCenter={initialCenter} editable markerVariant="sighting" onPick={pickLocation} label={t('map_label')} />
+              </>}
+            </div>
+            <div className="sighting-field">
+              <label htmlFor="sighting-place">{t('sightings_place_or')}</label>
+              <input id="sighting-place" className="field" value={place} onChange={(e) => { submitKey.current = null; setPlace(e.target.value); }} placeholder={t('sightings_place_placeholder')} maxLength={300} />
+            </div>
           </div>
-          <div id="sighting-picker" hidden={!showPicker}>
-            {showPicker && <>
-              <p className="sighting-hint map-hint">{t(guest ? 'guest_sighting_map_hint' : 'sightings_map_hint')}</p>
-              <LocationMap lat={pin?.lat} lng={pin?.lng} initialCenter={initialCenter} editable markerVariant="sighting" onPick={pickLocation} label={t('map_label')} />
-            </>}
+          <div className="sighting-question" role="group" aria-labelledby="sighting-when">
+            <h3 id="sighting-when">{t('sightings_when')}</h3>
+            <div className="sighting-choices">
+              {TIME_CHOICES.map(({ value, label }) => (
+                <button key={value} type="button" className="sighting-choice" aria-pressed={timeChoice === value} onClick={() => chooseTime(value)}>{t(label)}</button>
+              ))}
+            </div>
+            {timeChoice === 'other' && <DateTimeField id="sighting" label={t('sightings_time_label')} value={observedAt}
+              onChange={value => { submitKey.current = null; setObservedAt(value); }} />}
           </div>
-          {preparingPhoto && <p className="sighting-hint" role="status">{t('photo_optimizing')}</p>}
-          {photo && <div className="sighting-photo-preview">
-            <Image src={photo.preview} alt={t('sightings_photo_alt')} width={112} height={84} unoptimized />
-            <Button variant="ghost" size="sm" disabled={submitting || preparingPhoto}
-              onClick={() => { submitKey.current = null; setPhoto(null); setAllowPublicPhoto(false); }}>{t('photo_remove')}</Button>
-          </div>}
-          {guest && photo && <label className="sighting-photo-consent">
-            <input type="checkbox" checked={allowPublicPhoto} disabled={submitting} onChange={event => {
-              submitKey.current = null;
-              setAllowPublicPhoto(event.currentTarget.checked);
-            }} />
-            {t('guest_sighting_photo_consent')}
-          </label>}
+          <div className="sighting-question">
+            <label className="sighting-choice sighting-photo-picker">
+              <input id="sighting-photo" type="file" accept={SIGHTING_PHOTO_TYPES.join(',')}
+                aria-label={t('sightings_photo_optional')} disabled={submitting || preparingPhoto} onChange={selectPhoto} />
+              <Icon name="camera" size={18} aria-hidden="true" />{t('sightings_photo_optional')}
+            </label>
+            {preparingPhoto && <p className="sighting-hint" role="status">{t('photo_optimizing')}</p>}
+            {photo && <div className="sighting-photo-preview">
+              <Image src={photo.preview} alt={t('sightings_photo_alt')} width={112} height={84} unoptimized />
+              <Button variant="ghost" size="sm" disabled={submitting || preparingPhoto}
+                onClick={() => { submitKey.current = null; setPhoto(null); setAllowPublicPhoto(false); }}>{t('photo_remove')}</Button>
+            </div>}
+            {guest && photo && <label className="sighting-photo-consent">
+              <input type="checkbox" checked={allowPublicPhoto} disabled={submitting} onChange={event => {
+                submitKey.current = null;
+                setAllowPublicPhoto(event.currentTarget.checked);
+              }} />
+              {t('guest_sighting_photo_consent')}
+            </label>}
+            <div className="sighting-field">
+              <label htmlFor="sighting-message">{t('sightings_note_label')}</label>
+              <textarea id="sighting-message" className="field" value={message} onChange={(e) => { submitKey.current = null; setMessage(e.target.value); }} placeholder={t('sightings_placeholder')} maxLength={NOTE_LIMIT} rows={2} />
+            </div>
+          </div>
           {guest && guestSiteKey && <GuestSightingChallenge key={challengeAttempt} siteKey={guestSiteKey} onToken={setChallengeToken} />}
+          {needsDetail && <p className="sighting-needed" role="alert"><Icon name="alert" size={16} aria-hidden="true" />{t('sightings_need_detail')}</p>}
           <div className="sighting-submit">
-            <Button type="submit" disabled={submitting || preparingPhoto || (guest && !challengeToken)} aria-busy={submitting} variant="primary">
+            <Button type="submit" disabled={submitting || preparingPhoto || location.locating || (guest && !challengeToken)} aria-busy={submitting} variant="primary">
               {submitting ? t('sightings_submitting') : t(guest ? 'guest_sighting_submit' : 'sightings_submit')}
             </Button>
           </div>
@@ -326,7 +375,18 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-field { display:grid; gap:4px; min-width:0; }
         .sighting-privacy { display:flex; align-items:flex-start; gap:8px; padding:12px; border-radius:8px; background:var(--surface-3); color:var(--text-secondary); font-size:var(--text-sm); }
         .sighting-privacy :global(svg) { flex:none; margin-top:2px; }
-        .sighting-form .sighting-photo-picker { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--touch-target); padding:4px 12px; color:var(--text-primary); border:1px solid var(--border-subtle); border-radius:10px; cursor:pointer; }
+        .sighting-question { display:grid; gap:var(--sp-2); min-width:0; }
+        .sighting-question h3 { margin:0; color:var(--text-primary); font-size:var(--text-base); font-weight:650; }
+        .sighting-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
+        .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius:10px; font:600 var(--text-sm)/1.3 var(--font-body); cursor:pointer; }
+        .sighting-choice :global(svg) { flex:none; }
+        .sighting-choice:hover { background:var(--surface-3); }
+        .sighting-choice:focus-visible { outline:2px solid var(--border-focus); outline-offset:2px; }
+        .sighting-choice:disabled { opacity:.6; cursor:wait; }
+        .sighting-form .sighting-choice[aria-pressed="true"] { color:#fff; background:var(--primary-dark); border-color:var(--primary-dark); }
+        .sighting-needed { display:flex; align-items:flex-start; gap:var(--sp-2); margin:0; color:var(--danger); font-size:var(--text-sm); font-weight:600; }
+        .sighting-needed :global(svg) { flex:none; margin-top:2px; }
+        .sighting-photo-picker { position:relative; }
         .sighting-photo-picker input { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
         .sighting-photo-picker:focus-within { outline:2px solid var(--border-focus); outline-offset:2px; }
         .sighting-photo-picker:has(input:disabled) { opacity:.55; cursor:not-allowed; }
@@ -334,7 +394,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-tools :global(.btn-base) { min-height:var(--touch-target); border-radius:10px; color:var(--text-primary); }
         .sighting-submit :global(.btn-base) { background:var(--primary-dark); box-shadow:none; border-radius:10px; }
         .sighting-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
-        .sighting-form textarea { min-height:84px; resize:vertical; }
+        .sighting-form textarea { min-height:64px; resize:vertical; }
         .sighting-form input { min-width:0; }
         :global([data-theme="dark"]) .sighting-form :global(input:is([type="date"], [type="time"])) { color-scheme:dark; }
         .sighting-tools { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); }

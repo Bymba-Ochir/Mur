@@ -74,6 +74,7 @@ async function fillReport(page: Page, report: Report) {
   });
   await expect(page.locator('.selected-photo img')).toHaveCount(1);
   const photos = await photoBytes(page);
+  await page.getByRole('radio', { name: 'Нохой' }).check();
   await page.locator('#pet-color').fill(report.color);
   await next(page);
   await page.locator('#pet-district').selectOption({ label: report.district });
@@ -93,6 +94,8 @@ async function expectEmptyReport(page: Page) {
   await expect(resumeHeading(page)).toHaveCount(0);
   await expect(page.locator('.selected-photo')).toHaveCount(0);
   await expect(page.locator('#pet-color')).toHaveValue('');
+  await expect(page.locator('input[name="type"]:checked')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Нохой' }).check();
   await page.locator('#pet-color').fill('Түр');
   await next(page);
   await expect(page.locator('#pet-district')).toHaveValue('');

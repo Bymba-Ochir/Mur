@@ -10,7 +10,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { compressImage } from './imageCompress';
 import { checkImageContent } from './contentModeration';
-import { suggestDistrict } from './districtCoords';
 import { createPetReport, findSimilarOwnReport } from './petService';
 import { useToast } from '../components/Toast';
 import { useLanguage } from './i18n';
@@ -25,7 +24,8 @@ export const TYPE_VALUES: PetType[] = ['Нохой', 'Муур', 'Бусад'];
 
 export interface PetFormData {
   name: string;
-  type: PetType;
+  /** Empty until the person chooses, so a cat is never posted as a dog by default. */
+  type: PetType | '';
   breed: string;
   color: string;
   place: string;
@@ -141,76 +141,7 @@ export function usePhotoUpload() {
   return { photoFiles, previews, photoFile: photoFiles[0] ?? null, preview: previews[0] ?? null, compressing, compressStatus, handlePhoto, openFilePicker, removePhoto, importSavedPhoto, restore, reset };
 }
 
-// ---------- Байршил: geolocation + ойролцоо дүүрэг ----------
-export function usePetLocation(onDistrictGuess?: (district: District | null) => void) {
-  const showToast = useToast();
-  const { t } = useLanguage();
-  type Point = { lat: number; lng: number };
-  const [coords, updateCoords] = useState<Point | null>(null);
-  const [locating, setLocating] = useState(false);
-  const request = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const districtGuess = coords && suggestDistrict(coords.lat, coords.lng);
-
-  useEffect(() => () => {
-    request.current++;
-    clearTimeout(timer.current);
-  }, []);
-
-  function cancelLocation() {
-    request.current++;
-    clearTimeout(timer.current);
-    setLocating(false);
-  }
-
-  function setCoords(point: Point | null) {
-    cancelLocation();
-    updateCoords(point);
-  }
-
-  function pickPoint(point: Point) {
-    setCoords(point);
-    onDistrictGuess?.(suggestDistrict(point.lat, point.lng));
-  }
-
-  function handleUseLocation() {
-    if (!navigator.geolocation) {
-      showToast(t('location_not_supported'), 'error');
-      return;
-    }
-    const token = ++request.current;
-    const timeout = 10000;
-    setLocating(true);
-    function fail(denied = false) {
-      if (token !== request.current) return;
-      cancelLocation();
-      showToast(denied ? t('form_location_denied') : t('location_failed'), 'error');
-    }
-    // Some browsers wait for permission before starting the native timeout.
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => fail(), timeout);
-    try {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (token !== request.current) return;
-          const { latitude, longitude } = pos.coords;
-          pickPoint({ lat: latitude, lng: longitude });
-          showToast(t('location_point_set'), 'success');
-        },
-        error => fail(error.code === 1),
-        { timeout },
-      );
-    } catch {
-      fail();
-    }
-  }
-
-  function reset() {
-    setCoords(null);
-  }
-
-  return { coords, locating, handleUseLocation, setCoords, pickPoint, cancelLocation, districtGuess, reset };
-}
+export { usePetLocation } from './usePetLocation';
 
 // ---------- Submit: createPetReport + төлөв ----------
 export function usePetSubmit({
@@ -241,7 +172,7 @@ export function usePetSubmit({
 
   // Start the bounded, owner-only lookup while the contact choice is being filled.
   useEffect(() => {
-    if (!checking || !district || attemptRef.current) return;
+    if (!checking || !district || !type || attemptRef.current) return;
     lookup.current = {
       started: Date.now(),
       result: findSimilarOwnReport(userId, { status, district, type, color, place }),
@@ -254,6 +185,10 @@ export function usePetSubmit({
     if (inFlight.current || done) return;
     if (!form.district) {
       setError(t('form_district_required'));
+      return;
+    }
+    if (!type) {
+      setError(t('form_type_required'));
       return;
     }
     if (navigator.onLine === false) return;
@@ -282,6 +217,7 @@ export function usePetSubmit({
       const id = await createPetReport(
         {
           ...form,
+          type,
           district: form.district,
           name: cleanText(form.name, 100, 'Нэр'),
           breed: cleanText(form.breed, 100, 'Үүлдэр'),

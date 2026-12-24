@@ -25,6 +25,7 @@ const mn = DICT.mn;
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 function mount(status: 'found' | 'lost' = 'found') {
   render(<LanguageProvider><PetForm status={status} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole('radio', { name: mn.type_dog }));
   fireEvent.change(screen.getByLabelText(mn.color_label), { target: { value: 'Шаргал' } });
   click(mn.form_next_plain);
   return screen.getByLabelText(mn.district_label);

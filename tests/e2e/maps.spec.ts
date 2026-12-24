@@ -81,6 +81,7 @@ test('first click on an empty report map creates a working marker', async ({ pag
   await page.addInitScript(auth => localStorage.setItem('sb-127-auth-token', JSON.stringify(auth)), session);
   await page.goto('/report-lost');
   const next = page.getByRole('button', { name: 'Дараах', exact: true });
+  await page.getByRole('radio', { name: 'Нохой' }).check();
   await page.locator('#pet-color').fill('Хар');
   await next.click();
   const map = page.locator('.location-map');
@@ -112,9 +113,9 @@ test('optional sighting photo, pin and time can be published and read after relo
   };
 
   await openForm();
-  await form.getByLabel('Харсан тухай мэдээлэл').fill('Тайлбартай боловч цэг, цаггүй');
-  await expect(time).toHaveValue('');
-  await form.getByRole('button', { name: 'Газрын зураг дээр тэмдэглэх' }).click();
+  await form.getByLabel('Тайлбар (заавал биш)').fill('Тайлбартай боловч цэг, цаггүй');
+  await expect(time).toHaveCount(0);
+  await form.getByRole('button', { name: 'Газрын зургаас сонгох' }).click();
   const picker = form.getByRole('region', { name: 'Газрын зураг дээр байршил тэмдэглэх' });
   await expect(picker.locator('.leaflet-control-zoom-in')).toBeVisible();
   await expect(picker.locator('.leaflet-marker-icon')).toHaveCount(0);
@@ -127,8 +128,9 @@ test('optional sighting photo, pin and time can be published and read after relo
   await expect(orange).toHaveCount(0);
 
   await openForm();
-  await form.getByLabel('Харсан тухай мэдээлэл').fill('Газрын зураг, цагтай мэдээлэл');
-  await form.getByLabel('Харсан байршил').fill('Хорооллын цэцэрлэг');
+  await form.getByLabel('Тайлбар (заавал биш)').fill('Газрын зураг, цагтай мэдээлэл');
+  await form.getByLabel('Эсвэл газрын нэрийг бичнэ үү').fill('Хорооллын цэцэрлэг');
+  await form.getByRole('button', { name: 'Өөр цаг', exact: true }).click();
   await date.fill('2025-01-02');
   await form.getByRole('button', { name: 'Нийтлэх', exact: true }).click();
   await expect(page.getByText('Огноо болон цагийг хамтад нь оруулна уу, эсвэл хоёуланг нь хоосон үлдээнэ үү.')).toBeVisible();
@@ -143,7 +145,7 @@ test('optional sighting photo, pin and time can be published and read after relo
   await expect(form.getByRole('img', { name: photoAlt })).toHaveCount(0);
   await photo.setInputFiles({ name: 'sighting.png', mimeType: 'image/png', buffer: image });
   await expect(form.getByRole('img', { name: photoAlt })).toBeVisible();
-  await form.getByRole('button', { name: 'Газрын зураг дээр тэмдэглэх' }).click();
+  await form.getByRole('button', { name: 'Газрын зургаас сонгох' }).click();
   await expect(picker.locator('.leaflet-control-zoom-in')).toBeVisible();
   await picker.click({ position: { x: 140, y: 100 } });
   await expectMapAssets(picker, '/sighting-map-marker.svg');

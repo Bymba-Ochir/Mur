@@ -29,28 +29,20 @@ export default function Home() {
           <p className="hero-desc">{t('hero_desc')}</p>
           <nav className="hero-actions" aria-label={t('hero_actions_label')}>
             <Button as="link" href="/report-lost" variant="primary">
-              <Icon name="pin" size={18} />{t('hero_action_lost')}
+              <Icon name="pin" size={22} /><span><strong>{t('hero_action_lost')}</strong><small>{t('hero_action_lost_hint')}</small></span>
             </Button>
             <Button as="link" href="/report-found" variant="secondary">
-              <Icon name="paw" size={18} />{t('hero_action_found')}
+              <Icon name="paw" size={22} /><span><strong>{t('hero_action_found')}</strong><small>{t('hero_action_found_hint')}</small></span>
             </Button>
-            <Button as="link" href="/listings" variant="ghost" className="hero-search">
-              <Icon name="search" size={18} />{t('hero_action_search')}
+            <Button as="link" href="/listings?status=lost&seen=1" variant="secondary">
+              <Icon name="eye" size={22} /><span><strong>{t('hero_action_seen')}</strong><small>{t('hero_action_seen_hint')}</small></span>
             </Button>
           </nav>
-          <p className="hero-sighting">{t('hero_sighting_hint')}</p>
-          <div className="hero-notes">
-            <div className="guide-row">
-              <span>{t('how_guide_intro')}</span>
-              <button type="button" className="how-guide" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('mur:open-onboarding'))}>
-                {t('how_open_guide')} <Icon name="arrowRight" size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <ul className="hero-trust" aria-label={t('hero_trust_aria')}>
-              <li><Icon name="pin" size={16} />{t('hero_trust_location')}</li>
-              <li><Icon name="search" size={16} />{t('hero_trust_photo')}</li>
-              <li><Icon name="message" size={16} />{t('hero_trust_direct')}</li>
-            </ul>
+          <div className="guide-row">
+            <Link href="/listings">{t('hero_all_listings')}</Link>
+            <button type="button" className="how-guide" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('mur:open-onboarding'))}>
+              {t('how_open_guide')}
+            </button>
           </div>
         </div>
 
@@ -80,23 +72,6 @@ export default function Home() {
             </p>
           </div>
         </div>
-      </section>
-
-      <section className="how" aria-labelledby="how-heading">
-        <h2 id="how-heading" className="how-title">{t('how_it_works')}</h2>
-        <ol className="steps-grid" role="list" aria-labelledby="how-heading">
-          {[
-            { title: t('step1_title'), description: t('step1_desc') },
-            { title: t('step2_title'), description: t('step2_desc') },
-            { title: t('step3_title'), description: t('step3_desc') },
-          ].map((step, index) => (
-            <li key={step.title} className="step-card">
-              <span className="step-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <h3 className="step-title">{step.title}</h3>
-              <p className="step-desc">{step.description}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-heading">
@@ -168,66 +143,47 @@ export default function Home() {
           font-size: clamp(1rem, 1.5vw, 1.125rem);
           line-height: 1.6;
         }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .hero-sighting { max-width: 36rem; margin: 8px 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.55; }
+        .hero-actions { display: grid; gap: 8px; max-width: 26rem; }
         .hero-actions :global(.btn-base) {
-          min-height: max(48px, var(--touch-target));
-          padding: 8px 12px;
-          border: 1px solid var(--border-subtle);
+          justify-content: flex-start;
+          gap: 12px;
+          height: auto;
+          min-height: 60px;
+          padding: 8px 16px;
+          border: 1px solid var(--field-border);
           border-radius: var(--r-sm);
           background: var(--surface-2);
           color: var(--text-primary);
           box-shadow: none;
+          text-align: left;
+          white-space: normal;
           transition: background-color var(--dur-fast) var(--ease-out);
         }
+        .hero-actions span, .hero-actions small { display: grid; line-height: 1.35; }
+        .hero-actions strong { font-size: var(--text-lg); font-weight: 650; }
+        .hero-actions small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; }
         .hero-actions :global([data-variant="primary"]) {
           background: var(--home-action);
           color: #fff;
           border-color: transparent;
         }
-        .hero-actions :global(.hero-search) {
-          background: transparent;
-          border-color: transparent;
-          color: var(--home-link);
-        }
-        .guide-row {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          column-gap: 12px;
-          row-gap: 4px;
-          margin-top: 12px;
-          color: var(--text-secondary);
-          font-size: var(--text-sm);
-        }
-        .how-guide {
+        .hero-actions :global([data-variant="primary"]) small { color: #fff; }
+        .guide-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+        .guide-row :global(a), .how-guide {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          gap: 8px;
           min-height: var(--touch-target);
-          padding: 6px 12px;
+          padding: 0;
           color: var(--home-link);
-          background: var(--surface-2);
-          border: 1px solid var(--home-link);
-          border-radius: var(--r-sm);
-          font-size: var(--text-sm);
-          font-weight: 650;
+          background: none;
+          border: 0;
+          font: 650 var(--text-sm) var(--font-body);
+          text-decoration: underline;
+          text-underline-offset: 3px;
           cursor: pointer;
         }
-        .how-guide:focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; }
-        .how-guide :global(svg), .hero-trust :global(svg), .preview-location :global(svg) { flex: none; }
-        .hero-trust {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px 16px;
-          margin: 12px 0 0;
-          padding: 0;
-          list-style: none;
-          color: var(--text-secondary);
-          font-size: var(--text-xs);
-        }
-        .hero-trust li { display: flex; align-items: center; gap: 8px; }
+        .guide-row :global(a:focus-visible), .how-guide:focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; }
+        .hero-actions :global(svg), .preview-location :global(svg) { flex: none; }
 
         .hero-preview {
           min-width: 0;
@@ -328,16 +284,16 @@ export default function Home() {
         .preview-location { display: flex; align-items: center; gap: 8px; }
         .preview-location :global(svg) { color: var(--home-link); }
 
-        .how, .services, .home-faq {
+        .services, .home-faq {
           padding: clamp(24px, 4vw, 56px) 0;
           border-top: 1px solid var(--border-subtle);
         }
-        .how-title, .services-title, .home-faq h2 {
+        .services-title, .home-faq h2 {
           margin-bottom: 20px;
           font-size: clamp(1.375rem, 2.4vw, 1.875rem);
           font-weight: 600;
         }
-        .steps-grid, .services-grid {
+        .services-grid {
           display: grid;
           gap: 12px;
         }
@@ -345,37 +301,8 @@ export default function Home() {
         .home-faq summary { padding:16px 0; min-height:48px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
         .home-faq p { margin:0 0 18px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.7; }
         .home-faq :global(a) { color:var(--home-link); text-decoration:underline; text-underline-offset:3px; }
-        .steps-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          list-style: none;
-          margin: 0;
-          padding: 0;
-        }
-        .step-card {
-          display: grid;
-          grid-template-columns: 32px minmax(0, 1fr);
-          align-content: start;
-          gap: 4px 12px;
-          padding: 16px;
-          border: 1px solid var(--border-subtle);
-          border-radius: 14px;
-          background: var(--surface-2);
-        }
-        .step-num {
-          grid-row: span 2;
-          display: grid;
-          place-items: center;
-          width: 32px;
-          height: 32px;
-          border-radius: 8px;
-          background: color-mix(in srgb, var(--primary) 10%, var(--surface-2));
-          color: var(--home-link);
-          font-size: var(--text-xs);
-          font-variant-numeric: tabular-nums;
-          font-weight: 600;
-        }
-        .step-title, .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }
-        .step-desc, .service-desc { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
+        .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }
+        .service-desc { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
 
         .services-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .services-grid :global(.service-card) {
@@ -401,7 +328,6 @@ export default function Home() {
         @media (hover: hover) and (pointer: fine) {
           .hero-actions :global(.btn-base:hover), .services-grid :global(.service-card:hover) { background: var(--surface-3); box-shadow: none; }
           .hero-actions :global([data-variant="primary"]:hover) { background: var(--home-action-hover); }
-          .how-guide:hover { background: var(--surface-3); }
         }
         @media (max-width: 1100px) {
           .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -409,9 +335,6 @@ export default function Home() {
         @media (max-width: 860px) {
           .hero { grid-template-columns: minmax(0, 1fr); }
           .hero-preview { width: 100%; max-width: 32rem; }
-        }
-        @media (max-width: 720px) {
-          .steps-grid { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 600px) {
           .services-grid { grid-template-columns: minmax(0, 1fr); }
@@ -421,13 +344,8 @@ export default function Home() {
           .hero-content { display: contents; }
           .hero-kicker, .hero-title, .hero-desc { margin-bottom: 0; }
           .hero-kicker, .hero-title, .hero-desc, .hero-actions { grid-column: 1; }
-          .hero-sighting { margin: -4px 0 0; }
-          .hero-notes { display: contents; }
-          .guide-row { margin-top: 0; }
-          .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .hero-actions :global([data-variant="primary"]) { grid-column: 1 / -1; }
-          .hero-actions :global(.btn-base) { font-size: var(--text-sm); }
-          .hero-trust { order: 1; column-gap: 12px; margin-top: 0; }
+          .hero-actions { max-width: none; }
+          .guide-row { justify-content: space-between; margin-top: -8px; }
           .preview-details { padding: 12px 16px; }
         }
         @media (prefers-reduced-motion: reduce) {

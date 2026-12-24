@@ -81,8 +81,8 @@ describe('page detail safeguards', () => {
   it('home and footer define stable mobile grids', () => {
     const home = source('app/HomePage.tsx');
     const footer = source('components/Footer.tsx');
-    expect(home).toContain('@media (max-width: 720px)');
-    expect(home).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
+    expect(home).toContain('@media (max-width: 600px)');
+    expect(home).toContain('.hero-actions { display: grid;');
     expect(footer).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
   });
 
@@ -162,7 +162,7 @@ describe('page detail safeguards', () => {
   it('report form status messages are localized and reusable', () => {
     const hook = source('lib/usePetForm.ts');
     expect(hook).toContain("t('photo_optimizing')");
-    expect(hook).toContain("t('location_failed')");
+    expect(source('lib/usePetLocation.ts')).toContain("'location_failed'");
     expect(hook).toContain("t('form_generic_error')");
     expect(hook).not.toContain("'Алдаа гарлаа. Дахин оролдоно уу.'");
   });

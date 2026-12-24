@@ -6,11 +6,12 @@ test.describe('Үндсэн навигаци', () => {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const actions = page.getByRole('navigation', { name: 'Алдсан, олдсон амьтны үндсэн үйлдлүүд' });
-    for (const [name, href] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан олсон', '/report-found'], ['Зар хайх', '/listings']]) {
-      const action = actions.getByRole('link', { name, exact: true });
+    for (const [name, href] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан надад байгаа', '/report-found'], ['Амьтан харсан', '/listings?status=lost&seen=1']]) {
+      const action = actions.getByRole('link', { name: new RegExp('^' + name) });
       await expect(action).toHaveAttribute('href', href);
       await expect(action).toBeInViewport();
     }
+    await expect(page.locator('#main-content').getByRole('link', { name: 'Бүх зар үзэх', exact: true })).toHaveAttribute('href', '/listings');
     await expect(page.getByText('Жишээ зар', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Заавар үзэх/ }).click();
     await expect(page.getByRole('dialog', { name: 'МӨР гэж юу вэ?' })).toBeVisible();

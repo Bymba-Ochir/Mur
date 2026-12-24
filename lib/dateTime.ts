@@ -22,6 +22,11 @@ export function dateTimeInputFromIso(value: string | null): DateTimeInputValue {
   };
 }
 
+/** The device's own date and time, a number of minutes before now. */
+export function dateTimeInputMinutesAgo(minutes: number): DateTimeInputValue {
+  return dateTimeInputFromIso(new Date(Date.now() - minutes * 60_000).toISOString());
+}
+
 export function dateTimeFormat(lang: 'mn' | 'en') {
   const formatter = new Intl.DateTimeFormat(lang === 'mn' ? 'en-GB' : 'en', {
     year: 'numeric', month: '2-digit', day: '2-digit',

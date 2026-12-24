@@ -47,6 +47,12 @@ test.describe('Алдсан мэдэгдэх форм (3 алхам, submit хи
     await page.goto('/report-lost');
     await expect(page.locator('#photo-input')).toBeAttached();
     await page.getByRole('button', { name: /Дараах/ }).click();
+    // Nothing is preselected, so a cat cannot be posted as a dog by accident.
+    await expect(page.getByText('Амьтны төрлийг сонгоно уу.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Нохой' })).toBeFocused();
+    await page.getByRole('radio', { name: 'Муур' }).check();
+    await expect(page.getByText('Амьтны төрлийг сонгоно уу.', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: /Дараах/ }).click();
     await expect(page.getByText('Амьтны онцгой шинж тэмдгийг оруулна уу.', { exact: true })).toBeVisible();
     await expect(page.locator('.progress-text')).toContainText('1/3');
     await expect(page.locator('#pet-color')).toBeFocused();
@@ -54,6 +60,7 @@ test.describe('Алдсан мэдэгдэх форм (3 алхам, submit хи
 
   test('онцгой шинж тэмдэг бөглөсний дараа байршлын алхам руу шилжинэ', async ({ page }) => {
     await page.goto('/report-lost');
+    await page.getByRole('radio', { name: 'Нохой' }).check();
     await page.getByLabel('Онцгой шинж тэмдэг *', { exact: true }).fill('хар халзан');
     await page.getByRole('button', { name: /Дараах/ }).click();
     await expect(page.locator('.progress-text')).toContainText('2/3');
@@ -64,6 +71,7 @@ test.describe('Алдсан мэдэгдэх форм (3 алхам, submit хи
     await page.goto('/report-lost');
     await expect(page.locator('.progress-text')).toContainText('1/3');
     await expect(page.getByRole('list', { name: 'Формын алхмууд' }).getByRole('listitem')).toHaveCount(3);
+    await page.getByRole('radio', { name: 'Нохой' }).check();
     await page.locator('#pet-color').fill('Хар халзан');
     await page.getByRole('button', { name: /Дараах/ }).click();
     await expect(page.locator('.progress-text')).toContainText('2/3');
@@ -71,6 +79,7 @@ test.describe('Алдсан мэдэгдэх форм (3 алхам, submit хи
 
   test('"Буцах" товч өмнөх алхам руу буцаана', async ({ page }) => {
     await page.goto('/report-lost');
+    await page.getByRole('radio', { name: 'Нохой' }).check();
     await page.locator('#pet-color').fill('Хар халзан');
     await page.getByRole('button', { name: /Дараах/ }).click();
     await expect(page.locator('.progress-text')).toContainText('2/3');
@@ -117,7 +126,8 @@ test('нооргийг сэргээж, зарын төрлөөр тусгаар�
   } finally { await other.close(); }
 });
 
-async function completeReport(page: import('@playwright/test').Page, color: string) {
+async function completeReport(page: import('@playwright/test').Page, color: string, type = 'Нохой') {
+  await page.getByRole('radio', { name: type }).check();
   await page.locator('#pet-color').fill(color);
   const next = page.getByRole('button', { name: 'Дараах', exact: true });
   await next.click();
@@ -203,13 +213,13 @@ test('a new report matching the owner’s active report offers a choice before p
 
 test('a type-only draft is saved and older step IDs reopen the correct screen', async ({ page }) => {
   await page.goto('/report-found');
-  await page.locator('#pet-type').selectOption('Муур');
+  await page.getByRole('radio', { name: 'Муур' }).check();
   await expect(page.locator('.draft-status')).toContainText('хадгалагдлаа');
   const resume = page.getByRole('button', { name: 'Үргэлжлүүлэх', exact: true });
   await page.reload();
   await resume.click();
-  await expect(page.locator('#pet-type')).toHaveValue('Муур');
-  await completeReport(page, 'Том хар толбо');
+  await expect(page.getByRole('radio', { name: 'Муур' })).toBeChecked();
+  await completeReport(page, 'Том хар толбо', 'Муур');
   await expect(page.locator('.draft-status')).toContainText('хадгалагдлаа');
 
   for (const [legacy, current] of [[1, 1], [2, 2], [3, 3]]) {
@@ -299,6 +309,7 @@ test('location denial allows manual entry, retry and removing the pin', async ({
     } });
   });
   await page.goto('/report-found');
+  await page.getByRole('radio', { name: 'Нохой' }).check();
   await page.locator('#pet-color').fill('Цагаан');
   await page.getByRole('button', { name: 'Дараах', exact: true }).click();
   const locate = page.locator('.locate-btn');
@@ -328,6 +339,7 @@ test('a stalled location request expires and a late response cannot replace manu
     } });
   });
   await page.goto('/report-lost');
+  await page.getByRole('radio', { name: 'Нохой' }).check();
   await page.locator('#pet-color').fill('Хар');
   await page.getByRole('button', { name: 'Дараах', exact: true }).click();
   const locate = page.locator('.locate-btn');

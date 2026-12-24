@@ -1,13 +1,16 @@
 'use client';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { googleLoginEnabled } from '../lib/supabaseClient';
 import { useLanguage } from '../lib/i18n';
+import { isInAppBrowser } from '../lib/inAppBrowser';
 import Button from './ui/Button';
 import Modal from './ui/Modal';
 import FieldHint from './ui/FieldHint';
 import styles from './LoginModal.module.css';
+
+const subscribe = () => () => {};
 
 export default function LoginModal({ onClose, description }: { onClose: () => void; description?: string }) {
   const { loginWithEmail, loginWithGoogle } = useAuth();
@@ -16,6 +19,17 @@ export default function LoginModal({ onClose, description }: { onClose: () => vo
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const inApp = useSyncExternalStore(subscribe, () => isInAppBrowser(navigator.userAgent), () => false);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopy('copied');
+    } catch {
+      setCopy('error');
+    }
+  }
 
   async function handleGoogle() {
     setErr(null);
@@ -47,9 +61,16 @@ export default function LoginModal({ onClose, description }: { onClose: () => vo
           <p className={styles.lead} role="status">{t('login_sent')}</p>
         ) : googleLoginEnabled ? (
           <>
-            {!description && <p className={styles.lead}>{t('login_google_hint')}</p>}
-            <Button className={styles.submit} onClick={handleGoogle} disabled={openingGoogle} aria-busy={openingGoogle}>
-              {t(openingGoogle ? 'login_google_opening' : 'login_google')}
+            {inApp ? <>
+              <p className={styles.notice}>{t('login_inapp')} <strong>{t('login_inapp_how')}</strong></p>
+              <Button className={styles.submit} onClick={copyLink} aria-live="polite">{t(copy === 'copied' ? 'share_copied' : 'share_copy')}</Button>
+              {copy === 'error' && <>
+                <p className={styles.error} role="alert">{t('share_copy_error')}</p>
+                <input readOnly aria-label={t('share_copy')} value={window.location.href} onFocus={event => event.target.select()} />
+              </>}
+            </> : !description && <p className={styles.lead}>{t('login_google_hint')}</p>}
+            <Button className={styles.submit} variant={inApp ? 'ghost' : 'primary'} onClick={handleGoogle} disabled={openingGoogle} aria-busy={openingGoogle}>
+              {t(openingGoogle ? 'login_google_opening' : inApp ? 'login_inapp_try' : 'login_google')}
             </Button>
             {err && <p className={styles.error} role="alert">{err}</p>}
           </>

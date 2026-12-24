@@ -47,7 +47,7 @@ export function isPetDraft(value: unknown, userId: string, status: PetStatus): v
       const text = form[key as keyof PetFormData];
       return typeof text === 'string' && text.length <= 500;
     })
-    && ['Нохой', 'Муур', 'Бусад'].includes(form.type)
+    && ['', 'Нохой', 'Муур', 'Бусад'].includes(form.type)
     && (form.district === '' || DISTRICTS.includes(form.district)) && typeof form.hasReward === 'boolean'
     && (form.phoneHidden === undefined || typeof form.phoneHidden === 'boolean')
     && (draft.coords === null || Boolean(draft.coords

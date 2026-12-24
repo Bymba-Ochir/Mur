@@ -18,7 +18,7 @@ export function usePetDraft(userId: string, status: PetStatus, snapshot: PetDraf
   const writes = useRef<Promise<unknown>>(Promise.resolve());
   const signature = fingerprintSubmission({ form: snapshot.form, coords: snapshot.coords, step: snapshot.step }, snapshot.photos);
   const hasProgress = snapshot.step > 0 || snapshot.photos.length > 0 || snapshot.coords !== null
-    || snapshot.form.type !== 'Нохой' || Boolean(snapshot.form.name || snapshot.form.breed || snapshot.form.color || snapshot.form.place
+    || Boolean(snapshot.form.type || snapshot.form.name || snapshot.form.breed || snapshot.form.color || snapshot.form.place
       || snapshot.form.phone || snapshot.form.reward || snapshot.form.hasReward || snapshot.form.district);
 
   const failure = useCallback((reason: unknown) => {

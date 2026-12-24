@@ -59,3 +59,13 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 }
+
+.notice {
+  margin: 12px 0 0;
+  padding: 12px;
+  color: var(--text-primary);
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}

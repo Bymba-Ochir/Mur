@@ -134,6 +134,11 @@ describe('lost reports from My pets', () => {
     expect(screen.getByLabelText(DICT.mn.photo_label, { selector: 'input' })).toBeInTheDocument();
     const color = screen.getByLabelText(DICT.mn.color_label);
     fireEvent.click(next());
+    const cat = screen.getByRole('radio', { name: DICT.mn.type_cat });
+    expect(screen.getByRole('radio', { name: DICT.mn.type_dog })).toHaveFocus();
+    expect(cat).not.toBeChecked();
+    fireEvent.click(cat);
+    fireEvent.click(next());
     expect(color).toHaveFocus();
     fireEvent.change(color, { target: { value: 'Цагаан' } });
     fireEvent.click(next());

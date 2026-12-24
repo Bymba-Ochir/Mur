@@ -31,7 +31,7 @@ for (const scenario of scenarios) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', scenario.theme);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.hero-actions a')).toHaveCount(3);
-    await expect(page.locator('.hero-sighting')).toContainText(scenario.lang === 'mn' ? '«Би харсан»' : '“I saw this”');
+    await expect(page.locator('.hero-actions a').last()).toHaveAttribute('href', '/listings?status=lost&seen=1');
     for (const action of await page.locator('.hero-actions a').all()) {
       await expect(action).toBeInViewport();
       // The entrance transform can round 44 CSS pixels to 43.99997 in Chromium.
@@ -75,15 +75,6 @@ for (const scenario of scenarios) {
       await expect(mobileMenu).toBeFocused();
     }
 
-    const steps = page.locator('.how ol > li');
-    await expect(steps).toHaveCount(3);
-    const headings = scenario.lang === 'mn' ? ['Бүртгэх', 'Хайх', 'Холбогдох'] : ['Post', 'Browse', 'Connect'];
-    for (let index = 0; index < headings.length; index++) {
-      await expect(steps.nth(index).getByRole('heading', { name: headings[index], exact: true })).toBeVisible();
-      await expect(steps.nth(index).locator('p')).not.toBeEmpty();
-    }
-    await expect(steps.last()).toContainText(scenario.lang === 'mn' ? 'Дугаар нь ил байвал' : 'if a phone number is shared');
-    await expect(page.locator('.how [aria-current="step"]')).toHaveCount(0);
     const questions = page.locator('.home-faq summary');
     await expect(questions).toHaveCount(3);
     await questions.first().click();
@@ -98,9 +89,21 @@ test('every public home action opens an existing destination', async ({ page, re
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.goto('/');
   const destinations = [...new Set(await page.locator('.home a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))].sort();
-  expect(destinations).toEqual(['/report-lost', '/report-found', '/listings', '/adoptions', '/sitting', '/clinics', '/assistant'].sort());
+  expect(destinations).toEqual(['/report-lost', '/report-found', '/listings', '/listings?status=lost&seen=1', '/adoptions', '/sitting', '/clinics', '/assistant'].sort());
   for (const destination of destinations) {
     const response = await request.get(destination!);
     expect(response.ok(), `${destination} must be available`).toBe(true);
   }
+});
+
+test('"I saw a pet" opens the lost listings and says what to do next', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  await page.goto('/');
+  await page.getByRole('link', { name: /^Амьтан харсан/ }).click();
+  await expect(page).toHaveURL('/listings?status=lost&seen=1');
+  await expect(page.locator('.seen-hint')).toContainText('«Би харсан»');
+  await expect(page.getByRole('combobox', { name: 'Төлвөөр шүүх' })).toHaveValue('lost');
+  await page.goto('/listings');
+  await expect(page.locator('.filters-panel')).toBeVisible();
+  await expect(page.locator('.seen-hint')).toHaveCount(0);
 });

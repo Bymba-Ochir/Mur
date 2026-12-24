@@ -353,6 +353,8 @@ export default function ListingsPage() {
         </button>
       </div>
 
+      {query.includes('seen=1') && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
+
       <section className="filters-panel content-panel" aria-labelledby="listings-filters-heading">
         <h2 id="listings-filters-heading" className="sr-only">{t('listings_filters_label')}</h2>
         <div className="filter-bar">
@@ -573,6 +575,8 @@ export default function ListingsPage() {
         }
         .file-input:focus-visible ~ .match-actions :global(label) { outline: 2.5px solid var(--border-focus); outline-offset: 2px; }
         .file-input:disabled ~ .match-actions :global(label) { opacity: 0.55; cursor: not-allowed; }
+        .seen-hint { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-sm); line-height: 1.5; }
+        .seen-hint :global(svg) { flex: none; }
         .match-status {
           display: flex; align-items: center; min-height: 36px; padding: var(--sp-2) var(--sp-3);
           color: var(--text-secondary); background: var(--surface-2); border-radius: var(--r-sm);

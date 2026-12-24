@@ -61,7 +61,7 @@ it('restores filters from URL after remount and responds to history changes', ()
 
 it.each([
   ['Амьтнаа алдсан', '/report-lost'],
-  ['Амьтан олсон', '/report-found'],
+  ['Амьтан надад байгаа', '/report-found'],
 ])('opens the report form for %s without district or notification prompts', (choice, route) => {
   const requestPermission = vi.fn();
   vi.stubGlobal('Notification', { requestPermission });
