@@ -19,10 +19,13 @@ import BreedSelect from './BreedSelect';
 import FieldHint from './ui/FieldHint';
 import PublicPlaceHint from './ui/PublicPlaceHint';
 import AuthRequired from './AuthRequired';
+import LoginModal from './LoginModal';
 import PhonePrivacyField from './PhonePrivacyField';
 import { useAuth } from '../lib/useAuth';
 import { googleLoginEnabled } from '../lib/supabaseClient';
 import { usePetDraft } from '../lib/usePetDraft';
+import { GUEST_DRAFT_ID, type PetDraft } from '../lib/petDraftStorage';
+import { isInAppBrowser } from '../lib/inAppBrowser';
 import { loadMyPetPhotoFile } from '../lib/myPetPhoto';
 
 type FieldErrors = Partial<Record<'type' | 'color' | 'district' | 'place' | 'phone', string>>;
@@ -36,15 +39,27 @@ function subscribeToConnection(listener: () => void) {
   };
 }
 
+const neverChanges = () => () => {};
+
+/**
+ * Everyone else fills the report first and signs in to publish. A draft cannot follow a person from
+ * Facebook's browser to Chrome, and "my pets" belongs to an account, so these two sign in first.
+ */
+function signInComesFirst() {
+  return isInAppBrowser(navigator.userAgent) || new URLSearchParams(window.location.search).has('myPetId');
+}
+
 export default function PetForm({ status }: { status: PetStatus }) {
   const { lang, t } = useLanguage();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const signInFirst = useSyncExternalStore(neverChanges, signInComesFirst, () => false);
   const lost = status === 'lost';
   const needs = [
     { step: t('form_step_info'), text: t('report_need_info') },
     { step: t('form_step_location'), text: t(lost ? 'report_need_lost_place' : 'report_need_found_place') },
     { step: t('form_step_contact'), text: t('report_need_contact') },
   ];
+  const reportForm = <ReportForm key={`${user?.id ?? GUEST_DRAFT_ID}:${status}`} status={status} userId={user?.id ?? null} />;
   return (
     <div className="page-shell">
       <header className="report-header">
@@ -52,15 +67,15 @@ export default function PetForm({ status }: { status: PetStatus }) {
         <h1>{t(lost ? 'report_lost_title' : 'report_found_title')}</h1>
         <p className="report-intro">{t(lost ? 'report_lost_desc' : 'report_found_desc')}</p>
       </header>
-      <AuthRequired
+      {!user && !loading && !signInFirst ? reportForm : <AuthRequired
         title={lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a report'}
         description={t('report_login_desc')}
         details={<ol className="report-needs">{needs.map(({ step, text }) => <li key={step}><strong>{step}</strong><span>{text}</span></li>)}</ol>}
         loginLabel={googleLoginEnabled ? t('login_google_continue') : undefined}
         icon={<Icon name="lock" size={28} />}
       >
-        <AuthenticatedPetForm key={`${user?.id}:${status}`} status={status} userId={user?.id ?? ''} />
-      </AuthRequired>
+        {reportForm}
+      </AuthRequired>}
       <style jsx>{`
         .report-header { padding-bottom:16px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
         .report-type { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
@@ -77,7 +92,8 @@ export default function PetForm({ status }: { status: PetStatus }) {
   );
 }
 
-function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: string }) {
+/** `userId` is null until the person signs in; everything except publishing works without it. */
+function ReportForm({ status, userId }: { status: PetStatus; userId: string | null }) {
   const { t } = useLanguage();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine, () => true);
   const [showMap, setShowMap] = useState(false);
@@ -88,6 +104,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   const formRef = useRef<HTMLFormElement>(null);
   const [focusRequest, setFocusRequest] = useState<{ target: keyof FieldErrors | 'heading' } | null>(null);
   const [savedPhotoError, setSavedPhotoError] = useState(false);
+  const [signedInWithReport, setSignedInWithReport] = useState(false);
+  const [login, setLogin] = useState<'closed' | 'saved' | 'unsaved'>('closed');
   const [form, setForm] = useState<PetFormData>({
     name: '', type: '', breed: '', color: '', place: '', district: '', phone: '', phoneHidden: false, hasReward: false, reward: '',
   });
@@ -129,6 +147,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     setShowMap(false);
     setFieldErrors({});
     setSavedPhotoError(false);
+    setSignedInWithReport(false);
     photo.reset();
     manualDistrict.current = false;
     setDistrictView(null);
@@ -138,16 +157,27 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   // Persist the original draft IDs (photo 0, details 1, location 2, contact 3).
   // Both of the first two IDs now reopen the combined details step.
   const snapshot = useMemo(() => ({ form, step: step === 0 ? 0 : step + 1, photos: photo.photoFiles, coords: location.coords }), [form, step, photo.photoFiles, location.coords]);
-  const draft = usePetDraft(userId, status, snapshot);
+  const draft = usePetDraft(userId ?? GUEST_DRAFT_ID, status, snapshot, claimed => {
+    restoreDraft(claimed);
+    setSignedInWithReport(true);
+  });
   const submit = usePetSubmit({
-    userId, status, form, checking: step === 2 && online && !draft.pending, photoFiles: photo.photoFiles, coords: location.coords,
+    userId: userId ?? '', status, form, checking: userId !== null && step === 2 && online && !draft.pending, photoFiles: photo.photoFiles, coords: location.coords,
     onAttempt: draft.saveAttempt,
     onSuccess: async () => { await draft.clear(); resetAll(); },
   });
 
   function resumeDraft() {
     const saved = draft.resume();
-    if (!saved) return;
+    if (saved) restoreDraft(saved);
+  }
+
+  async function resumeGuestDraft() {
+    const saved = await draft.resumeGuest();
+    if (saved) restoreDraft(saved);
+  }
+
+  function restoreDraft(saved: PetDraft) {
     // Older drafts could have the default district without an explicit selection.
     const needsDistrict = saved.version === 1 && saved.form.district === 'Баянзүрх' && !saved.attempt;
     setForm(needsDistrict ? { ...saved.form, district: '' } : saved.form);
@@ -166,7 +196,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
       breed: pet.breed ?? '', color: current.color.trim() ? current.color : pet.markings || '' }));
     if (pet.markings?.trim()) clearError('color');
     setSavedPhotoError(false);
-    if (pet.photoUrl) void photo.importSavedPhoto(() => loadMyPetPhotoFile(pet.photoUrl!, userId)).catch(() => setSavedPhotoError(true));
+    if (pet.photoUrl) void photo.importSavedPhoto(() => loadMyPetPhotoFile(pet.photoUrl!, userId!)).catch(() => setSavedPhotoError(true));
   }
 
   function clearError(name: keyof FieldErrors) {
@@ -208,6 +238,12 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
       event.preventDefault();
       return;
     }
+    if (!userId) {
+      event.preventDefault();
+      // Google opens in this tab, so the report must be on the device before the page is left.
+      void draft.saveNow().then(saved => setLogin(saved ? 'saved' : 'unsaved'));
+      return;
+    }
     void submit.handleSubmit(event);
   }
 
@@ -243,11 +279,22 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
   }
 
   if (draft.phase === 'loading') return <div className="state-panel" role="status">{t('form_draft_loading')}</div>;
+  if (draft.guest) return (
+    <section className="state-panel" aria-labelledby="draft-heading">
+      <h2 id="draft-heading">{t('form_draft_two_title')}</h2>
+      <p>{t('form_draft_two_hint')}</p>
+      {draft.error && <p role="alert">{t(draft.error)}</p>}
+      <div className="quick-actions">
+        <Button onClick={() => void resumeGuestDraft()}>{t('form_draft_use_new')}</Button>
+        <Button variant="ghost" onClick={resumeDraft}>{t('form_draft_use_old')}</Button>
+      </div>
+    </section>
+  );
   if (draft.pending) return (
     <section className="state-panel" aria-labelledby="draft-heading">
       <span className="state-panel__icon"><Icon name="pencil" size={28} /></span>
       <h2 id="draft-heading">{t('form_draft_title')}</h2>
-      <p>{t('form_draft_hint')}</p>
+      <p>{t(userId ? 'form_draft_hint' : 'form_draft_hint_guest')}</p>
       {draft.error && <p role="alert">{t(draft.error)}</p>}
       <div className="quick-actions">
         <Button onClick={resumeDraft}>{t('form_draft_resume')}</Button>
@@ -260,7 +307,8 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
     <div className="form-layout">
       <form ref={formRef} onSubmit={handleSubmit} className="pet-form" aria-label={status === 'lost' ? t('form_lost_aria') : t('form_found_aria')}>
         {!online && <p className="connection-warning" role="alert">{t('form_offline')}</p>}
-        {step === 0 && status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
+        {step === 0 && !userId && <p className="guest-note"><Icon name="info" size={18} aria-hidden="true" /><span>{t('report_guest_note')}</span></p>}
+        {userId && step === 0 && status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
         {step === 0 && savedPhotoError && <p className="field-error" role="alert">{t('form_mypet_photo_error')}</p>}
         <PawTrail labels={steps} current={step} ariaLabel={t('form_steps_aria')} />
         <h2 id="pet-step-heading" className="progress-text sr-only" tabIndex={-1}>{step + 1}/{steps.length}: {steps[step]}</h2>
@@ -375,6 +423,7 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         {step === 2 && (
           <fieldset className="form-step" disabled={submit.submitting}>
             <legend className="sr-only">{steps[2]}</legend>
+            {signedInWithReport && <p className="guest-note" role="status"><Icon name="check" size={18} aria-hidden="true" /><span>{t('report_signed_in_note')}</span></p>}
             <p className="report-summary">{form.type && typeLabels[form.type]} · {form.color}<br />{form.district} · {form.place}</p>
             {status === 'lost' && (
               <>
@@ -402,8 +451,9 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
             )}
             {submit.error && online && <p className="submit-error" role="alert"><Icon name="alert" size={17} />{submit.error}</p>}
 
+            {!userId && <p className="guest-note"><Icon name="info" size={18} aria-hidden="true" /><span>{t('report_guest_publish_note')}</span></p>}
             <Button type="submit" disabled={submit.submitting || photo.compressing || !online} variant="primary" fullWidth className="form-submit" aria-busy={submit.submitting || photo.compressing}>
-              {submit.submitting ? submit.statusMsg || t('submitting') : submit.similarId ? t('form_post_new') : submit.error ? t('err_retry') : status === 'lost' ? t('submit_lost') : t('submit_found')}
+              {!userId ? t('report_guest_publish') : submit.submitting ? submit.statusMsg || t('submitting') : submit.similarId ? t('form_post_new') : submit.error ? t('err_retry') : status === 'lost' ? t('submit_lost') : t('submit_found')}
             </Button>
             <span className="sr-only" role="status">{submit.statusMsg}</span>
           </fieldset>
@@ -414,13 +464,14 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
           {step < steps.length - 1 && <Button type="button" onClick={goNext} disabled={photo.compressing} variant="primary">{t('form_next_plain')}<Icon name="arrowRight" size={18} /></Button>}
         </div>
         <p className="draft-status" role={draft.error ? 'alert' : 'status'}>
-          {t(draft.error || (draft.saving ? 'form_draft_saving' : draft.saved ? 'form_draft_saved' : 'form_draft_hint'))}
+          {t(draft.error || (draft.saving ? 'form_draft_saving' : draft.saved ? 'form_draft_saved' : userId ? 'form_draft_hint' : 'form_draft_hint_guest'))}
         </p>
       </form>
 
       <aside className="preview-col" aria-label={t('preview_label')}>
         <PetPreviewCard status={status} name={form.name} type={form.type} breed={form.breed} color={form.color} district={form.district} place={form.place} phone={form.phoneHidden ? '' : form.phone} photoPreview={photo.preview} hasReward={form.hasReward} />
       </aside>
+      {login !== 'closed' && <LoginModal onClose={() => setLogin('closed')} description={t(login === 'saved' ? 'report_guest_login' : 'report_guest_login_unsaved')} />}
 
       <style jsx>{`
         .form-layout { display: grid; grid-template-columns: minmax(0, 35rem) minmax(17rem, 20rem); justify-content: center; align-items: start; gap: var(--sp-6); width: 100%; }
@@ -474,6 +525,10 @@ function AuthenticatedPetForm({ status, userId }: { status: PetStatus; userId: s
         .extra-details label { margin: var(--sp-3) 0 var(--sp-1); }
         .extra-details summary { font-size: var(--text-sm); min-height: var(--touch-target); }
         .report-summary, .similar-report, .connection-warning { padding: var(--sp-3); background: var(--surface-3); border-radius: var(--r-md); color: var(--ink); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+        .guest-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-md); font-size: var(--text-sm); line-height: 1.45; }
+        .guest-note :global(svg) { flex: 0 0 auto; margin-top: 1px; color: var(--field-label); }
+        .form-step > .guest-note:not(:first-of-type) { margin: var(--sp-5) 0 var(--sp-3); }
+        .report-summary { margin-block: var(--sp-3) var(--sp-2); }
         .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
         .similar-report a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; font-weight: 600; color: var(--ink); }
         .pet-form :global(#map-toggle) { margin-top: var(--sp-4); white-space: normal; height: auto; }

@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { authReturnPath, consumeAuthReturnPath, rememberGoogleReturnPath, rememberListingEmailReturnPath } from '../../lib/authReturnPath';
+import {
+  authReturnPath, clearGuestReportClaim, consumeAuthReturnPath, hasGuestReportClaim,
+  rememberEmailReturnPath, rememberGoogleReturnPath, rememberGuestReportClaim,
+} from '../../lib/authReturnPath';
 
 afterEach(() => {
   window.sessionStorage.clear();
@@ -40,7 +43,7 @@ describe('sign-in from filtered listings', () => {
 
   it('keeps the enabled filters for an email callback opened in a new tab', () => {
     window.history.replaceState(null, '', listing);
-    expect(rememberListingEmailReturnPath()).toBe(true);
+    expect(rememberEmailReturnPath()).toBe(true);
     window.sessionStorage.clear();
     window.history.replaceState(null, '', '/auth/complete');
     expect(consumeAuthReturnPath()).toBe(listing);
@@ -50,8 +53,42 @@ describe('sign-in from filtered listings', () => {
   it('ignores an expired email return path', () => {
     const now = vi.spyOn(Date, 'now').mockReturnValue(0);
     window.history.replaceState(null, '', listing);
-    rememberListingEmailReturnPath();
+    rememberEmailReturnPath();
     now.mockReturnValue(61 * 60 * 1000);
     expect(consumeAuthReturnPath()).toBe('/');
+  });
+});
+
+describe('sign-in from a report filled while signed out', () => {
+  it('returns an email link to the report in a new tab', () => {
+    window.history.replaceState(null, '', '/report-found?next=//example.invalid');
+    expect(rememberEmailReturnPath()).toBe(true);
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/auth/complete');
+    expect(consumeAuthReturnPath()).toBe('/report-found');
+    window.history.replaceState(null, '', '/');
+    expect(rememberEmailReturnPath()).toBe(false);
+  });
+
+  it('lets only the same report type receive the draft, for one hour', () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    window.history.replaceState(null, '', '/report-lost');
+    rememberGuestReportClaim();
+    expect(hasGuestReportClaim('lost')).toBe(true);
+    expect(hasGuestReportClaim('found')).toBe(false);
+    now.mockReturnValue(61 * 60 * 1000);
+    expect(hasGuestReportClaim('lost')).toBe(false);
+  });
+
+  it('keeps the claim through a callback retry but drops it when sign-in starts on another page', () => {
+    window.history.replaceState(null, '', '/report-lost');
+    rememberGuestReportClaim();
+    window.history.replaceState(null, '', '/auth/complete');
+    rememberGuestReportClaim();
+    expect(hasGuestReportClaim('lost')).toBe(true);
+    window.history.replaceState(null, '', '/listings');
+    rememberGuestReportClaim();
+    expect(hasGuestReportClaim('lost')).toBe(false);
+    clearGuestReportClaim();
   });
 });

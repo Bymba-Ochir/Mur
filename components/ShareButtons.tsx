@@ -54,10 +54,10 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
         </button>
       )}
       <a href={fbShareUrl} target="_blank" rel="noopener noreferrer" className="share-btn fb">
-        <Icon name="share" size={16} aria-hidden="true" /> {t('share_fb')}
+        <Icon name="facebook" size={16} aria-hidden="true" /> {t('share_fb')}
       </a>
       <button type="button" disabled={!url} onClick={handleCopy} className="share-btn copy">
-        <Icon name={copyStatus === 'copied' ? 'check' : 'share'} size={16} aria-hidden="true" />
+        <Icon name={copyStatus === 'copied' ? 'check' : 'link'} size={16} aria-hidden="true" />
         {copyStatus === 'copied' ? t('share_copied') : copyStatus === 'error' ? t('share_copy_error') : t('share_copy')}
       </button>
 
@@ -79,7 +79,7 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
         .share-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .native { background: var(--brand); color: var(--text-on-accent); }
         .fb { background: #1877F2; color: #fff; }
-        .copy { background: var(--eyebrow-bg); color: var(--primary); }
+        .copy { background: var(--eyebrow-bg); color: var(--field-label); }
         @media(max-width:560px){.share-row{display:grid;grid-template-columns:1fr}.share-btn{width:100%}}
         @media(prefers-reduced-motion:reduce){.share-btn{transition:none}}
       `}</style>

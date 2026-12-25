@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { supabase } from './supabase';
-import { rememberGoogleReturnPath, rememberListingEmailReturnPath } from './authReturnPath';
+import { rememberGoogleReturnPath, rememberGuestReportClaim, rememberEmailReturnPath } from './authReturnPath';
 import type { User } from '@supabase/supabase-js';
 
 interface AuthContextValue {
@@ -46,16 +46,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loginWithEmail = async (email: string): Promise<void> => {
+    rememberGuestReportClaim();
     const origin = window.location.origin;
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: rememberListingEmailReturnPath() ? new URL('/auth/complete', origin).href : origin },
+      options: { emailRedirectTo: rememberEmailReturnPath() ? new URL('/auth/complete', origin).href : origin },
     });
     if (error) throw error;
   };
 
   const loginWithGoogle = async (): Promise<void> => {
     rememberGoogleReturnPath();
+    rememberGuestReportClaim();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: new URL('/auth/complete', window.location.origin).href },

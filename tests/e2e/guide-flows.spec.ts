@@ -46,7 +46,7 @@ for (const [choice, route] of [['Амьтнаа алдсан', '/report-lost'], 
     await dialog.getByRole('button', { name: 'Эхлэх', exact: true }).click();
     await dialog.getByRole('button', { name: new RegExp('^' + choice) }).click();
     await dialog.getByRole('button', { name: 'Үргэлжлүүлэх', exact: true }).click();
-    await expect(dialog.locator('#onb-description')).toContainText('Нэвтэрсний дараа');
+    await expect(dialog.locator('#onb-description')).toContainText(/Нэвтэрч нийтлээд|Нийтлэхийн өмнө нэвтэрнэ/);
     await expect(dialog.locator('#onb-description')).toContainText(
       route === '/report-lost'
         ? 'Дүүргээ сонгоод, сүүлд харсан газраа бичээрэй.'
@@ -55,8 +55,8 @@ for (const [choice, route] of [['Амьтнаа алдсан', '/report-lost'], 
     await expect(dialog.getByRole('combobox')).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Маягт нээх', exact: true }).click();
     await expect(page).toHaveURL(url => url.pathname === route && url.search === '');
-    await expect(page.getByText('Зар оруулахын тулд нэвтэрнэ үү')).toBeVisible();
-    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await expect(page.getByText('Нэвтрэхгүйгээр бөглөж болно.')).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toHaveCount(1);
   });
 }
 

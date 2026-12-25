@@ -109,7 +109,7 @@ for (const { path, title } of [
 
 // Read-only public acceptance checks. Run against the locally updated app.
 for(const width of [360,390,768,1366]) {
- test(`public page overflow and login gate at ${width}px`,async({page})=>{
+ test(`public page overflow and open report form at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.addInitScript(()=>{localStorage.setItem('mur-onboarding-v2-seen','1');localStorage.setItem('mur-install-dismissed','1');localStorage.setItem('mur-analytics-consent','declined');localStorage.setItem('mur-lang','mn');});
   for(const route of ['/','/report-lost','/report-found','/privacy','/clinics']) {
@@ -117,8 +117,8 @@ for(const width of [360,390,768,1366]) {
    await expect(page.locator('h1').first()).toBeVisible();
    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);
    if(route.startsWith('/report-')) {
-    await expect(page.getByText('Зар оруулахын тулд нэвтэрнэ үү')).toBeVisible();
-    await expect(page.locator('input[type=file]')).toHaveCount(0);
+    await expect(page.getByText('Нэвтрэхгүйгээр бөглөж болно.')).toBeVisible();
+    await expect(page.locator('input[type=file]')).toHaveCount(1);
    }
   }
  });
@@ -655,13 +655,24 @@ for (const { path, table, empty } of [
       localStorage.setItem('mur-analytics-consent', 'declined');
       localStorage.setItem('mur-install-dismissed', '1');
     });
-    await page.route(`http://127.0.0.1:54321/rest/v1/${table}?**`, route => route.fulfill({ json: [] }));
+    // One listing on arrival; it is gone by the time the filters are used.
+    let rows: object[] = [];
+    await page.route(`http://127.0.0.1:54321/rest/v1/${table}?**`, route => route.fulfill({ json: rows }));
     await page.goto(path);
+    // With nothing posted there is nothing to filter, and the page still says why it is empty.
+    await expect(page.locator('.empty-title')).toHaveText(empty);
+    await expect(page.locator('.filters-panel')).toHaveCount(0);
+    rows = [{
+      id: '5a70755d-d0fb-4123-a074-097719d4c351', name: 'Жишээ', type: 'Нохой', pet_type: 'Нохой', district: 'Налайх',
+      place: 'Жишээ', description: 'Жишээ', phone: '', price: null, created_at: '2026-11-07T00:00:00Z',
+    }];
+    await page.reload();
 
     const status = page.locator('.filters-panel [role="status"]');
     const district = page.getByRole('combobox', { name: 'Дүүргээр шүүх' });
     const type = page.getByLabel('Төрлөөр шүүх');
-    await expect(status).toHaveText(empty);
+    await expect(status).toHaveText('1 зар олдлоо');
+    rows = [];
     await district.selectOption('Сонгинохайрхан');
     await expect(status).toHaveText('Хайлтад тохирох бичлэг олдсонгүй');
     await expect(status).toBeInViewport({ ratio: 1 });

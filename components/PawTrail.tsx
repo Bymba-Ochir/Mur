@@ -53,7 +53,7 @@ export default function PawTrail({ labels, current, ariaLabel }: { labels: strin
           font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center;
           font-family: var(--font-body);
         }
-        .trail-step:has(.paw.active) .trail-label { color: var(--primary); }
+        .trail-step:has(.paw.active) .trail-label { color: var(--field-label); }
       `}</style>
     </div>
   );

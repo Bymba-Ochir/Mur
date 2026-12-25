@@ -41,6 +41,11 @@ export default function AdoptionsPage() {
     try { sessionStorage.setItem('mur-adoptions:' + query, JSON.stringify({ page, scroll: window.scrollY, time: Date.now() })); } catch { /* optional navigation memory */ }
   }
   const hasFilters = Boolean(search || type || gender || district);
+  // Once used, the filters stay: clearing them must not remove the field that receives focus.
+  const [filtersUsed, setFiltersUsed] = useState(hasFilters);
+  if (hasFilters && !filtersUsed) setFiltersUsed(true);
+  // Nothing to filter yet, so the panel would only push the message below the fold.
+  const nothingPosted = !pending && !loadError && !filtersUsed && adoptions.length === 0;
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'adoptions_empty_title');
   const resultStatus = pending ? t('adoptions_loading_label')
     : loadError ? t('adoptions_load_error_title')
@@ -113,7 +118,7 @@ export default function AdoptionsPage() {
         <Button as="link" href="/adoptions/new" variant="primary"><Icon name="plus" size={18} />{t('adoptions_new_btn_plain')}</Button>
       </header>
 
-      <section className="filters-panel" aria-labelledby="adoption-filters-title">
+      {!nothingPosted && <section className="filters-panel" aria-labelledby="adoption-filters-title">
         <div className="filters-heading">
           <div><h2 id="adoption-filters-title">{t('adoptions_filters_title')}</h2><p className="result-count" role="status">{resultStatus}</p></div>
           {hasFilters && <button type="button" className="reset-filters" onClick={resetFilters}>{t('adoptions_clear_filters')}</button>}
@@ -132,7 +137,7 @@ export default function AdoptionsPage() {
             </div>
           </details>
         </div>
-      </section>
+      </section>}
 
       {pending ? (
         <div className="adoption-grid" aria-busy="true" aria-label={t('adoptions_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
@@ -143,7 +148,7 @@ export default function AdoptionsPage() {
           <Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button>
         </div>
       ) : adoptions.length === 0 ? (
-        <EmptyState icon={<Icon name="heart" size={30} />} description={hasFilters ? t('empty_no_results_desc') : t('adoptions_empty_desc')}>
+        <EmptyState icon={<Icon name="heart" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('adoptions_empty_desc')}>
           {hasFilters && <Button variant="ghost" onClick={resetFilters}>{t('adoptions_clear_filters')}</Button>}
         </EmptyState>
       ) : (
@@ -161,20 +166,20 @@ export default function AdoptionsPage() {
         .filters-heading, .results-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-4); }
 
         h2 { margin: 0; color: var(--ink); font-family: var(--font-heading); font-size: var(--text-xl); }
-        .reset-filters { min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--primary); background: transparent; border: 0; border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+        .reset-filters { min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--field-label); background: transparent; border: 0; border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
         .reset-filters:hover { background: var(--eyebrow-bg); }
         .reset-filters:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .filter-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); }
         .more-filters { grid-column: 1 / -1; }
-        .more-filters summary { align-content: center; width: fit-content; min-height: var(--touch-target); color: var(--primary); font-size: var(--text-sm); font-weight: 650; cursor: pointer; }
+        .more-filters summary { align-content: center; width: fit-content; min-height: var(--touch-target); color: var(--field-label); font-size: var(--text-sm); font-weight: 650; cursor: pointer; }
         .more-filters summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .secondary-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-        label { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; color: var(--primary); font-size: var(--text-xs); font-weight: 700; }
+        label { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; color: var(--field-label); font-size: var(--text-xs); font-weight: 700; }
         input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); }
         input:focus-visible, select:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; border-color: var(--primary-light); }
         .input-wrap { position: relative; display: flex; align-items: center; }
         .input-wrap :global(svg) { position: absolute; left: var(--sp-3); color: var(--muted); pointer-events: none; }
-        .input-wrap input { padding-left: var(--sp-8); }
+        .input-wrap input { padding-left: 40px; }
         .results-heading { align-items: center; margin-bottom: var(--sp-4); }
         .result-count { margin: var(--sp-1) 0 0; color: var(--muted); font-size: var(--text-sm); }
         .adoption-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }

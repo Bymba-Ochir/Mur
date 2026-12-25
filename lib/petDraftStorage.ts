@@ -20,7 +20,10 @@ export interface PetDraft extends PetDraftSnapshot {
 }
 
 const STORE = 'drafts';
-const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+const MAX_AGE = 7 * DAY;
+/** Owner of a report filled before signing in. Anyone using the browser can open it, so it is kept for one day. */
+export const GUEST_DRAFT_ID = 'guest';
 const MAX_PHOTO_BYTES = 16 * 1024 * 1024;
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -40,7 +43,7 @@ export function isPetDraft(value: unknown, userId: string, status: PetStatus): v
   const form = draft.form;
   return (draft.version === 1 || draft.version === 2) && draft.userId === userId && draft.status === status
     && isIdempotencyKey(draft.revision) && Number.isFinite(draft.updatedAt)
-    && Date.now() - draft.updatedAt <= MAX_AGE
+    && Date.now() - draft.updatedAt <= (userId === GUEST_DRAFT_ID ? DAY : MAX_AGE)
     && Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 3
     && Boolean(form) && typeof form === 'object'
     && ['name', 'breed', 'color', 'place', 'phone', 'reward'].every(key => {

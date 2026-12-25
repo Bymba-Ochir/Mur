@@ -57,7 +57,9 @@ async function signOut(page: Page, isMobile: boolean) {
     await page.getByRole('button', { name: 'Хэрэглэгчийн цэс' }).click();
     await page.getByRole('menuitem', { name: 'Гарах', exact: true }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Зар оруулахын тулд нэвтэрнэ үү' })).toBeVisible();
+  await expect(page.getByText('Нэвтрэхгүйгээр бөглөж болно.')).toBeVisible();
+  await expect(page.locator('#pet-color')).toHaveValue('');
+  await expect(resumeHeading(page)).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('sb-127-auth-token'))).toBeNull();
 }
 
@@ -218,9 +220,10 @@ test("signing out while the user lookup is pending does not reopen the previous 
   await expect.poll(() => held).toBeGreaterThan(0);
   await signOut(page, isMobile);
   release();
-  await expect.poll(() => answered).toBe(held);
+  // A second lookup may start meanwhile, so compare both live counts.
+  await expect.poll(() => answered > 0 && answered === held).toBe(true);
   // The late reply changes React state right after it arrives; give a wrong update time to show.
   await page.waitForTimeout(500);
-  await expect(page.getByRole('heading', { name: 'Зар оруулахын тулд нэвтэрнэ үү' })).toBeVisible();
-  await expect(page.locator('#photo-input')).toHaveCount(0);
+  await expect(page.getByText('Нэвтрэхгүйгээр бөглөж болно.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Бүртгэлтэй амьтан байгаа юу?' })).toHaveCount(0);
 });

@@ -1,10 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../lib/petDraftStorage', async importOriginal => ({
   ...await importOriginal<typeof import('../../lib/petDraftStorage')>(), readPetDraft: vi.fn(), writePetDraft: vi.fn(),
 }));
-import { isPetDraft, readPetDraft, writePetDraft, type PetDraft, type PetDraftSnapshot } from '../../lib/petDraftStorage';
+import { GUEST_DRAFT_ID, isPetDraft, readPetDraft, writePetDraft, type PetDraft, type PetDraftSnapshot } from '../../lib/petDraftStorage';
 import { usePetDraft } from '../../lib/usePetDraft';
+import { hasGuestReportClaim, rememberGuestReportClaim } from '../../lib/authReturnPath';
 import { fingerprintSubmission } from '../../lib/idempotency';
 
 const userId = 'bbd603c4-f47d-4ddc-86ac-75a579fb5278';
@@ -107,4 +108,73 @@ it('never writes a pending draft or restores one after publishing on pagehide', 
   await act(async () => { window.dispatchEvent(new Event('pagehide')); });
   expect(writePetDraft).toHaveBeenCalledTimes(1);
   expect(writePetDraft).toHaveBeenCalledWith(userId, 'lost', revision, null);
+});
+
+it('keeps a signed-out draft for one day only', () => {
+  const value = { ...draft(), userId: GUEST_DRAFT_ID };
+  expect(isPetDraft(value, GUEST_DRAFT_ID, 'lost')).toBe(true);
+  expect(isPetDraft({ ...value, updatedAt: Date.now() - 2 * 86400000 }, GUEST_DRAFT_ID, 'lost')).toBe(false);
+});
+
+describe('a report filled before signing in', () => {
+  const guestDraft = (): PetDraft => ({ ...draft(), userId: GUEST_DRAFT_ID });
+  const stored = (own: PetDraft | null, guest: PetDraft | null) => vi.mocked(readPetDraft)
+    .mockImplementation(async id => id === GUEST_DRAFT_ID ? guest : own);
+  const signInFrom = (path: string) => { window.history.replaceState(null, '', path); rememberGuestReportClaim(); };
+  afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
+
+  it('moves once to the account that signed in from the form and opens without asking', async () => {
+    stored(null, guestDraft());
+    signInFrom('/report-lost');
+    const onClaimed = vi.fn();
+    const { result } = renderHook(() => usePetDraft(userId, 'lost', snapshot, onClaimed));
+    await waitFor(() => expect(onClaimed).toHaveBeenCalledOnce());
+    expect(result.current.phase).toBe('editing');
+    expect(onClaimed.mock.calls[0][0]).toMatchObject({ userId, form: snapshot.form, photos: snapshot.photos, attempt: null });
+    // The copy exists under the account before the signed-out one is removed.
+    expect(vi.mocked(writePetDraft).mock.calls[0]).toEqual([userId, 'lost', null, expect.objectContaining({ userId })]);
+    expect(vi.mocked(writePetDraft).mock.calls[1]).toEqual([GUEST_DRAFT_ID, 'lost', revision, null]);
+    expect(hasGuestReportClaim('lost')).toBe(false);
+  });
+
+  it.each([['another page', '/listings'], ['the other report type', '/report-found']])('stays hidden after signing in from %s', async (_, path) => {
+    stored(null, guestDraft());
+    signInFrom(path);
+    const onClaimed = vi.fn();
+    const { result } = renderHook(() => usePetDraft(userId, 'lost', snapshot, onClaimed));
+    await waitFor(() => expect(result.current.phase).toBe('editing'));
+    expect(onClaimed).not.toHaveBeenCalled();
+    expect(readPetDraft).not.toHaveBeenCalledWith(GUEST_DRAFT_ID, 'lost');
+  });
+
+  it('keeps the signed-out copy when it cannot be moved', async () => {
+    stored(null, guestDraft());
+    signInFrom('/report-lost');
+    vi.mocked(writePetDraft).mockRejectedValue(new Error('Quota exceeded'));
+    const { result } = renderHook(() => usePetDraft(userId, 'lost', snapshot));
+    await waitFor(() => expect(result.current.error).toBe('form_draft_error'));
+    expect(writePetDraft).not.toHaveBeenCalledWith(GUEST_DRAFT_ID, 'lost', revision, null);
+    expect(hasGuestReportClaim('lost')).toBe(true);
+  });
+
+  it('asks which one to keep when the account already has a draft', async () => {
+    const own = { ...draft(), revision: 'a3c0a77d-f012-4c08-b4a3-bc0982b370fd' };
+    stored(own, guestDraft());
+    signInFrom('/report-lost');
+    const { result } = renderHook(() => usePetDraft(userId, 'lost', snapshot));
+    await waitFor(() => expect(result.current.phase).toBe('prompt'));
+    expect(result.current.guest).not.toBeNull();
+    expect(writePetDraft).not.toHaveBeenCalled();
+    await act(async () => { expect(await result.current.resumeGuest()).toMatchObject({ userId, form: snapshot.form }); });
+    expect(writePetDraft).toHaveBeenCalledWith(userId, 'lost', own.revision, expect.objectContaining({ userId }));
+    expect(result.current.phase).toBe('editing');
+  });
+
+  it('reports whether the draft is on the device before leaving for sign-in', async () => {
+    const { result } = renderHook(() => usePetDraft(GUEST_DRAFT_ID, 'lost', snapshot));
+    await waitFor(() => expect(result.current.phase).toBe('editing'));
+    await act(async () => { expect(await result.current.saveNow()).toBe(true); });
+    vi.mocked(writePetDraft).mockRejectedValue(new Error('Quota exceeded'));
+    await act(async () => { expect(await result.current.saveNow()).toBe(false); });
+  });
 });

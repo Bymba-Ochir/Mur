@@ -199,7 +199,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
             <section className="info-card" aria-labelledby="pet-info-heading">
               <h2 id="pet-info-heading">{t('detail_info_heading')}</h2>
               <dl className="pet-facts">
-                <div><dt>{t('detail_type').replace(':', '')}</dt><dd>{typeLabel}{pet.color ? `, ${pet.color}` : ''}</dd></div>
+                <div><dt>{t('detail_type').replace(':', '')}</dt><dd>{typeLabel}</dd></div>
+                {pet.color && <div><dt>{t('detail_features')}</dt><dd>{pet.color}</dd></div>}
                 {pet.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(pet.breed, lang)}</dd></div>}
                 <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{pet.district}</dd></div>
                 <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>
@@ -336,7 +337,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         .contact-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); margin-top: var(--sp-2); }
         .owner-link {
           min-height: 40px; display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2);
-          color: var(--primary); font-size: var(--text-xs); font-weight: 650; text-decoration: underline;
+          color: var(--field-label); font-size: var(--text-xs); font-weight: 650; text-decoration: underline;
           text-decoration-color: transparent; text-underline-offset: 4px;
         }
         .owner-link:hover { text-decoration-color: currentColor; }

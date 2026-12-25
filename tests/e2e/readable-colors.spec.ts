@@ -5,7 +5,9 @@ const pages = [
     '.analytics-notice a', '.analytics-notice .accept', '.analytics-notice .decline', '.district', 'dt', '.phone-list a', '.clinic-note', '.services li',
     '.clinic-actions .btn-base', '.booking-note', '.clinic-source summary', '.clinic-source li', '.clinic-source a',
   ] },
-  { path: '/report-lost', selectors: ['.report-needs li strong', '.report-needs li span'] },
+  { path: '/report-lost', selectors: ['.draft-status', '.guest-note span'] },
+  { path: '/adoptions', selectors: ['.page-header .btn-base', '.empty-title'] },
+  { path: '/sitting', selectors: ['.page-header .btn-base', '.empty-title'] },
   { path: '/listings', selectors: ['.nav-report-trigger', '.filter-toggle', '.mobile-photo-toggle'] },
 ];
 
@@ -17,6 +19,8 @@ for (const theme of ['light', 'dark']) {
       localStorage.setItem('mur-lang', 'mn');
       localStorage.setItem('mur-install-dismissed', '1');
     }, theme);
+    // Other tests add listings to the shared local database; these two screens are checked while empty.
+    await page.route(/127\.0\.0\.1:54321\/rest\/v1\/(rpc\/)?\w*(adoption|sitting)\w*/, route => route.fulfill({ json: [] }));
     for (const { path, selectors } of pages) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

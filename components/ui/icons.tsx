@@ -29,6 +29,8 @@ export type IconName =
   | 'trash'
   | 'pencil'
   | 'share'
+  | 'facebook'
+  | 'link'
   | 'plus'
   | 'close'
   | 'info'
@@ -220,6 +222,19 @@ const ICONS: Record<IconName, { viewBox: string; paths: ReactNode }> = {
   pencil: {
     viewBox: '0 0 24 24',
     paths: <path d="M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+  },
+  facebook: {
+    viewBox: '0 0 24 24',
+    paths: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
+  },
+  link: {
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+        <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+      </>
+    ),
   },
   share: {
     viewBox: '0 0 24 24',
