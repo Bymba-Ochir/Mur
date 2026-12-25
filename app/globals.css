@@ -713,7 +713,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .services-nav { position: relative; }
 .navbar-wrap .services-trigger { cursor: pointer; }
 .navbar-wrap .services-trigger[aria-expanded='true'] svg { transform: rotate(180deg); }
-.navbar-wrap .services-dropdown {
+.navbar-wrap .nav-menu-list {
   position: absolute;
   top: calc(100% + 7px);
   left: 0;
@@ -743,6 +743,23 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .nav-tool-link[aria-current='page'] { background: var(--surface-3); color: var(--primary); }
 .navbar-wrap .nav-feedback { flex: 0 0 auto; }
 .navbar-wrap .nav-feedback .btn-base { min-height: 40px; white-space: nowrap; }
+.navbar-wrap .nav-report { position: relative; display: none; flex: 0 0 auto; }
+.navbar-wrap .nav-report-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-target);
+  padding-inline: 12px;
+  color: var(--field-label);
+  background: var(--eyebrow-bg);
+  border: 1.5px solid var(--field-label);
+  border-radius: var(--r-md);
+  font: 650 var(--text-sm) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.navbar-wrap .nav-report-trigger:is(:hover, [aria-expanded='true']) { background: var(--surface-3); }
+.navbar-wrap .nav-report .nav-menu-list { left: auto; right: 0; width: max-content; max-width: min(300px, calc(100vw - 100px)); }
 .navbar-wrap .nav-right { display: flex; align-items: center; flex: 0 0 auto; }
 .navbar-wrap .nav-right > .link-btn {
   min-height: 40px;
@@ -754,7 +771,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   font-weight: 650;
   cursor: pointer;
 }
-.navbar-wrap :is(.nav-link, .nav-tool-link, .link-btn, .user-pill, .dropdown-item, .mobile-menu-btn, .mobile-close-btn, .mobile-nav-link):focus-visible {
+.navbar-wrap :is(.nav-link, .nav-tool-link, .nav-report-trigger, .link-btn, .user-pill, .dropdown-item, .mobile-menu-btn, .mobile-close-btn, .mobile-nav-link):focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: -2px;
 }
@@ -765,8 +782,8 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   .navbar-wrap .nav-link { padding-inline: 9px; }
 }
 @media (max-width: 1040px) {
-  .navbar-wrap :is(.nav-links, .nav-tools) { display: none; }
-  .navbar-wrap .nav-feedback { margin-inline-start: auto; }
+  .navbar-wrap :is(.nav-links, .nav-tools, .nav-feedback) { display: none; }
+  .navbar-wrap .nav-report { display: block; margin-inline-start: auto; }
   .navbar-wrap .mobile-actions { display: flex; }
 }
 @media (max-width: 640px) {
@@ -775,7 +792,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 @media (max-width: 480px) {
   .navbar-wrap > .navbar { gap: 8px; }
   .navbar-wrap .brand { --brand-logo-size: 28px; }
-  .navbar-wrap .nav-feedback .btn-base { padding-inline: 10px; }
+  .navbar-wrap .nav-report-trigger { padding-inline: 10px; }
 }
 
 /* Navbar dropdowns and mobile panel contain Next Link/Button components. */
@@ -942,6 +959,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   padding: var(--sp-2) var(--sp-3);
   border-top: 1px solid var(--border-subtle);
 }
+.navbar-wrap .mobile-menu-actions > .btn-base { min-height: var(--touch-target); color: var(--field-label); }
 .navbar-wrap .mobile-menu-row { display: flex; gap: var(--sp-2); }
 .navbar-wrap .mobile-menu-row > * { flex: 1; min-height: var(--touch-target); }
 .navbar-wrap .mobile-menu-account { display: none; }

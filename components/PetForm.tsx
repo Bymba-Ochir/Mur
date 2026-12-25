@@ -40,6 +40,11 @@ export default function PetForm({ status }: { status: PetStatus }) {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
   const lost = status === 'lost';
+  const needs = [
+    { step: t('form_step_info'), text: t('report_need_info') },
+    { step: t('form_step_location'), text: t(lost ? 'report_need_lost_place' : 'report_need_found_place') },
+    { step: t('form_step_contact'), text: t('report_need_contact') },
+  ];
   return (
     <div className="page-shell">
       <header className="report-header">
@@ -49,7 +54,8 @@ export default function PetForm({ status }: { status: PetStatus }) {
       </header>
       <AuthRequired
         title={lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a report'}
-        description={lost ? t('report_lost_login_desc') : lang === 'mn' ? 'Нэвтэрсний дараа энэ хуудаснаас зургаа оруулж, мэдээллээ бөглөнө.' : 'After signing in, continue on this page to add photos and details.'}
+        description={t('report_login_desc')}
+        details={<ol className="report-needs">{needs.map(({ step, text }) => <li key={step}><strong>{step}</strong><span>{text}</span></li>)}</ol>}
         loginLabel={googleLoginEnabled ? t('login_google_continue') : undefined}
         icon={<Icon name="lock" size={28} />}
       >
@@ -60,6 +66,12 @@ export default function PetForm({ status }: { status: PetStatus }) {
         .report-type { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .report-header h1 { margin:4px 0 8px; font-size:clamp(1.625rem, 4vw, 2.375rem); line-height:1.2; font-weight:700; }
         .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-sm); }
+        .report-needs { display:grid; gap:var(--sp-3); width:min(100%, 26rem); margin:var(--sp-2) 0; padding:0; list-style:none; counter-reset:need; text-align:start; }
+        .report-needs li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:var(--sp-3); counter-increment:need; font-size:var(--text-sm); line-height:1.45; }
+        .report-needs li::before { content:counter(need); grid-row:span 2; display:grid; place-items:center; width:28px; height:28px; color:var(--field-label); background:color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius:50%; font-weight:700; }
+        .report-needs strong { color:var(--text-primary); }
+        .report-needs span { grid-column:2; }
+        @media (max-width:640px) { .page-shell :global(.state-panel__icon) { display:none; } }
       `}</style>
     </div>
   );

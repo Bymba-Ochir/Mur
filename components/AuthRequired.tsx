@@ -15,6 +15,8 @@ type AuthRequiredProps = {
   loginLabel?: ReactNode;
   loadingLabel?: ReactNode;
   icon?: ReactNode;
+  /** What the visitor will need, shown before they sign in. */
+  details?: ReactNode;
 };
 
 /**
@@ -32,6 +34,7 @@ export default function AuthRequired({
   loginLabel,
   loadingLabel,
   icon,
+  details,
 }: AuthRequiredProps) {
   const { user, loading } = useAuth();
   const { lang, t } = useLanguage();
@@ -60,6 +63,7 @@ export default function AuthRequired({
         </span>
         <h2>{resolvedTitle}</h2>
         {resolvedDescription ? <p>{resolvedDescription}</p> : null}
+        {details}
         <Button onClick={() => setShowLogin(true)}>{resolvedLoginLabel}</Button>
       </section>
       {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}

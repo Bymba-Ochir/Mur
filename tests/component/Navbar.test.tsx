@@ -89,3 +89,43 @@ it('opens feedback from the header and preserves the draft on reopen', async () 
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
   expect(screen.getByLabelText('Таны санал')).toHaveValue('Saved draft');
 });
+
+it('opens feedback from the mobile menu and returns focus to the menu button', async () => {
+  mocks.user = null;
+  render(<Navbar />, { wrapper: Providers });
+  const menuButton = screen.getByRole('button', { name: 'Цэсийг нээх' });
+  fireEvent.click(menuButton);
+  const menu = screen.getByRole('dialog', { name: 'Цэс' });
+  fireEvent.click(within(menu).getByRole('button', { name: 'Санал хүсэлт' }));
+  expect(menu).not.toBeInTheDocument();
+  const dialog = screen.getByRole('dialog', { name: 'Санал хүсэлт' });
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(menuButton).toHaveFocus();
+  expect(document.body.style.overflow).toBe('');
+});
+
+it('lists both report forms in the header and closes on Escape, outside clicks and navigation', () => {
+  render(<Navbar />, { wrapper: Providers });
+  const trigger = screen.getByRole('button', { name: 'Зар оруулах' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('link', { name: 'Алдсан амьтнаа мэдээлэх' })).not.toBeInTheDocument();
+
+  fireEvent.click(trigger);
+  const lost = screen.getByRole('link', { name: 'Алдсан амьтнаа мэдээлэх' });
+  expect(lost).toHaveAttribute('href', '/report-lost');
+  expect(screen.getByRole('link', { name: 'Олдсон амьтныг мэдээлэх' })).toHaveAttribute('href', '/report-found');
+  fireEvent.keyDown(lost, { key: 'Escape' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(trigger).toHaveFocus();
+
+  fireEvent.click(trigger);
+  fireEvent.mouseDown(document.body);
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(trigger);
+  const found = screen.getByRole('link', { name: 'Олдсон амьтныг мэдээлэх' });
+  found.addEventListener('click', event => event.preventDefault());
+  fireEvent.click(found);
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});

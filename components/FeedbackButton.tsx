@@ -13,13 +13,13 @@ import Icon from './ui/icons';
 
 const FeedbackContext = createContext<{ open: boolean; show: () => void } | null>(null);
 
-export default function FeedbackButton() {
+export default function FeedbackButton({ fullWidth = false, onOpen }: { fullWidth?: boolean; onOpen?: () => void }) {
   const feedback = useContext(FeedbackContext);
   const { t } = useLanguage();
   if (!feedback) throw new Error('FeedbackButton requires FeedbackProvider');
 
   return (
-    <Button variant="ghost" size="sm" aria-haspopup="dialog" aria-expanded={feedback.open} onClick={feedback.show}>
+    <Button variant="ghost" size="sm" fullWidth={fullWidth} aria-haspopup="dialog" aria-expanded={feedback.open} onClick={() => { onOpen?.(); feedback.show(); }}>
       <Icon name="message" size={16} aria-hidden="true" />
       {t('feedback_title')}
     </Button>

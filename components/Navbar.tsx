@@ -11,6 +11,7 @@ import LoginModal from './LoginModal';
 import { useLanguage } from '../lib/i18n';
 import Icon from './ui/icons';
 import type { IconName } from './ui/icons';
+import NavMenu, { type NavLinkItem } from './NavMenu';
 import Button from './ui/Button';
 import BrandLogo, { BrandMark } from './ui/BrandLogo';
 import { subscribeToNotifications, unreadNotificationCount } from '../lib/workflowService';
@@ -28,7 +29,6 @@ export default function Navbar() {
   const [showLogin, setShowLogin] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [showServices, setShowServices] = useState(false);
   const [adminState, setAdminState] = useState<{ userId: string; allowed: boolean } | null>(null);
   const admin = Boolean(user && adminState?.userId === user.id && adminState.allowed);
   const [unreadState, setUnreadState] = useState<{ userId: string; count: number } | null>(null);
@@ -38,8 +38,6 @@ export default function Navbar() {
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
-  const servicesRef = useRef<HTMLDivElement>(null);
-  const servicesButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!showUserMenu) return;
@@ -68,7 +66,6 @@ export default function Navbar() {
     if (!desktop) return;
     function closeHiddenMenu(event: MediaQueryListEvent) {
       if (event.matches) setShowMobileMenu(false);
-      else setShowServices(false);
     }
     desktop.addEventListener('change', closeHiddenMenu);
     return () => desktop.removeEventListener('change', closeHiddenMenu);
@@ -146,7 +143,6 @@ export default function Navbar() {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (showServices && !servicesRef.current?.contains(e.target as Node)) setShowServices(false);
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setShowUserMenu(false);
       }
@@ -158,11 +154,11 @@ export default function Navbar() {
         setShowMobileMenu(false);
       }
     }
-    if (showUserMenu || showMobileMenu || showServices) {
+    if (showUserMenu || showMobileMenu) {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showUserMenu, showMobileMenu, showServices]);
+  }, [showUserMenu, showMobileMenu]);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -179,13 +175,16 @@ export default function Navbar() {
   const handleMobileLinkClick = () => { setShowMobileMenu(false); };
   const isActiveRoute = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
-  interface NavLinkItem { href: string; label: string; icon?: IconName; }
   interface UserMenuItem { href?: string; label: string; isLink: boolean; danger?: boolean; onClick?: () => void; icon?: IconName; }
 
   const primaryLinks: NavLinkItem[] = [
     { href: '/report-lost', label: t('nav_lost'), icon: 'alert' },
     { href: '/report-found', label: t('nav_found'), icon: 'eye' },
     { href: '/listings', label: t('nav_listings'), icon: 'search' },
+  ];
+  const reportLinks: NavLinkItem[] = [
+    { href: '/report-lost', label: t('hero_btn_lost'), icon: 'alert' },
+    { href: '/report-found', label: t('hero_btn_found'), icon: 'eye' },
   ];
   const serviceLinks: NavLinkItem[] = [
     { href: '/adoptions', label: t('nav_adoptions'), icon: 'heart' },
@@ -227,41 +226,16 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <div
+          <NavMenu
+            id="nav-services"
             className="services-nav"
-            ref={servicesRef}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setShowServices(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape' || !showServices) return;
-              event.preventDefault();
-              event.stopPropagation();
-              setShowServices(false);
-              servicesButtonRef.current?.focus();
-            }}
+            triggerClassName={`nav-link services-trigger${serviceLinks.some((link) => isActiveRoute(link.href)) ? ' active' : ''}`}
+            links={serviceLinks}
+            isActive={isActiveRoute}
           >
-            <button
-              type="button"
-              ref={servicesButtonRef}
-              className={`nav-link services-trigger${serviceLinks.some((link) => isActiveRoute(link.href)) ? ' active' : ''}`}
-              aria-expanded={showServices}
-              aria-controls="nav-services"
-              onClick={() => { setShowUserMenu(false); setShowServices((open) => !open); }}
-            >
-              {t('nav_services')}
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-            <ul className="services-dropdown" id="nav-services" hidden={!showServices}>
-              {serviceLinks.map((link) => (
-                <li key={link.href}>
-                  <Link className="mobile-nav-link" href={link.href} aria-current={isActiveRoute(link.href) ? 'page' : undefined} onClick={() => setShowServices(false)}>
-                    {link.icon && <Icon name={link.icon} size={17} aria-hidden="true" />}{link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {t('nav_services')}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </NavMenu>
         </nav>
 
         <div className="nav-tools">
@@ -272,6 +246,9 @@ export default function Navbar() {
           <ThemeToggle />
         </div>
         <div className="nav-feedback"><FeedbackButton /></div>
+        <NavMenu id="nav-report" className="nav-report" triggerClassName="nav-report-trigger" links={reportLinks} isActive={isActiveRoute}>
+          <Icon name="plus" size={16} aria-hidden="true" />{t('nav_report')}
+        </NavMenu>
 
         <div className="nav-right">
           {user ? (
@@ -286,7 +263,7 @@ export default function Navbar() {
                     event.preventDefault(); userMenuFirstFocus.current = event.key === 'ArrowUp' ? 'last' : 'first'; setShowUserMenu(true);
                   }
                 }}
-                onClick={() => { setShowServices(false); setShowUserMenu((open) => !open); }}
+                onClick={() => setShowUserMenu((open) => !open)}
                 aria-expanded={showUserMenu}
                 aria-haspopup="menu"
                 aria-controls="user-menu-popover"
@@ -409,6 +386,7 @@ export default function Navbar() {
                   <LanguageToggle />
                   <ThemeToggle />
                 </div>
+                <FeedbackButton fullWidth onOpen={() => setShowMobileMenu(false)} />
                 {user && (
                   <div className="mobile-menu-account">
                     <div className="mobile-user-section">

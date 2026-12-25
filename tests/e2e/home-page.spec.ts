@@ -102,7 +102,7 @@ test('"I saw a pet" opens the lost listings and says what to do next', async ({ 
   await page.getByRole('link', { name: /^Амьтан харсан/ }).click();
   await expect(page).toHaveURL('/listings?status=lost&seen=1');
   await expect(page.locator('.seen-hint')).toContainText('«Би харсан»');
-  await expect(page.getByRole('combobox', { name: 'Төлвөөр шүүх' })).toHaveValue('lost');
+  await expect(page.getByRole('combobox', { name: 'Төлвөөр шүүх', includeHidden: true })).toHaveValue('lost');
   await page.goto('/listings');
   await expect(page.locator('.filters-panel')).toBeVisible();
   await expect(page.locator('.seen-hint')).toHaveCount(0);

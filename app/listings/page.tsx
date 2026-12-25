@@ -63,8 +63,8 @@ export default function ListingsPage() {
   const [showLogin, setShowLogin] = useState(false);
   const closeLogin = useCallback(() => setShowLogin(false), []);
   const [showPhotoSearch, setShowPhotoSearch] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const photoWork = useRef<PhotoSearchWork | null>(null);
-  const reportSummary = useRef<HTMLElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
   const checkedReturn = useRef(false);
@@ -102,7 +102,8 @@ export default function ListingsPage() {
     const link = event.target.closest<HTMLAnchorElement>('a[href^="/pets/"]');
     if (link) rememberListingPosition(listingFilterPath('/listings', query), link.pathname.slice('/pets/'.length), currentPage?.page ?? 0);
   }
-  const hasFilters = Boolean(status || type || district || search.trim());
+  const selectedFilters = [status, type, district].filter(Boolean).length;
+  const hasFilters = Boolean(selectedFilters || search.trim());
   if (user && showLogin) setShowLogin(false);
   if (match && match.query !== query) {
     setMatch(null);
@@ -329,25 +330,6 @@ export default function ListingsPage() {
           <Button as="link" href="/report-lost" variant="ghost">{t('hero_btn_lost')}</Button>
           <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
         </div>
-        <details
-          className="listings-mobile-report"
-          onBlur={({ currentTarget, relatedTarget }) => {
-            if (!currentTarget.contains(relatedTarget)) currentTarget.open = false;
-          }}
-          onKeyDown={event => {
-            if (event.key !== 'Escape' || !event.currentTarget.open) return;
-            event.preventDefault();
-            event.stopPropagation();
-            event.currentTarget.open = false;
-            reportSummary.current?.focus();
-          }}
-        >
-          <summary ref={reportSummary}>{t('listings_post')}</summary>
-          <div className="report-options">
-            <Button as="link" href="/report-lost" variant="ghost">{t('hero_btn_lost')}</Button>
-            <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
-          </div>
-        </details>
         <button type="button" className="mobile-photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
           <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
         </button>
@@ -357,7 +339,7 @@ export default function ListingsPage() {
 
       <section className="filters-panel content-panel" aria-labelledby="listings-filters-heading">
         <h2 id="listings-filters-heading" className="sr-only">{t('listings_filters_label')}</h2>
-        <div className="filter-bar">
+        <div className={`filter-bar${showFilters ? ' open' : ''}`}>
           <label className="filter-field filter-field--search">
             <span className="filter-label">{t('listings_search_label')}</span>
             <span className="search-control">
@@ -372,26 +354,30 @@ export default function ListingsPage() {
               />
             </span>
           </label>
-          <label className="filter-field">
+          <button type="button" className="filter-toggle" aria-expanded={showFilters} aria-controls="listing-status listing-type listing-district" onClick={() => setShowFilters(!showFilters)}>
+            {t('listings_filters_toggle')}{selectedFilters > 0 && ` (${selectedFilters})`}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <label className="filter-field filter-field--extra">
             <span className="filter-label">{t('listings_status_label')}</span>
-            <select className="filter" value={status} onChange={(e) => setStatus(e.target.value as PetStatus | '')}>
+            <select id="listing-status" className="filter" value={status} onChange={(e) => setStatus(e.target.value as PetStatus | '')}>
               <option value="">{t('listings_all_statuses')}</option>
               <option value="lost">{t('filter_lost')}</option>
               <option value="found">{t('filter_found')}</option>
             </select>
           </label>
-          <label className="filter-field">
+          <label className="filter-field filter-field--extra">
             <span className="filter-label">{t('listings_type_label')}</span>
-            <select className="filter" value={type} onChange={(e) => setType(e.target.value as PetType | '')}>
+            <select id="listing-type" className="filter" value={type} onChange={(e) => setType(e.target.value as PetType | '')}>
               <option value="">{t('filter_all_types')}</option>
               <option value="Нохой">{t('type_dog')}</option>
               <option value="Муур">{t('type_cat')}</option>
               <option value="Бусад">{t('type_other')}</option>
             </select>
           </label>
-          <label className="filter-field filter-field--district">
+          <label className="filter-field filter-field--extra filter-field--district">
             <span className="filter-label">{t('listings_district_label')}</span>
-            <select className="filter" value={district} onChange={(e) => setDistrict(e.target.value as District | '')}>
+            <select id="listing-district" className="filter" value={district} onChange={(e) => setDistrict(e.target.value as District | '')}>
               {DISTRICTS.map((d) => (
                 <option key={d} value={d}>{d || t('filter_all_districts')}</option>
               ))}
@@ -514,7 +500,7 @@ export default function ListingsPage() {
         .page-header h1 { margin-top: 4px; font-weight: 700; }
         .listings-kicker { font-size: var(--text-xs); font-weight: 600; }
         .listings-report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        .listings-mobile-report, .mobile-photo-toggle { display: none; }
+        .filter-toggle, .mobile-photo-toggle { display: none; }
         .listings-report-actions :global(.btn-base), .match-actions :global(.btn-base) {
           min-height: var(--touch-target); border-radius: 10px; color: var(--text-primary);
         }
@@ -534,6 +520,7 @@ export default function ListingsPage() {
         .search-control:hover { border-color: var(--muted); }
         .search-control:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(98, 91, 246, 0.12); }
         .search-control .filter { min-height: 41px; padding: var(--sp-2); border: 0; background: transparent; box-shadow: none; }
+        .search-control .filter:placeholder-shown { text-overflow: ellipsis; }
         .search-control .filter:focus-visible { outline: none; box-shadow: none; }
         .filter-actions {
           display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
@@ -605,27 +592,21 @@ export default function ListingsPage() {
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
           .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
           .listings-kicker, .listings-intro, .listings-report-actions, .match-upload:not(.open) { display: none; }
-          .page-header h1 { flex-basis: 100%; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
-          .listings-mobile-report { display: block; position: relative; z-index: 2; }
-          .listings-mobile-report summary, .mobile-photo-toggle {
-            min-height: var(--touch-target); padding: 8px 10px; cursor: pointer; color: var(--text-primary);
+          .page-header h1 { flex: 1 1 10rem; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
+          .filter-toggle, .mobile-photo-toggle {
+            display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target);
+            padding: 8px 10px; cursor: pointer; color: var(--text-primary);
             border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
             font-size: var(--text-xs); font-weight: 650;
           }
-          .listings-mobile-report summary { align-content: center; }
-          .report-options {
-            position: absolute; inset-inline-start: 0; top: calc(100% + 4px);
-            display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px;
-            inline-size: max-content;
-            max-inline-size: calc(100vw - max(var(--sp-4), var(--safe-left)) - max(var(--sp-4), var(--safe-right)));
-            background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-sm);
-          }
-          .report-options :global(.btn-base) { justify-content: flex-start; text-align: start; white-space: normal; }
           .filters-panel { padding: 8px; }
-          .filters-panel .filter-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-          .filter-field--search { grid-column: 1 / -1; }
+          .filters-panel .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+          .filter-field--search { flex: 1 1 calc(100% - 150px); }
+          .filter-field--extra { flex: 1 1 30%; }
           .filter-field select { padding-inline: 5px; text-overflow: ellipsis; font-size: var(--text-xs); }
-          .mobile-photo-toggle { display: inline-flex; align-items: center; gap: 6px; }
+          .filter-toggle { flex: 0 0 auto; white-space: nowrap; }
+          .filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+          .filter-bar:not(.open) .filter-field--extra { display: none; }
           .filter-actions { gap: 4px 8px; }
           .filter-actions :global(.btn-base) { padding-inline: 8px; }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
@@ -634,12 +615,8 @@ export default function ListingsPage() {
           .match-status { font-size: 13px; }
         }
         @media (max-width: 480px) {
-          .filters-panel .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .filter-field--district { grid-column: 1 / -1; }
-        }
-        @media (min-width: 768px) and (orientation: landscape) and (max-height: 480px) {
-          .filters-panel .filter-bar { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
-          .filter-field--search { grid-column: auto; }
+          .filter-field--extra { flex-basis: 40%; }
+          .filter-field--district { flex-basis: 100%; }
         }
         @media (max-width: 360px) {
           .filter-field:not(.filter-field--search) .filter-label {

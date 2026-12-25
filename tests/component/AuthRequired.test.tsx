@@ -63,7 +63,7 @@ describe('AuthRequired', () => {
   it('allows flow-specific copy without duplicating auth behavior', () => {
     render(
       <LanguageProvider>
-        <AuthRequired title="Custom title" description="Custom description" loginLabel="Custom login">
+        <AuthRequired title="Custom title" description="Custom description" loginLabel="Custom login" details={<ol><li>First step</li></ol>}>
           <div>protected form</div>
         </AuthRequired>
       </LanguageProvider>
@@ -71,6 +71,7 @@ describe('AuthRequired', () => {
 
     expect(screen.getByText('Custom title')).toBeInTheDocument();
     expect(screen.getByText('Custom description')).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent('First step');
     expect(screen.getByRole('button', { name: 'Custom login' })).toBeInTheDocument();
   });
 });

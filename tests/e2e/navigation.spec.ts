@@ -28,7 +28,8 @@ test.describe('Үндсэн навигаци', () => {
     await page.getByRole('link', { name: 'Алдсан', exact: true }).first().click();
     await expect(page).toHaveURL(/report-lost/);
     await expect(page.getByRole('heading', { level: 1, name: 'Алдсан амьтны зар' })).toBeVisible();
-    await expect(page.getByText('Нэвтэрсний дараа амьтныхаа зургийг оруулж, алдсан байршлаа тэмдэглэнэ.')).toBeVisible();
+    await expect(page.getByText('Нэвтэрсний дараа 3 алхмаар бөглөнө.')).toBeVisible();
+    await expect(page.locator('.report-needs li')).toHaveText([/^Мэдээлэл/, /^БайршилСүүлд харсан/, /^Холбоо барих/]);
   });
 
   test('Navbar-аар "Жагсаалт" хуудас руу шилжинэ', async ({ page, isMobile }) => {

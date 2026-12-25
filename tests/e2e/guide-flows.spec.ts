@@ -31,7 +31,7 @@ for (const scenario of [
     await dialog.locator('select').selectOption(scenario.district);
     await dialog.getByRole('button', { name: scenario.lang === 'mn' ? 'Зар үзэх' : 'View listings', exact: true }).click();
     await expect(page).toHaveURL(url => url.pathname === scenario.route && url.searchParams.get('district') === scenario.district);
-    await expect(page.getByRole('combobox', { name: scenario.lang === 'mn' ? 'Дүүргээр шүүх' : 'Filter by district', exact: true })).toHaveValue(scenario.district);
+    await expect(page.getByRole('combobox', { name: scenario.lang === 'mn' ? 'Дүүргээр шүүх' : 'Filter by district', exact: true, includeHidden: true })).toHaveValue(scenario.district);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(pushRequests).toEqual([]);
     expect(errors).toEqual([]);

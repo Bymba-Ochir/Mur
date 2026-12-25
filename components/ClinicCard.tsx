@@ -16,47 +16,81 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
 export default function ClinicCard({ clinic, distanceKm, selected, onSelect, onBook }: { clinic: VetClinic; distanceKm?: number; selected?: boolean; onSelect?: () => void; onBook?: () => void; }) {
   const { t, lang } = useLanguage();
   const bookingNoteId = useId();
+  const mapLabel = t(clinic.location ? 'clinics_open_maps' : 'clinics_search_maps');
   return (
     <article className={`clinic-card${selected ? ' selected' : ''}`} aria-label={clinic.name}>
       <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p></div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
       <dl className="clinic-facts">
         <div><dt>{t('clinics_address').replace(':', '')}</dt><dd>{clinic.address}</dd></div>
         <div><dt>{t('clinics_hours').replace(':', '')}</dt><dd>{lang === 'en' ? (clinic.hoursEn || 'Please call to confirm opening hours') : clinic.hours}</dd></div>
-        <div className="phone-fact"><dt>{t('clinics_phone_visible')}</dt><dd className="phone-list">{(clinic.phones || [clinic.phone]).map((phone) => <a key={phone} href={`tel:${phone}`}><Icon name="phone" size={14} />{phone}</a>)}</dd></div>
+        <div className="phone-fact"><dt>{t('clinics_phone').replace(':', '')}</dt><dd className="phone-list">{(clinic.phones || [clinic.phone]).map((phone) => <a key={phone} href={`tel:${phone}`}><Icon name="phone" size={14} />{phone}</a>)}</dd></div>
       </dl>
       {clinic.note && <p className="clinic-note"><Icon name="info" size={15} aria-hidden="true" />{lang === 'en' ? (clinic.noteEn || 'Please call the clinic for service details.') : clinic.note}</p>}
-      {clinic.services.length > 0 && <>
-        <div className="service-heading"><strong>{t('clinics_services')}</strong><span className={clinic.serviceDetailsVerified ? 'verified' : 'unverified'}><Icon name={clinic.serviceDetailsVerified ? 'check' : 'info'} size={13} />{clinic.serviceDetailsVerified ? t('clinics_services_verified') : t('clinics_services_unverified')}</span></div>
-        <div className="services" aria-label={t('clinics_services')}>{clinic.services.map((service) => <span key={service}>{t(SERVICE_I18N[service])}</span>)}</div>
-      </>}
-      <div className="source-row">
-        {clinic.source ? (
-          <span>
-            <Icon name="info" size={13} />
-            <a href={clinic.source.url} target="_blank" rel="noopener noreferrer">{clinic.source.publisher}</a>
-            <time dateTime={clinic.source.publishedAt}>{clinic.source.publishedAt}</time>
-          </span>
-        ) : (
-          <span><Icon name="check" size={13} />{t('clinics_verified')}: {clinic.verifiedAt}</span>
-        )}
-        <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer">
-          <Icon name="pin" size={14} />{t(clinic.location ? 'clinics_open_maps' : 'clinics_search_maps')}
-        </a>
-        {clinic.websiteUrl && <a href={clinic.websiteUrl} target="_blank" rel="noopener noreferrer"><Icon name="externalLink" size={14} />{t('clinics_open_page')}</a>}
-      </div>
+      {clinic.services.length > 0 && <ul className="services" aria-label={t('clinics_services').replace(':', '')}>{clinic.services.map((service) => <li key={service}>{t(SERVICE_I18N[service])}</li>)}</ul>}
       <div className="clinic-actions">
-        {onSelect && <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button>}
-        <Button as="anchor" href={`tel:${clinic.phone}`} variant="ghost"><Icon name="phone" size={15} />{t('clinics_call')}</Button>
+        {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
         {onBook && <Button variant="primary" onClick={onBook} aria-describedby={bookingNoteId}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
       </div>
       {onBook && <p id={bookingNoteId} className="booking-note">{t('clinics_book_confirmation')}</p>}
+      <details className="clinic-source">
+        <summary>{t('clinics_source_details')}</summary>
+        <ul>
+          {clinic.services.length > 0 && <li className={clinic.serviceDetailsVerified ? 'verified' : undefined}><Icon name={clinic.serviceDetailsVerified ? 'check' : 'info'} size={14} />{t(clinic.serviceDetailsVerified ? 'clinics_services_verified' : 'clinics_services_unverified')}</li>}
+          {clinic.source ? (
+            <li>
+              <Icon name="info" size={14} />
+              <a href={clinic.source.url} target="_blank" rel="noopener noreferrer">{clinic.source.publisher}</a>
+              <time dateTime={clinic.source.publishedAt}>{clinic.source.publishedAt}</time>
+            </li>
+          ) : (
+            <li><Icon name="check" size={14} />{t('clinics_verified')}: {clinic.verifiedAt}</li>
+          )}
+          {onSelect && <li><a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={14} />{mapLabel}</a></li>}
+          {clinic.websiteUrl && <li><a href={clinic.websiteUrl} target="_blank" rel="noopener noreferrer"><Icon name="externalLink" size={14} />{t('clinics_open_page')}</a></li>}
+        </ul>
+      </details>
       <style jsx>{`
-        .booking-note{margin:0;color:var(--muted);font-size:var(--text-sm);line-height:1.5}
-        .clinic-card{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);transition:border-color var(--dur-fast)}
-        @media(hover:hover) and (pointer:fine){.clinic-card:hover{border-color:var(--primary-light)}}.clinic-card.selected{border-color:var(--border-focus)}
-        .clinic-heading{display:flex;align-items:flex-start;gap:var(--sp-3)}.clinic-icon{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex:0 0 auto;color:var(--clinic);background:color-mix(in srgb,var(--clinic) 14%,var(--card));border-radius:var(--r-md)}.clinic-heading>div{flex:1;min-width:0}h3{margin:0;color:var(--ink);font-family:var(--font-display);font-size:var(--text-lg);line-height:var(--lh-tight)}.district{display:flex;align-items:center;gap:var(--sp-1);margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}.distance{padding:5px 9px;color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:800;white-space:nowrap}
-        .clinic-facts{display:grid;grid-template-columns:1.35fr .65fr;gap:var(--sp-2);margin:0}.clinic-facts div{padding:var(--sp-3);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}.clinic-facts .phone-fact{grid-column:1/-1}dt{color:var(--muted);font-size:var(--text-xs);font-weight:700}dd{margin:var(--sp-1) 0 0;color:var(--ink);font-size:var(--text-sm);line-height:1.5;overflow-wrap:anywhere}.phone-list{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.phone-list a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-sm);font-weight:800;text-decoration:none}.phone-list a:hover{text-decoration:underline}.clinic-note{display:flex;align-items:flex-start;gap:var(--sp-2);margin:0;padding:var(--sp-3);color:var(--accent-deep);background:color-mix(in srgb,var(--accent) 10%,var(--card));border-radius:var(--r-sm);font-size:var(--text-sm);line-height:1.5}.clinic-note :global(svg){flex:0 0 auto;margin-top:2px}.service-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap}.service-heading strong{font-size:var(--text-xs)}.service-heading span{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px}.service-heading .verified{color:var(--success)}.services{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.services span{padding:5px 10px;color:var(--primary);background:var(--surface-3);border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:700}.source-row{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;padding-top:var(--sp-2);border-top:1px solid var(--line);font-size:11px}.source-row span,.source-row a{display:inline-flex;align-items:center;gap:5px}.source-row span{color:var(--muted)}.source-row a{min-height:36px;color:var(--primary);font-weight:700;text-decoration:none}.source-row a:hover{text-decoration:underline}.clinic-actions{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:auto;padding-top:var(--sp-2);flex-wrap:wrap}
-        @media(max-width:700px){.clinic-card{padding:var(--sp-4);border-radius:var(--r-md)}.clinic-facts{grid-template-columns:1fr}.clinic-facts .phone-fact{grid-row:1}.phone-list a{min-height:var(--touch-target)}.source-row{display:grid;grid-template-columns:1fr 1fr}.source-row>span{grid-column:1/-1}.source-row a{min-height:var(--touch-target)}.clinic-actions{align-items:stretch;flex-direction:column}.clinic-actions :global(.btn-base){width:100%;justify-content:center}}
+        .clinic-card { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color var(--dur-fast); }
+        @media (hover: hover) and (pointer: fine) { .clinic-card:hover { border-color: var(--primary-light); } }
+        .clinic-card.selected { border-color: var(--border-focus); }
+        .clinic-heading { display: flex; align-items: flex-start; gap: var(--sp-3); }
+        .clinic-heading > div { flex: 1; min-width: 0; }
+        .clinic-icon { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; color: var(--clinic); background: color-mix(in srgb, var(--clinic) 14%, var(--card)); border-radius: var(--r-md); }
+        h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--lh-tight); }
+        .district { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
+        .distance { padding: 5px 9px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 800; white-space: nowrap; }
+        .clinic-facts { display: grid; gap: var(--sp-2); margin: 0; }
+        .clinic-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-2); font-size: var(--text-sm); line-height: 1.5; }
+        dt { color: var(--text-secondary); }
+        dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+        .phone-fact { align-items: center; }
+        .phone-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+        a { color: var(--field-label); font-weight: 650; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .phone-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); padding: 6px 12px; background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-sm); font-weight: 750; }
+        .clinic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1.5; }
+        .clinic-note :global(svg) { flex: 0 0 auto; margin-top: 2px; }
+        ul { margin: 0; padding: 0; list-style: none; }
+        .services { display: flex; flex-wrap: wrap; gap: 6px; }
+        .services li { padding: 4px 10px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 600; }
+        .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: auto; }
+        .clinic-actions :global(.btn-base[data-variant='ghost']) { color: var(--field-label); }
+        .clinic-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); font-size: var(--text-sm); }
+        .booking-note { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
+        .clinic-source { border-top: 1px solid var(--line); font-size: var(--text-xs); }
+        .clinic-source summary { padding-top: var(--sp-3); color: var(--text-secondary); font-weight: 600; cursor: pointer; }
+        .clinic-source ul { padding-top: var(--sp-2); }
+        .clinic-source li, .clinic-source li > a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .clinic-source li { min-height: 32px; color: var(--text-secondary); }
+        .clinic-source .verified { color: var(--success-text); }
+        @media (max-width: 700px) {
+          .clinic-card { border-radius: var(--r-md); }
+          .clinic-facts > div { grid-template-columns: 4.75rem minmax(0, 1fr); }
+          .phone-fact { grid-row: 1; }
+          .clinic-actions :global(.btn-base) { flex: 1 1 8rem; padding-inline: var(--sp-2); }
+          .clinic-source summary { min-height: var(--touch-target); }
+          .clinic-source li > a { min-height: var(--touch-target); }
+        }
       `}</style>
     </article>
   );

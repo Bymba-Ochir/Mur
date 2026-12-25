@@ -41,13 +41,13 @@ export default function AnalyticsNotice() {
         }
         .notice-icon{display:grid;place-items:center;width:36px;height:36px;color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-sm)}
         .analytics-notice p { margin: 0; line-height: 1.4; }
-        .analytics-notice a { color: var(--accent); font-weight: 600; }
+        .analytics-notice a { color: var(--field-label); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
           min-height:var(--touch-target-sm); border: none; border-radius: var(--r-sm); padding: 8px 14px;
           font-weight: 600; font-size: 13px; cursor: pointer;
         }
-        .accept { background: var(--brand); color: var(--text-on-accent); }
+        .accept { background: var(--primary-dark); color: var(--text-on-accent); }
         .decline { background: transparent; color: var(--muted); border: 1px solid var(--line); }
         .analytics-actions button:focus-visible,.analytics-notice a:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         @media (max-width: 767px) {

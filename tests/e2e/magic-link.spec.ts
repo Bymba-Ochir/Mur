@@ -74,7 +74,7 @@ for (const scenario of signInScenarios) {
       expect(verified.data.user?.id).toBe(userId);
       if (scenario.listing) {
         await expect(signedInPage).toHaveURL(listingPath);
-        await expect(signedInPage.getByRole('combobox', { name: 'Дүүргээр шүүх' })).toHaveValue('Хан-Уул');
+        await expect(signedInPage.getByRole('combobox', { name: 'Дүүргээр шүүх', includeHidden: true })).toHaveValue('Хан-Уул');
         await signedInPage.getByRole('button', { name: 'Хайлтыг хадгалах', exact: true }).click();
         await expect(signedInPage.getByText('Хайлт хадгалагдлаа. Тохирох шинэ зар гарахад мэдэгдэнэ.')).toBeVisible();
       } else {

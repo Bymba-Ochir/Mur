@@ -75,6 +75,7 @@ for (const method of ['detail link', 'browser back'] as const) {
     expect(offsets.slice(0, 2)).toEqual([0, DEFAULT_PAGE_SIZE]);
     if (method === 'detail link') expect(offsets).toEqual([0, DEFAULT_PAGE_SIZE, 0, DEFAULT_PAGE_SIZE]);
 
+    await page.getByRole('button', { name: 'Шүүлтүүр (2)', exact: true }).click();
     const districtFilter = page.getByRole('combobox', { name: 'Дүүргээр шүүх' });
     await districtFilter.selectOption('Хан-Уул');
     await expect(showMore).toBeVisible();
@@ -164,6 +165,12 @@ for (const { width, height } of [
     const district = page.getByRole('combobox', { name: 'Дүүргээр шүүх' });
     await page.evaluate(() => document.fonts.ready);
     const status = page.getByRole('combobox', { name: 'Төлвөөр шүүх' });
+    // One filter comes from the link, so the closed button must say so.
+    const filterToggle = page.getByRole('button', { name: 'Шүүлтүүр (1)', exact: true });
+    await expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+    for (const select of [status, type, district]) await expect(select).toBeHidden();
+    await filterToggle.click();
+    await expect(status).toHaveValue('found');
     const [statusBox, typeBox, districtBox] = await Promise.all([status.boundingBox(), type.boundingBox(), district.boundingBox()]);
     expect(typeBox!.y).toBeCloseTo(statusBox!.y, 0);
     expect(districtBox!.y).toBeGreaterThan(typeBox!.y + typeBox!.height);
@@ -181,9 +188,9 @@ for (const { width, height } of [
     await photoSearch.click();
     await expect(photoPanel).toBeHidden();
 
-    const post = page.getByText('Зар нийтлэх', { exact: true });
+    const post = page.getByRole('button', { name: 'Зар оруулах', exact: true });
     await post.click();
-    const reportMenu = page.locator('.report-options');
+    const reportMenu = page.locator('#nav-report');
     const reportLinks = reportMenu.getByRole('link');
     await expect(reportLinks).toHaveCount(2);
     for (const [index, name, href] of [
@@ -214,10 +221,8 @@ for (const { width, height } of [
       await page.keyboard.press('Tab');
       await expect(reportLinks.nth(1)).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(photoSearch).toBeFocused();
+      await expect(page.locator('.mobile-menu-btn')).toBeFocused();
       await expect(reportMenu).toBeHidden();
-      await page.keyboard.press('Tab');
-      await expect(page.getByRole('searchbox')).toBeFocused();
     } else {
       await post.click();
     }
