@@ -70,7 +70,7 @@ export default function ReportButton({ petId }: { petId: string }) {
         .report-panel > p { margin-bottom:var(--sp-2); color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
         .reason-list { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
         .reason-chip {
-          min-height:36px; font:600 var(--text-2xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-sm);
+          min-height:36px; font:600 var(--text-2xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-md);
           border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--field-label);
           transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
         }

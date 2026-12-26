@@ -126,7 +126,7 @@ export default function Home() {
           min-height: 60px;
           padding: 8px 16px;
           border: 1px solid var(--field-border);
-          border-radius: var(--r-sm);
+          border-radius: var(--r-md);
           background: var(--surface-2);
           color: var(--text-primary);
           box-shadow: none;

@@ -7,7 +7,7 @@ import { useLocalStorageValue, setLocalStorageValue } from './useLocalStorageSta
 
 const MN = {
 mypets_report_lost: 'Алдсан зар үүсгэх',
-mypets_edit: 'Амьтны мэдээлэл засах',
+mypets_edit: 'Амьтны мэдээлэл засах', mypets_more: 'Бусад үйлдэл',
 mypets_photo_choose: 'Зураг сонгох',
 mypets_identity_hint: 'Нэр, төрөл заавал. Зураг, үүлдэр, онцгой шинж тэмдгийг хадгалбал алдсан зар үүсгэхдээ дахин оруулах шаардлагагүй.',
 mypets_markings_hint: 'Зүс, содон толбо, сорви, хүзүүвч зэрэг таних шинжийг бичээрэй.',
@@ -810,7 +810,7 @@ export type TranslationKey = keyof typeof MN;
 
 const EN: Record<TranslationKey, string> = {
 mypets_report_lost: 'Report as lost',
-mypets_edit: 'Edit pet details',
+mypets_edit: 'Edit pet details', mypets_more: 'More actions',
 mypets_photo_choose: 'Choose photo',
 mypets_identity_hint: 'Name and type are required. Save a photo, breed, and distinctive features to reuse them in a lost report.',
 mypets_markings_hint: 'Describe identifying features such as coat markings, scars, or a collar.',

@@ -307,7 +307,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         }
         .detail-entry-actions :global(.btn-base), .detail-entry-actions .contact-shortcut {
           display:inline-flex; flex:1 1 130px; gap:7px; min-height:50px; padding:10px 8px;
-          justify-content:center; align-items:center; border-radius:14px; margin:0;
+          justify-content:center; align-items:center; border-radius: var(--r-md); margin:0;
           font-size:var(--text-sm); font-weight:700; text-align:center;
         }
         .detail-entry-actions .contact-shortcut {

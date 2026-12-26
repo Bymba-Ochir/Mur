@@ -79,7 +79,7 @@ export default function PetForm({ status }: { status: PetStatus }) {
       <style jsx>{`
         .report-header { padding-bottom:16px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
         .report-type { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
-        .report-header h1 { margin:4px 0 8px; font-size:clamp(1.625rem, 4vw, 2.375rem); line-height:1.2; font-weight:700; }
+        .report-header h1 { margin:4px 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:800; }
         .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-sm); }
         .report-needs { display:grid; gap:var(--sp-3); width:min(100%, 26rem); margin:var(--sp-2) 0; padding:0; list-style:none; counter-reset:need; text-align:start; }
         .report-needs li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:var(--sp-3); counter-increment:need; font-size:var(--text-sm); line-height:1.45; }
@@ -464,7 +464,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .species { margin: var(--sp-4) 0; }
         .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 650; }
         .species-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 4px; border: 1.5px solid var(--field-border); border-radius: var(--r-sm); background: var(--card); font-size: var(--text-base); cursor: pointer; }
+        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 4px; border: 1.5px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
         .species-option input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
         .species-option:hover { background: var(--surface-3); }
         .species-option:has(input:checked) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
@@ -521,12 +521,12 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }
         .reward-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); margin-top: 0; cursor: pointer; }
         .reward-check input { width: 1.25rem; min-height: 1.25rem; margin: 0; accent-color: var(--primary-dark); }
-        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--border-subtle); border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--border-subtle); border-radius: var(--r-md); font: inherit; font-weight: 600; cursor: pointer; }
         .locate-btn:hover { background: var(--eyebrow-bg); }
         .locate-btn:disabled { opacity: 0.6; cursor: wait; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .form-submit { margin-top: 20px; }
-        .pet-form :global(.btn-base[data-variant="primary"]) { background: var(--primary-dark); border-radius: 10px; box-shadow: none; }
+        .pet-form :global(.btn-base[data-variant="primary"]) { background: var(--primary-dark); border-radius: var(--r-md); box-shadow: none; }
         .nav-row { display: flex; gap: var(--sp-3); margin-top: 20px; }
         .nav-row :global(.btn-base) { flex: 1; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

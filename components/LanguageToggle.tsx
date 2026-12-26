@@ -14,7 +14,7 @@ export default function LanguageToggle() {
         .lang-btn {
           background: none; border: 1px solid var(--line); color: var(--ink);
           cursor: pointer; font-size:var(--text-2xs); font-weight: 700; padding: 6px 10px;
-          min-height: var(--touch-target-sm); border-radius: var(--r-sm); line-height: 1;
+          min-height: var(--touch-target-sm); border-radius: var(--r-md); line-height: 1;
           transition: border-color 0.15s ease, background 0.15s ease;
         }
         .lang-btn:hover { background: var(--eyebrow-bg); border-color: var(--muted); }

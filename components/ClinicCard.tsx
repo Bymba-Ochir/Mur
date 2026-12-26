@@ -81,7 +81,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .phone-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         a { color: var(--field-label); font-weight: 650; text-decoration: none; }
         a:hover { text-decoration: underline; }
-        .phone-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); padding: 6px 12px; background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-sm); font-weight: 750; }
+        .phone-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); padding: 6px 12px; background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-md); font-weight: 750; }
         /* The clinic confirms every visit by phone, so calling is the main action. */
         .phone-list a:first-child { color: var(--text-on-accent); background: var(--primary-dark); }
         .clinic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1.5; }

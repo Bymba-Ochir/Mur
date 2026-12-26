@@ -51,7 +51,7 @@ export default function ThemeToggle() {
           display: inline-flex; align-items: center; justify-content: center;
           background: none; border: 1px solid var(--line); cursor: pointer;
           width: var(--touch-target); height: var(--touch-target);
-          border-radius: var(--r-sm); color: var(--ink);
+          border-radius: var(--r-md); color: var(--ink);
           transition: border-color 0.15s ease, background 0.15s ease;
         }
         .theme-btn:hover { background: var(--eyebrow-bg); border-color: var(--muted); }

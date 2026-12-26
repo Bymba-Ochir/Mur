@@ -184,7 +184,7 @@ export default function PetCardView({
         .card-actions :global(.card-sighting) {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
           padding: 6px 12px; color: var(--text-primary); background: var(--surface-2);
-          border: 1px solid var(--field-border); border-radius: 10px;
+          border: 1px solid var(--field-border); border-radius: var(--r-md);
           font-size: 14px; font-weight: 650; text-decoration: none;
         }
         .card-actions :global(.card-sighting:hover) { background: var(--surface-3); }

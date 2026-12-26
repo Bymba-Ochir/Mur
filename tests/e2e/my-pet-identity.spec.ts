@@ -66,6 +66,21 @@ for (const scenario of [{ width: 390, theme: 'light' }, { width: 1440, theme: 'd
     const card = page.locator('.pet-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
     await expect(card).toContainText('Цээж цагаан');
     await expect(card.locator('img')).toBeVisible();
+    // The health button leads; edit, profile and delete wait behind «Бусад үйлдэл».
+    await expect(card.locator('.pet-actions .btn-base[data-variant="primary"]:visible')).toHaveCount(1);
+    const remove = card.getByRole('button', { name: name + ' — Устгах', exact: true });
+    const more = card.getByRole('button', { name: 'Бусад үйлдэл', exact: true });
+    await expect(remove).toBeHidden();
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(card.getByRole('link', { name: 'Амьтны бүртгэл харах', exact: true })).toBeVisible();
+    await remove.click();
+    const confirm = page.getByRole('dialog', { name: 'Амьтан устгах', exact: true });
+    await expect(confirm).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeHidden();
+    if (scenario.width === 390) expect((await card.boundingBox())!.x).toBeCloseTo(16, 0);
     await card.getByRole('button', { name: 'Амьтны мэдээлэл засах', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Амьтны мэдээлэл засах', exact: true });
     await dialog.getByLabel('Онцгой шинж тэмдэг', { exact: true }).fill('Зүүн чих сэтэрхий');

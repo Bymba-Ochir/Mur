@@ -157,7 +157,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
         @media(max-width:600px){.messages-heading{margin-bottom:var(--sp-3)}.hub-tabs{margin-bottom:var(--sp-4)}.hub-tabs button{padding-inline:8px;font-size:var(--text-xs)}:global(.conv-item){min-height:5rem;padding:var(--sp-3);border-radius:var(--r-md)}.conv-thumb{width:3.25rem;height:3.25rem}:global(.conv-arrow){display:none}.messages-summary{border-radius:var(--r-md)}}@media(max-width:380px){.conv-time{display:none}.resolved-badge{display:none}.privacy-note{padding:var(--sp-3)}}@media(prefers-reduced-motion:reduce){:global(.conv-item),:global(.conv-arrow){transition:none}}
         @media (max-width: 700px), (orientation: landscape) and (max-height: 480px) {
           .assistant-active .messages-heading { margin-bottom: var(--sp-2); padding-bottom: 0; border: 0; }
-          .assistant-active .messages-heading h1 { margin: 0; font-size: var(--text-xl); }
+          .assistant-active .messages-heading h1 { margin: 0; }
           .assistant-active .messages-heading .eyebrow, .assistant-active .messages-heading p { display: none; }
           .assistant-active .hub-tabs { margin-bottom: var(--sp-2); }
         }

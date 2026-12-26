@@ -167,7 +167,7 @@ export default function AdoptionsPage() {
         .filters-heading, .results-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-4); }
 
         h2 { margin: 0; color: var(--ink); font-family: var(--font-heading); font-size: var(--text-xl); }
-        .reset-filters { min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--field-label); background: transparent; border: 0; border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+        .reset-filters { min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--field-label); background: transparent; border: 0; border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
         .reset-filters:hover { background: var(--eyebrow-bg); }
         .reset-filters:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .filter-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); }

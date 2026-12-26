@@ -29,7 +29,7 @@ export default function AnalyticsPreferences() {
         p{margin:0;color:var(--text-secondary);font-size:var(--text-sm);line-height:1.7}
         .consent-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
         .consent-status{margin-top:var(--sp-3);font-weight:650}
-        @media(max-width:560px){.analytics-preferences{padding:var(--sp-4) var(--page-pad,var(--sp-4))}}
+        @media(max-width:560px){.analytics-preferences{padding:var(--sp-4)}}
       `}</style>
     </section>
   );

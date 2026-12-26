@@ -44,7 +44,7 @@ export default function AnalyticsNotice() {
         .analytics-notice a { color: var(--field-label); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
-          min-height:var(--touch-target-sm); border: none; border-radius: var(--r-sm); padding: 8px 14px;
+          min-height:var(--touch-target-sm); border: none; border-radius: var(--r-md); padding: 8px 14px;
           font-weight: 600; font-size: 13px; cursor: pointer;
         }
         .accept { background: var(--primary-dark); color: var(--text-on-accent); }

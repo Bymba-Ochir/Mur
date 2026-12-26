@@ -96,7 +96,7 @@ function PetOptions({ presetId, onSelect }: { presetId: string | null; onSelect:
         p{margin:8px 0;font-size:var(--text-xs);color:var(--text-secondary);line-height:1.5}
         .picker-heading p{display:flex;align-items:center;gap:6px;margin-bottom:0}
         .pet-options{display:grid;gap:8px;list-style:none;margin:12px 0;padding:0}
-        .pet-option{display:flex;align-items:center;gap:10px;min-height:var(--touch-target);width:100%;padding:12px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;cursor:pointer}
+        .pet-option{display:flex;align-items:center;gap:10px;min-height:var(--touch-target);width:100%;padding:12px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius: var(--r-md);font:inherit;cursor:pointer}
         .pet-option:hover{background:var(--surface-3);border-color:var(--primary)}
         .pet-option:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         .option-icon{display:grid;place-items:center;flex-shrink:0;color:var(--primary)}

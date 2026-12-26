@@ -493,7 +493,7 @@ export default function ListingsPage() {
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
         .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); margin-bottom: 16px; padding-bottom: 16px; }
-        .page-header h1 { margin-top: 4px; font-weight: 700; }
+        .page-header h1 { margin-top: 4px; }
         .filter-toggle { display: none; }
         .filter-toggle, .photo-toggle {
           align-items: center; gap: 6px; min-height: var(--touch-target);
@@ -501,11 +501,11 @@ export default function ListingsPage() {
           border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
           font-size: var(--text-xs); font-weight: 650;
         }
-        .photo-toggle { display: inline-flex; grid-column: 2; grid-row: 1 / span 3; align-self: end; padding-inline: var(--sp-3); font-size: var(--text-sm); }
+        .photo-toggle { display: inline-flex; grid-column: 2; grid-row: 1 / span 3; align-self: end; padding-inline: var(--sp-3); font-size: var(--text-sm); border-radius: var(--r-md); }
         .photo-toggle:hover { border-color: var(--muted); }
         .match-upload:not(.open) { display: none; }
         .match-actions :global(.btn-base) {
-          min-height: var(--touch-target); border-radius: 10px; color: var(--text-primary);
+          min-height: var(--touch-target); border-radius: var(--r-md); color: var(--text-primary);
         }
         .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: 16px; box-shadow: none; }
         .filters-panel .filter-bar {
@@ -593,7 +593,7 @@ export default function ListingsPage() {
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
           .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
           .page-header .eyebrow, .listings-intro { display: none; }
-          .page-header h1 { flex: 1 1 10rem; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
+          .page-header h1 { flex: 1 1 10rem; margin: 0; }
           .filter-toggle { display: inline-flex; }
           .photo-toggle { align-self: center; padding-inline: 10px; font-size: var(--text-xs); }
           .filters-panel { padding: 8px; }

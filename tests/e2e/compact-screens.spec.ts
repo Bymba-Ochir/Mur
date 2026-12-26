@@ -247,3 +247,24 @@ test('the adviser has one name on the home page and in messages', async ({ page 
   await page.goto('/messages');
   await expect(page.getByRole('tab', { name: 'AI зөвлөх' })).toBeVisible();
 });
+
+test('phone pages share one heading size, one margin and one button corner', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sizes = new Set<string>(), corners = new Set<string>();
+  for (const path of ['/listings', '/report-lost', '/clinics', '/adoptions', '/sitting', '/messages', '/messages?tab=assistant', '/my-pets', '/privacy']) {
+    await page.goto(path);
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    await expect(heading, path).toBeVisible();
+    sizes.add(await heading.evaluate(element => { const { fontSize, fontWeight } = getComputedStyle(element); return `${fontSize} ${fontWeight}`; }));
+    for (const corner of await page.locator('main :is(.btn-base, .photo-toggle, .card-sighting):visible').evaluateAll(items => items.map(item => getComputedStyle(item).borderRadius))) corners.add(corner);
+    expect(await overflow(page), path).toBeLessThanOrEqual(1);
+  }
+  expect([...sizes]).toHaveLength(1);
+  expect([...corners]).toEqual(['16px']);
+
+  const text = (await page.locator('.legal-body p').first().boundingBox())!, card = (await page.locator('.legal-body').boundingBox())!;
+  expect(card.x).toBeCloseTo(16, 0);
+  expect(text.x - card.x).toBeGreaterThanOrEqual(16);
+  expect(card.x + card.width - text.x - text.width).toBeGreaterThanOrEqual(16);
+});
