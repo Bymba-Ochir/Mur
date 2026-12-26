@@ -91,22 +91,65 @@ test('phone clinic buttons fit on one line and calling stands out', async ({ pag
   expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgba(0, 0, 0, 0)');
 });
 
-test('page labels share one look and the report form lines up with its title', async ({ page }) => {
+test('public pages open with one title and the report form lines up with it', async ({ page }) => {
   await prepare(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  const looks = new Set<string>();
-  for (const path of ['/listings', '/adoptions', '/messages']) {
+  for (const path of ['/listings', '/adoptions', '/adoptions/new', '/sitting', '/sitting/new', '/clinics', '/messages', '/privacy']) {
     await page.goto(path);
-    looks.add(await page.locator('.page-header .eyebrow').evaluate(element => {
-      const { fontFamily, fontSize, color, backgroundColor, padding } = getComputedStyle(element);
-      return [fontFamily, fontSize, color, backgroundColor, padding].join('|');
-    }));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.locator('.page-header .eyebrow')).toHaveCount(0);
   }
-  expect([...looks]).toHaveLength(1);
   await page.goto('/report-lost');
   const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   expect((await page.locator('.pet-form').boundingBox())!.x).toBeCloseTo(title.x, 0);
 });
+
+for (const lang of ['mn', 'en']) {
+  test(`small phones keep search text and buttons on one line (${lang})`, async ({ page }) => {
+    await prepare(page);
+    await page.addInitScript(value => localStorage.setItem('mur-lang', value), lang);
+    await page.route('http://127.0.0.1:54321/rest/v1/adoptions?**', route => route.fulfill({ json: [{
+      id: '5a70755d-d0fb-4123-a074-097719d4c351', name: 'Жишээ', type: 'Муур', color: 'бор', district: 'Баянзүрх', place: '22 хороо',
+      phone: '', phone_hidden: true, created_at: '2026-11-07T00:00:00Z',
+    }] }));
+    const cut = () => page.getByRole('searchbox').evaluate((field: HTMLInputElement) => {
+      const { font, paddingLeft, paddingRight } = getComputedStyle(field);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = font;
+      return pen.measureText(field.placeholder).width - (field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
+    });
+    const lines = (selector: string) => page.locator(selector).evaluateAll(items => items.map(item => {
+      const range = document.createRange();
+      range.selectNodeContents(item);
+      return new Set([...range.getClientRects()].filter(box => box.width > 14 && box.height > 8).map(box => Math.round(box.bottom / 9))).size;
+    }));
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/listings');
+      await expect(page.locator('.photo-toggle')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await cut()).toBeLessThanOrEqual(0);
+      expect(await lines('h1')).toEqual([1]);
+      // The photo search stands on the line of the search label, not over the field.
+      const [label, photo, field] = await Promise.all(['.filter-field--search .filter-label', '.photo-toggle', '.search-control'].map(item => page.locator(item).boundingBox()));
+      expect(photo!.x).toBeGreaterThan(label!.x);
+      expect(photo!.height).toBeGreaterThanOrEqual(44);
+      expect(photo!.y + photo!.height).toBeLessThanOrEqual(field!.y + 1);
+      expect(await overflow(page)).toBeLessThanOrEqual(1);
+      await page.goto('/adoptions');
+      await expect(page.locator('.pet-card').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await cut()).toBeLessThanOrEqual(0);
+      await page.goto('/clinics');
+      await expect(page.locator('.clinic-card').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await cut()).toBeLessThanOrEqual(0);
+      expect(await lines('.filter-actions .btn-base')).toEqual([1, 1, 1]);
+      expect(await page.locator('.filter-actions .btn-base').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth + 1))).toBe(true);
+      expect(await overflow(page)).toBeLessThanOrEqual(1);
+    }
+  });
+}
 
 test('photo search on a computer waits behind one button', async ({ page }) => {
   await prepare(page);

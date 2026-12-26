@@ -7,7 +7,6 @@ export default function NewSittingPage() {
   return (
     <div className="page-shell">
       <header className="page-header">
-        <p className="eyebrow">{t('sitting_new_eyebrow')}</p>
         <h1>{t('sitting_new_title')}</h1>
         <p>{t('sitting_new_desc')}</p>
       </header>

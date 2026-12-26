@@ -28,7 +28,6 @@ export default function LegalContent({ mn, en, kind }: { mn: LegalDoc; en: Legal
       <header className="page-header legal-hero">
         <div className="legal-icon" aria-hidden="true"><Icon name={kind === 'privacy' ? 'lock' : 'shield'} size={28} /></div>
         <div>
-          <p className="eyebrow">{t('legal_eyebrow')}</p>
           <h1 id="legal-title">{doc.title}</h1>
           <p className="legal-updated"><Icon name="calendar" size={15} /><span className="sr-label">{t('legal_updated_label')}: </span>{doc.updated.replace(/^(Сүүлд шинэчилсэн:|Last updated:)\s*/i, '')}</p>
         </div>

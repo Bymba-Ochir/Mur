@@ -324,12 +324,8 @@ export default function ListingsPage() {
   return (
     <div onClickCapture={rememberCardPosition} className="page-shell">
       <div className="page-header">
-        <p className="eyebrow">{t('listings_eyebrow')}</p>
         <h1>{t('listings_title')}</h1>
         <p className="listings-intro">{t('listings_desc')}</p>
-        <button type="button" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
-          <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
-        </button>
       </div>
 
       {query.includes('seen=1') && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
@@ -351,6 +347,9 @@ export default function ListingsPage() {
               />
             </span>
           </label>
+          <button type="button" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
+            <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
+          </button>
           <button type="button" className="filter-toggle" aria-expanded={showFilters} aria-controls="listing-status listing-type listing-district" onClick={() => setShowFilters(!showFilters)}>
             {t('listings_filters_toggle')}{selectedFilters > 0 && ` (${selectedFilters})`}
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -493,8 +492,7 @@ export default function ListingsPage() {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
-        .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); margin-bottom: 16px; padding-bottom: 16px; }
-        .page-header h1 { margin-top: 4px; }
+        .page-header { margin-bottom: 16px; padding-bottom: 16px; }
         .filter-toggle { display: none; }
         .filter-toggle, .photo-toggle {
           align-items: center; gap: 6px; min-height: var(--touch-target);
@@ -502,7 +500,7 @@ export default function ListingsPage() {
           border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
           font-size: var(--text-xs); font-weight: 650;
         }
-        .photo-toggle { display: inline-flex; grid-column: 2; grid-row: 1 / span 3; align-self: end; padding-inline: var(--sp-3); font-size: var(--text-sm); border-radius: var(--r-md); }
+        .photo-toggle { display: inline-flex; padding-inline: var(--sp-3); white-space: nowrap; font-size: var(--text-sm); border-radius: var(--r-md); }
         .photo-toggle:hover { border-color: var(--muted); }
         .match-upload:not(.open) { display: none; }
         .match-actions :global(.btn-base) {
@@ -510,7 +508,7 @@ export default function ListingsPage() {
         }
         .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: 16px; box-shadow: none; }
         .filters-panel .filter-bar {
-          display: grid; grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(140px, 1fr));
+          display: grid; grid-template-columns: minmax(220px, 1.6fr) auto repeat(3, minmax(140px, 1fr));
           align-items: end; gap: 8px 12px; margin: 0;
         }
         .filter-field { display: grid; min-width: 0; gap: 4px; }
@@ -581,7 +579,10 @@ export default function ListingsPage() {
           align-items: stretch; gap: var(--sp-5); margin-top: var(--sp-4);
         }
         @media (max-width: 980px) {
-          .filters-panel .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .filters-panel .filter-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+          .filter-field--search { grid-column: span 4; }
+          .photo-toggle, .filter-field--extra { grid-column: span 2; }
+          .photo-toggle { justify-content: center; }
         }
         @media (max-width: 900px) {
           .listings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
@@ -592,14 +593,14 @@ export default function ListingsPage() {
           .listings-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
-          .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
-          .page-header .eyebrow, .listings-intro { display: none; }
-          .page-header h1 { flex: 1 1 10rem; margin: 0; }
+          .page-header { margin-bottom: 8px; padding-bottom: 8px; }
+          .listings-intro { display: none; }
+          .page-header h1 { margin: 0; }
           .filter-toggle { display: inline-flex; }
-          .photo-toggle { align-self: center; padding-inline: 10px; font-size: var(--text-xs); }
+          .photo-toggle { padding-inline: 10px; font-size: var(--text-xs); }
           .filters-panel { padding: 8px; }
-          .filters-panel .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-          .filter-field--search { flex: 1 1 calc(100% - 150px); }
+          .filters-panel .filter-bar { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+          .filter-field--search { flex: 1 1 calc(100% - 290px); }
           .filter-field--extra { flex: 1 1 30%; }
           .filter-field select:not([multiple]):not([size]) { padding-inline: 8px 24px; background-position-x: calc(100% - 6px); font-size: var(--text-xs); }
           .filter-toggle { flex: 0 0 auto; white-space: nowrap; }
@@ -612,7 +613,11 @@ export default function ListingsPage() {
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
           .match-status { font-size: 13px; }
         }
+        /* On a phone the photo search shares the line of the search label. */
         @media (max-width: 480px) {
+          .filter-field--search { flex-basis: calc(100% - 150px); gap: 0; }
+          .filter-field--search .filter-label { display: flex; align-items: center; min-height: var(--touch-target); }
+          .photo-toggle { position: absolute; top: 0; right: 0; color: var(--field-label); background: transparent; border-color: transparent; }
           .filter-field--extra { flex-basis: 40%; }
           .filter-field--district { flex-basis: 100%; }
         }

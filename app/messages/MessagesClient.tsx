@@ -96,7 +96,6 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
   return (
     <div className={`messages-page page-shell page-shell--narrow${tab === 'assistant' ? ' assistant-active' : ''}`}>
       <header className="page-header messages-heading">
-        <div className="eyebrow">{t('messages_hub_nav')}</div>
         <h1>{tab === 'messages' ? t('chat_list_title') : t('assistant_title')}</h1>
         <p aria-live="polite">{tab === 'assistant' ? t('assistant_desc') : user && unreadTotal > 0 ? `${unreadTotal} ${t('messages_unread_label')}` : t('chat_list_desc')}</p>
       </header>
@@ -154,7 +153,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
         @media (max-width: 700px), (orientation: landscape) and (max-height: 480px) {
           .assistant-active .messages-heading { margin-bottom: var(--sp-2); padding-bottom: 0; border: 0; }
           .assistant-active .messages-heading h1 { margin: 0; }
-          .assistant-active .messages-heading .eyebrow, .assistant-active .messages-heading p { display: none; }
+          .assistant-active .messages-heading p { display: none; }
           .assistant-active .hub-tabs { margin-bottom: var(--sp-2); }
         }
         @media (min-width: 641px) and (orientation: landscape) and (max-height: 480px) {

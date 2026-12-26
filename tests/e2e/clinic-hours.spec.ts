@@ -20,7 +20,7 @@ test('the clinic directory shows and filters what is open now in Mongolia', asyn
   const count = page.locator('.results-heading p');
   await expect(cards.first().locator('.opening.open')).toHaveText(/^Одоо нээлттэй · \d\d:\d\d хүртэл$/);
   const all = parseInt(await count.innerText(), 10);
-  const toggle = page.getByRole('button', { name: 'Одоо нээлттэй', exact: true });
+  const toggle = page.getByRole('button', { name: 'Нээлттэй', exact: true });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   expect(parseInt(await count.innerText(), 10)).toBeLessThan(all);
@@ -35,7 +35,7 @@ test('at night the directory says when clinics open again instead of showing an 
   await openAt(page, '2026-12-21T23:00');
   await expect(page.locator('.opening.open')).toHaveCount(0);
   await expect(page.locator('.opening.closed').first()).toHaveText(/^Хаалттай · маргааш \d\d:\d\d цагт нээнэ$/);
-  await page.getByRole('button', { name: 'Одоо нээлттэй', exact: true }).click();
+  await page.getByRole('button', { name: 'Нээлттэй', exact: true }).click();
   await expect(page.getByText('Хуваариар яг одоо нээлттэй эмнэлэг алга.')).toBeVisible();
   await page.getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' }).last().click();
   await expect(page.locator('.clinic-card').first()).toBeVisible();

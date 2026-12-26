@@ -144,7 +144,7 @@ for (const { width, height } of [
     const resultsStatus = page.locator('.results-status');
     await expect(page.locator('.filter-field--search .filter-label')).toHaveText('Зар хайх');
     await expect(page.locator('.filter-field--search .filter-label')).toBeInViewport();
-    await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toHaveAttribute('placeholder', 'Нэр, өнгө, байршил');
+    await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toHaveAttribute('placeholder', 'Нэр, өнгө');
     await expect(emptyTitle).toBeVisible();
     await expect(resultsStatus).toHaveRole('status');
     await expect(resultsStatus).toHaveText('Хайлтад тохирох бичлэг олдсонгүй');
@@ -537,7 +537,7 @@ test('clinic filters follow visual keyboard order and return focus to search aft
   for (const control of [
     filters.getByRole('combobox', { name: 'Хот, дүүрэг, аймаг' }),
     filters.getByRole('combobox', { name: 'Үйлчилгээ' }),
-    filters.getByRole('button', { name: 'Одоо нээлттэй' }),
+    filters.getByRole('button', { name: 'Нээлттэй' }),
     filters.getByRole('button', { name: 'Надад ойр' }),
     map,
     clear,

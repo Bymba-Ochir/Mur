@@ -96,7 +96,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           <h2 id="clinic-filters-title">{t('clinics_filters_title')}</h2>
         </div>
         <div className="filter-grid">
-          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас, үйлчилгээ' : 'Name, address, phone, service'} /></span></label>
+          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас' : 'Name, address, phone'} /></span></label>
           <label htmlFor="clinic-district"><span>{t('clinics_district_label')}</span><select id="clinic-district" value={district} onChange={(event) => updateFilters({ district: event.target.value })}><option value="">{t('clinics_all_areas')}</option>{CLINIC_AREAS.map((value) => <option key={value} value={value}>{areaName(value, lang)}</option>)}</select></label>
           <label htmlFor="clinic-service"><span>{t('clinics_service_label')}</span><select id="clinic-service" value={service} onChange={(event) => updateFilters({ service: event.target.value as VetService | '' })}><option value="">{t('clinics_service_filter')}</option>{SERVICE_OPTIONS.map((value) => <option key={value} value={value}>{t(SERVICE_I18N[value])}</option>)}</select></label>
           <div className="filter-actions">
@@ -170,6 +170,10 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           .filter-grid { gap: var(--sp-2); }
           select { padding-inline: var(--sp-2); text-overflow: ellipsis; }
           .filter-actions :global(.btn-base) { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: normal; text-align: center; line-height: 1.25; }
+        }
+        @media (max-width: 360px) {
+          .filter-actions { gap: var(--sp-1); }
+          .filter-actions :global(.btn-base) { white-space: nowrap; font-size: var(--text-xs); }
         }
         @media (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header h1 { margin-bottom: 0; font-size: var(--text-xl); }

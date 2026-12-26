@@ -113,7 +113,6 @@ export default function AdoptionsPage() {
     <div className="page-shell">
       <header className="page-header page-header--split">
         <div>
-        <p className="eyebrow">{t('adoptions_eyebrow')}</p>
         <h1>{t('adoptions_title')}</h1>
         <p>{t('adoptions_desc')}</p>
         </div>
@@ -191,7 +190,6 @@ export default function AdoptionsPage() {
         @media (max-width: 560px) {
           .filter-grid, .adoption-grid { grid-template-columns: 1fr; }
           .page-header { margin-bottom: var(--sp-3); padding-bottom: var(--sp-3); }
-          .page-header .eyebrow { display: none; }
           .filters-heading { align-items: flex-start; margin-bottom: var(--sp-2); gap: var(--sp-2); }
           .filters-heading h2 { font-size: var(--text-base); }
         }
