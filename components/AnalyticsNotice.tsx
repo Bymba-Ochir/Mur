@@ -39,7 +39,7 @@ export default function AnalyticsNotice() {
           padding: var(--sp-3) var(--sp-4);
           font-size: 13.5px;
         }
-        .notice-icon{display:grid;place-items:center;width:36px;height:36px;color:var(--primary);background:var(--eyebrow-bg);border-radius:var(--r-sm)}
+        .notice-icon{display:grid;place-items:center;width:36px;height:36px;color:var(--field-label);background:var(--eyebrow-bg);border-radius:var(--r-sm)}
         .analytics-notice p { margin: 0; line-height: 1.4; }
         .analytics-notice a { color: var(--field-label); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }

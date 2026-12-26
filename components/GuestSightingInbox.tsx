@@ -111,7 +111,7 @@ export default function GuestSightingInbox({ petId, resolved, onPublicChange, on
       .guest-inbox-header p { flex:1 1 16rem; }
       .guest-inbox-item { display:grid; justify-items:start; gap:var(--sp-2); padding:var(--sp-3); border:1px solid var(--border-subtle); border-radius:var(--r-md); min-width:0; }
       .guest-inbox-meta { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2); font-size:var(--text-xs); color:var(--text-secondary); }
-      .guest-inbox-meta strong { padding:3px 8px; border-radius:var(--r-sm); background:var(--eyebrow-bg); color:var(--primary); }
+      .guest-inbox-meta strong { padding:3px 8px; border-radius:var(--r-sm); background:var(--eyebrow-bg); color:var(--field-label); }
       .guest-inbox > :global(button) { justify-self:start; }
       .guest-message { white-space:pre-wrap; overflow-wrap:anywhere; }
       .guest-inbox-actions { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-2); }

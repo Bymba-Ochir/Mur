@@ -78,6 +78,27 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('the chosen tab stands out in both themes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript(value => localStorage.setItem('mur-theme', value), theme);
+    await page.goto('/assistant');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const difference = await page.locator('.hub-tabs').evaluate(async tabs => {
+      await Promise.all(document.getAnimations().filter(item => item.effect?.getComputedTiming().iterations !== Infinity).map(item => item.finished.catch(() => undefined)));
+      const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const paint = (...colors: string[]) => {
+        for (const color of colors) { pen.fillStyle = color; pen.fillRect(0, 0, 1, 1); }
+        return [...pen.getImageData(0, 0, 1, 1).data];
+      };
+      const bar = getComputedStyle(tabs).backgroundColor;
+      const plain = paint(bar), chosen = paint(bar, getComputedStyle(tabs.querySelector('[aria-selected="true"]')!).backgroundColor);
+      return Math.max(...plain.map((value, index) => Math.abs(value - chosen[index])));
+    });
+    expect(difference, theme).toBeGreaterThanOrEqual(10);
+  }
+});
+
 test('the first listing starts in the upper part of a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {

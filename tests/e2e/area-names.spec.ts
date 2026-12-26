@@ -32,7 +32,7 @@ test('English shows Latin district names and still filters by the stored name', 
 });
 
 for (const lang of ['mn', 'en']) {
-  test(`the sighting place example fits a 320px phone in ${lang}`, async ({ page }) => {
+  test(`the sighting place buttons and example fit a small phone in ${lang}`, async ({ page }) => {
     await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept.includes('object') ? pet : [pet] }));
     await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
     await page.addInitScript(value => { localStorage.setItem('mur-lang', value); localStorage.setItem('mur-analytics-consent', 'declined'); }, lang);
@@ -44,5 +44,12 @@ for (const lang of ['mn', 'en']) {
       return input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - context.measureText(input.placeholder).width;
     });
     expect(spare).toBeGreaterThanOrEqual(0);
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      const choices = await page.locator('.place-choices button').evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
+      expect(choices).toHaveLength(2);
+      // One line of text keeps a button at its smallest height.
+      for (const height of choices) expect(height, `${width}px`).toBeLessThan(50);
+    }
   });
 }

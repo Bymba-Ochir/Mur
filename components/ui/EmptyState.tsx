@@ -38,7 +38,7 @@ export default function EmptyState({
         .empty-icon {
           width: 72px; height: 72px; margin: 0 auto var(--sp-3);
           display: flex; align-items: center; justify-content: center;
-          background: var(--eyebrow-bg); color: var(--primary);
+          background: var(--eyebrow-bg); color: var(--field-label);
           border: 1px solid var(--glass-border); border-radius: 50%;
         }
         @media (max-width: 480px) {

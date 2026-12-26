@@ -171,6 +171,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           select { padding-inline: var(--sp-2); text-overflow: ellipsis; }
           .filter-actions :global(.btn-base) { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: normal; text-align: center; line-height: 1.25; }
         }
+        @media (max-width: 350px) { .filter-grid { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 360px) {
           .filter-actions { gap: var(--sp-1); }
           .filter-actions :global(.btn-base) { white-space: nowrap; font-size: var(--text-xs); }

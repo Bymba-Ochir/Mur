@@ -151,6 +151,12 @@ for (const lang of ['mn', 'en']) {
       await page.evaluate(() => document.fonts.ready);
       expect(await cut()).toBeLessThanOrEqual(0);
       expect(await lines('.filter-actions .btn-base')).toEqual([1, 1, 1]);
+      // The chosen place and service are read in full.
+      for (const spare of await page.locator('.filter-grid select').evaluateAll(items => items.map(item => {
+        const select = item as HTMLSelectElement, style = getComputedStyle(select), pen = document.createElement('canvas').getContext('2d')!;
+        pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        return select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - pen.measureText(select.selectedOptions[0].text).width;
+      }))) expect(spare).toBeGreaterThan(4);
       expect(await page.locator('.filter-actions .btn-base').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth + 1))).toBe(true);
       expect(await overflow(page)).toBeLessThanOrEqual(1);
     }
@@ -318,5 +324,9 @@ test('phone pages share one heading size, one margin and one button corner', asy
   const text = (await page.locator('.legal-body p').first().boundingBox())!, card = (await page.locator('.legal-body').boundingBox())!;
   expect(card.x).toBeCloseTo(16, 0);
   expect(text.x - card.x).toBeGreaterThanOrEqual(16);
+  // The heading carries its own number; nothing repeats it.
+  expect(await page.locator('.legal-body > section').first().innerText()).toMatch(/^1\. \S/);
+  expect(await page.locator('.toc a').first().evaluate(link => getComputedStyle(link, '::before').content)).toBe('none');
+  await expect(page.locator('.mobile-toc ol')).toHaveCSS('list-style-type', 'none');
   expect(card.x + card.width - text.x - text.width).toBeGreaterThanOrEqual(16);
 });

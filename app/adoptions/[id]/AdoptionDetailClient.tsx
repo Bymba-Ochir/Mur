@@ -207,7 +207,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         .phone-section { margin-top: var(--sp-4); }
         .phone-link {
           display: inline-flex; align-items: center; gap: var(--sp-2); min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);
-          font-size: var(--text-sm); font-weight: 700; color: var(--primary); background:var(--eyebrow-bg);border-radius:var(--r-sm);text-decoration: none;
+          font-size: var(--text-sm); font-weight: 700; color: var(--field-label); background:var(--eyebrow-bg);border-radius:var(--r-sm);text-decoration: none;
         }
         .owner-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
         .page-shell :global(.profile-owner-link) { display: inline-flex;align-items:center;gap:var(--sp-1);width:max-content;max-width:100%;min-height:var(--touch-target);padding:var(--sp-2) 0;color:var(--field-label);font-size:var(--text-xs);font-weight:650;text-decoration:underline;text-underline-offset:4px; }

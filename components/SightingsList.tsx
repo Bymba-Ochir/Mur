@@ -264,7 +264,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
           </p>}
           <div className="sighting-question" role="group" aria-labelledby="sighting-where">
             <h3 id="sighting-where">{t('sightings_where')}</h3>
-            <div className="sighting-choices">
+            <div className="sighting-choices place-choices">
               <button type="button" className="sighting-choice" disabled={submitting || location.locating} aria-busy={location.locating} onClick={location.handleUseLocation}>
                 <Icon name="pin" size={18} aria-hidden="true" />{t(location.locating ? 'locate_loading' : 'sightings_here')}
               </button>
@@ -386,6 +386,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-question { display:grid; gap:var(--sp-2); min-width:0; }
         .sighting-question h3 { margin:0; color:var(--text-primary); font-size:var(--text-base); font-weight:650; }
         .sighting-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
+        @media (max-width: 374px) { .place-choices { grid-template-columns:minmax(0,1fr); } }
         .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius: var(--r-md); font:600 var(--text-sm)/1.3 var(--font-body); cursor:pointer; }
         .sighting-choice :global(svg) { flex:none; }
         .sighting-choice:hover { background:var(--surface-3); }
