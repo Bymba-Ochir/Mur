@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 it('offers registration when the server has no record, even with a browser subscription', async () => {
   render(<NotifySubscribe district="Баянзүрх" />);
-  await screen.findByRole('button', { name: /Баянзүрх/ });
+  await screen.findByRole('button', { name: /Bayanzurkh/ });
   expect(screen.queryByText(/listings_notify_subscribed/)).toBeNull();
   expect(mocks.status).toHaveBeenCalledWith('Баянзүрх');
 });
@@ -28,7 +28,7 @@ it('does not present an old district response as the new district subscription',
   const { rerender } = render(<NotifySubscribe district="Баянзүрх" />);
   await act(async () => {});
   rerender(<NotifySubscribe district="Хан-Уул" />);
-  await screen.findByRole('button', { name: /Хан-Уул/ });
+  await screen.findByRole('button', { name: /Khan-Uul/ });
   await act(async () => finish(true));
   expect(screen.queryByText(/listings_notify_subscribed/)).toBeNull();
 });
@@ -39,7 +39,7 @@ it('does not show an old account status after logout', async () => {
   const { rerender } = render(<NotifySubscribe district="Баянзүрх" />);
   await act(async () => {});
   mocks.user = null; rerender(<NotifySubscribe district="Баянзүрх" />);
-  await screen.findByRole('button', { name: /Баянзүрх/ });
+  await screen.findByRole('button', { name: /Bayanzurkh/ });
   await act(async () => finish(true));
   expect(screen.queryByText(/listings_notify_subscribed/)).toBeNull();
 });
@@ -48,12 +48,12 @@ it('shows a retry after status failure instead of claiming active or inactive', 
   render(<NotifySubscribe district="Баянзүрх" />);
   await screen.findByRole('alert');
   fireEvent.click(screen.getByRole('button', { name: 'err_retry' }));
-  await screen.findByRole('button', { name: /Баянзүрх/ });
+  await screen.findByRole('button', { name: /Bayanzurkh/ });
   expect(screen.queryByRole('alert')).toBeNull();
 });
 it('re-checks the server after subscribe rather than assuming the write stayed active', async () => {
   render(<NotifySubscribe district="Баянзүрх" />);
-  fireEvent.click(await screen.findByRole('button', { name: /Баянзүрх/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /Bayanzurkh/ }));
   await act(async () => {});
   expect(mocks.subscribe).toHaveBeenCalledWith('Баянзүрх');
   expect(mocks.status).toHaveBeenCalledTimes(2);
@@ -64,7 +64,7 @@ it('refreshes server registration when the window regains focus', async () => {
   render(<NotifySubscribe district="Баянзүрх" />);
   await screen.findByText(/listings_notify_subscribed/);
   act(() => window.dispatchEvent(new Event('focus')));
-  await screen.findByRole('button', { name: /Баянзүрх/ });
+  await screen.findByRole('button', { name: /Bayanzurkh/ });
 });
 it('uses a missing count state and retry instead of reporting zero after an RPC failure', async () => {
   mocks.count.mockRejectedValueOnce(new Error('migration missing')).mockResolvedValue(1502);

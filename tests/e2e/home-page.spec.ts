@@ -46,6 +46,13 @@ for (const scenario of scenarios) {
       expect((await guide.boundingBox())!.y).toBeLessThan((await page.locator('.hero-preview').boundingBox())!.y);
     }
 
+    if (scenario.width >= 600 && scenario.width <= 860) {
+      // A tablet has no empty half: the listing stands beside the actions and reaches the page edge.
+      const [actions, preview, faq] = await Promise.all(['.hero-actions', '.hero-preview', '.home-faq'].map(async selector => (await page.locator(selector).boundingBox())!));
+      expect(Math.abs(preview.y - actions.y)).toBeLessThanOrEqual(2);
+      expect(Math.abs(preview.x + preview.width - faq.x - faq.width)).toBeLessThanOrEqual(1);
+    }
+
     await expect(page.locator('.home a[href="/my-pets"]')).toHaveCount(0);
     const mobileMenu = page.locator('.mobile-menu-btn');
     const services = page.locator('.services-trigger');

@@ -214,12 +214,19 @@ export default function Home() {
         @media (max-width: 600px) {
           .services-grid { grid-template-columns: minmax(0, 1fr); }
         }
+        @media (min-width: 600px) and (max-width: 860px) {
+          .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 24px; }
+          .hero-content { display: contents; }
+          .hero-kicker, .hero-title, .hero-desc { grid-column: 1 / -1; }
+          .hero-actions, .guide-row { grid-column: 1; }
+          .hero :global(.hero-preview) { grid-area: 4 / 2 / span 2; }
+        }
+        @media (max-width: 599px) { .hero-actions { max-width: none; } }
         @media (max-width: 480px) {
           .hero { gap: 16px; padding-top: 16px; }
           .hero-content { display: contents; }
           .hero-kicker, .hero-title, .hero-desc { margin-bottom: 0; }
           .hero-kicker, .hero-title, .hero-desc, .hero-actions { grid-column: 1; }
-          .hero-actions { max-width: none; }
           .guide-row { justify-content: space-between; margin-top: -8px; }
         }
         @media (prefers-reduced-motion: reduce) {

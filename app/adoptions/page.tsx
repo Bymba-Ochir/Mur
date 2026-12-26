@@ -6,6 +6,7 @@ import AdoptionCard from '../../components/AdoptionCard';
 import SkeletonCard from '../../components/SkeletonCard';
 import Button from '../../components/ui/Button';
 import { useLanguage } from '../../lib/i18n';
+import { areaName } from '../../lib/areaNames';
 import { DISTRICTS as DISTRICT_VALUES } from '../../lib/districts';
 import type { District } from '../../lib/districts';
 import type { Adoption, AdoptionGender, PetType } from '../../lib/types';
@@ -17,7 +18,7 @@ import { getErrorMessage } from '../../lib/utils';
 const TYPE_VALUES: PetType[] = ['Нохой', 'Муур', 'Бусад'];
 
 export default function AdoptionsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { type, setType, gender, setGender, district, setDistrict, search, setSearch, query, clearAdoptionFilters } = useListingFilters();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,7 +130,7 @@ export default function AdoptionsPage() {
             <span>{t('adoptions_search_label')}</span>
             <span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="adoption-search" type="search" placeholder={t('adoptions_search_placeholder')} value={search} onChange={(event) => setSearch(event.target.value)} /></span>
           </label>
-          <label htmlFor="adoption-district"><span>{t('listings_district_label')}</span><select id="adoption-district" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('filter_all_districts')}</option>{DISTRICT_VALUES.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label htmlFor="adoption-district"><span>{t('listings_district_label')}</span><select id="adoption-district" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('filter_all_districts')}</option>{DISTRICT_VALUES.map((value) => <option key={value} value={value}>{areaName(value, lang)}</option>)}</select></label>
           <details className="more-filters">
             <summary>{t('filter_more')}{(type || gender) && ` (${Number(Boolean(type)) + Number(Boolean(gender))})`}</summary>
             <div className="secondary-filters">

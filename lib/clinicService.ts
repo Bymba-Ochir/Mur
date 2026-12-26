@@ -2,6 +2,7 @@
 // Мал эмнэлгийн газрын байршил, хайх, ойролцоох функцууд
 import { VET_CLINICS } from './vetClinics';
 import { DISTRICTS } from './districts';
+import { areaName } from './areaNames';
 import type { MappedVetClinic, VetClinic, VetService } from './types';
 
 const CITY = 'Улаанбаатар';
@@ -77,6 +78,7 @@ export function searchClinics(opts: {
         c.name.toLowerCase().includes(q) ||
         c.address.toLowerCase().includes(q) ||
         c.district.toLowerCase().includes(q) ||
+        areaName(c.district, 'en').toLowerCase().includes(q) ||
         c.services.some((service) => service.toLowerCase().includes(q)) ||
         (c.phones || [c.phone]).some((phone) => phone.includes(q.replace(/[\s-]/g, ''))),
     );

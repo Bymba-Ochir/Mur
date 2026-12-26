@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { DISTRICTS } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import Icon from './ui/icons';
 import ShareButtons from './ShareButtons';
@@ -31,7 +32,7 @@ export default function AdoptionForm() {
 }
 
 function AuthenticatedAdoptionForm() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const steps = [t('adoptions_form_step_photo'), t('adoptions_form_step_info'), t('adoptions_form_step_contact')];
   const typeLabels: Record<PetType, string> = { 'Нохой': t('type_dog'), 'Муур': t('type_cat'), 'Бусад': t('type_other') };
   const [step, setStep] = useState(0);
@@ -141,7 +142,7 @@ function AuthenticatedAdoptionForm() {
         {step === 2 && <fieldset className="form-step">
           <legend className="sr-only">{steps[2]}</legend>
           <label htmlFor="adopt-district">{t('district_label')}</label>
-          <select id="adopt-district" name="district" value={form.district} onChange={handleChange}>{DISTRICTS.map((district) => <option key={district}>{district}</option>)}</select>
+          <select id="adopt-district" name="district" value={form.district} onChange={handleChange}>{DISTRICTS.map((district) => <option key={district} value={district}>{areaName(district, lang)}</option>)}</select>
           <label htmlFor="adopt-place">{t('adoption_place_label')}</label><PublicPlaceHint id="adopt-place-hint" />
           <input id="adopt-place" name="place" value={form.place} onChange={handleChange} placeholder={t('adoption_place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'adopt-place-hint adopt-place-error' : 'adopt-place-hint'} />
           <ExactPlaceNotice place={form.place} />

@@ -25,6 +25,7 @@ import PetEditForm from '../../../components/PetEditForm';
 import type { PetEditValues } from '../../../components/PetEditForm';
 import { useToast } from '../../../components/Toast';
 import { useLanguage } from '../../../lib/i18n';
+import { areaName } from '../../../lib/areaNames';
 import { fireConfetti } from '../../../lib/confetti';
 import type { Pet } from '../../../lib/types';
 import { getErrorMessage } from '../../../lib/utils';
@@ -176,7 +177,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
             {pet.createdAt && <time dateTime={pet.createdAt}><Icon name="calendar" size={15} aria-hidden="true" /> {relativeTime(pet.createdAt, lang)}</time>}
           </div>
           <h1>{pet.name || typeLabel}</h1>
-          {pet.district && <p className="location-summary"><Icon name="pin" size={17} aria-hidden="true" />{pet.district}</p>}
+          {pet.district && <p className="location-summary"><Icon name="pin" size={17} aria-hidden="true" />{areaName(pet.district, lang)}</p>}
         </header>
 
         <figure className={`detail-media${pet.resolved ? ' is-resolved' : ''}`}>
@@ -214,7 +215,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
                 <div><dt>{t('detail_type').replace(':', '')}</dt><dd>{typeLabel}</dd></div>
                 {pet.color && <div><dt>{t('detail_features')}</dt><dd>{pet.color}</dd></div>}
                 {pet.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(pet.breed, lang)}</dd></div>}
-                <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{pet.district}</dd></div>
+                <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(pet.district, lang)}</dd></div>
                 <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>
               </dl>
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DISTRICTS } from '../lib/districts';
 import type { District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import PublicPlaceHint from './ui/PublicPlaceHint';
 import ExactPlaceNotice from './ui/ExactPlaceNotice';
@@ -26,7 +27,7 @@ export default function PetEditForm({
   onCancel: () => void;
   saving: boolean;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [form, setForm] = useState<PetEditValues>(initial);
   const [phoneError, setPhoneError] = useState('');
 
@@ -51,7 +52,7 @@ export default function PetEditForm({
 
       <label htmlFor="edit-district">{t('district_label')}</label>
       <select id="edit-district" className="field" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value as District })}>
-        {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+        {DISTRICTS.map((d) => <option key={d} value={d}>{areaName(d, lang)}</option>)}
       </select>
 
       <label htmlFor="edit-place">{t('detail_place').replace(':', '')}</label>

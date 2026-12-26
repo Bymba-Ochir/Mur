@@ -13,6 +13,7 @@ import LoginModal from '../../components/LoginModal';
 import Button from '../../components/ui/Button';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/i18n';
+import { areaName } from '../../lib/areaNames';
 import { DISTRICTS as DISTRICT_VALUES } from '../../lib/districts';
 import type { District } from '../../lib/districts';
 import type { Pet, PetStatus, PetType } from '../../lib/types';
@@ -49,7 +50,7 @@ type ListingResult = { query: string } & (
 );
 
 export default function ListingsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user } = useAuth();
   const showToast = useToast();
   const { status, type, district, search, query, setStatus, setType, setDistrict, setSearch, clearPetFilters } = useListingFilters();
@@ -375,7 +376,7 @@ export default function ListingsPage() {
             <span className="filter-label">{t('listings_district_label')}</span>
             <select id="listing-district" className="filter" value={district} onChange={(e) => setDistrict(e.target.value as District | '')}>
               {DISTRICTS.map((d) => (
-                <option key={d} value={d}>{d || t('filter_all_districts')}</option>
+                <option key={d} value={d}>{d ? areaName(d, lang) : t('filter_all_districts')}</option>
               ))}
             </select>
           </label>

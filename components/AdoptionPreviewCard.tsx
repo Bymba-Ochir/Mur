@@ -1,6 +1,7 @@
 'use client';
 import AdoptionCardView from './AdoptionCardView';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import type { District } from '../lib/districts';
 import type { AdoptionGender, PetType } from '../lib/types';
 import { getBreedLabel } from '../lib/petBreeds';
@@ -36,7 +37,7 @@ export default function AdoptionPreviewCard({
         gender={genderLabel}
         genderLabel={genderLabel}
         breed={breed ? getBreedLabel(breed, lang) : ''}
-        district={district}
+        district={areaName(district, lang)}
         phone={phone}
         interactive={false}
         showPhoneLabel={t('listings_card_show_phone')}

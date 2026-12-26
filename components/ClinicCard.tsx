@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import Icon from './ui/icons';
 import { clinicMapSearchUrl, distanceLabel } from '../lib/clinicService';
@@ -28,7 +29,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
   const mapLabel = t(clinic.location ? 'clinics_open_maps' : 'clinics_search_maps');
   return (
     <article className={`clinic-card${selected ? ' selected' : ''}${expanded ? ' expanded' : ''}`} aria-label={clinic.name}>
-      <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p>{opening && <p className={`opening ${opening.state}`}>{openingText}</p>}{!scheduled && <p className="opening unknown"><Icon name="info" size={14} aria-hidden="true" />{writtenHours}</p>}</div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
+      <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{areaName(clinic.district, lang)}</p>{opening && <p className={`opening ${opening.state}`}>{openingText}</p>}{!scheduled && <p className="opening unknown"><Icon name="info" size={14} aria-hidden="true" />{writtenHours}</p>}</div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
       <dl className="clinic-facts">
         <div className="phone-extra"><dt>{t('clinics_address').replace(':', '')}</dt><dd>{clinic.address}</dd></div>
         {scheduled && <div className="phone-extra"><dt>{t('clinics_hours').replace(':', '')}</dt><dd>{writtenHours}</dd></div>}

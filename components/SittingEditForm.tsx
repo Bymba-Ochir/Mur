@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DISTRICTS } from '../lib/districts';
 import type { District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import PublicPlaceHint from './ui/PublicPlaceHint';
 import ExactPlaceNotice from './ui/ExactPlaceNotice';
@@ -52,7 +53,7 @@ export default function SittingEditForm({ initial, onSave, onCancel, saving }: {
         setForm(current => ({ ...current, ...value }));
         setErrors(current => ({ ...current, availableTime: undefined }));
       }} />
-      <div className="field-grid"><label htmlFor="edit-s-district"><span>{t('district_label')}</span><select id="edit-s-district" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value as District })}>{DISTRICTS.map((district) => <option key={district}>{district}</option>)}</select></label><label htmlFor="edit-s-place"><span>{t('detail_place').replace(':', '')}</span><input id="edit-s-place" value={form.place} onChange={(e) => { setForm({ ...form, place: e.target.value }); setErrors({ ...errors, place: undefined }); }} maxLength={300} required aria-invalid={Boolean(errors.place)} aria-describedby={errors.place ? 'edit-s-place-hint edit-s-place-error' : 'edit-s-place-hint'} />{errors.place && <small id="edit-s-place-error" role="alert">{errors.place}</small>}</label></div>
+      <div className="field-grid"><label htmlFor="edit-s-district"><span>{t('district_label')}</span><select id="edit-s-district" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value as District })}>{DISTRICTS.map((district) => <option key={district} value={district}>{areaName(district, lang)}</option>)}</select></label><label htmlFor="edit-s-place"><span>{t('detail_place').replace(':', '')}</span><input id="edit-s-place" value={form.place} onChange={(e) => { setForm({ ...form, place: e.target.value }); setErrors({ ...errors, place: undefined }); }} maxLength={300} required aria-invalid={Boolean(errors.place)} aria-describedby={errors.place ? 'edit-s-place-hint edit-s-place-error' : 'edit-s-place-hint'} />{errors.place && <small id="edit-s-place-error" role="alert">{errors.place}</small>}</label></div>
       <PublicPlaceHint id="edit-s-place-hint" />
       <ExactPlaceNotice place={form.place} />
       <PhonePrivacyField id="edit-s-phone" phone={form.phone} hidden={Boolean(form.phoneHidden)} onPhoneChange={phone => setForm(current => ({ ...current, phone }))} onHiddenChange={phoneHidden => setForm(current => ({ ...current, phoneHidden }))} error={errors.phone} />

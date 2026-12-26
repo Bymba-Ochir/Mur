@@ -5,6 +5,7 @@ import type { District } from '../lib/districts';
 import { getErrorMessage } from '../lib/utils';
 import Icon from './ui/icons';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import { useAuth } from '../lib/useAuth';
 
 export default function NotifySubscribe({ district }: { district: District }) {
@@ -13,7 +14,7 @@ export default function NotifySubscribe({ district }: { district: District }) {
 }
 
 function DistrictSubscription({ district }: { district: District }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [state, setState] = useState<'checking' | 'subscribed' | 'unsubscribed' | 'unsupported' | 'error'>('checking');
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -58,7 +59,7 @@ function DistrictSubscription({ district }: { district: District }) {
   return (
     <div className="notify-box" aria-busy={state === 'checking' || loading}>
       {state === 'subscribed' ? (
-        <p className="notify-copy"><Icon name="check" size={16} aria-hidden="true" /> &quot;{district}&quot; — {t('listings_notify_subscribed')}</p>
+        <p className="notify-copy"><Icon name="check" size={16} aria-hidden="true" /> &quot;{areaName(district, lang)}&quot; — {t('listings_notify_subscribed')}</p>
       ) : state === 'checking' ? (
         <p className="notify-pending" role="status">{t('listings_notify_checking')}</p>
       ) : state === 'error' ? (
@@ -68,7 +69,7 @@ function DistrictSubscription({ district }: { district: District }) {
         </>
       ) : (
         <button type="button" onClick={handleSubscribe} disabled={loading} className="notify-btn">
-          <Icon name="bell" size={16} aria-hidden="true" /> {loading ? t('listings_notify_loading') : `"${district}" ${t('listings_notify_action')}`}
+          <Icon name="bell" size={16} aria-hidden="true" /> {loading ? t('listings_notify_loading') : `"${areaName(district, lang)}" ${t('listings_notify_action')}`}
         </button>
       )}
 

@@ -17,6 +17,7 @@ import SittingBookingPanel from '../../../components/SittingBookingPanel';
 import { useAuth } from '../../../lib/useAuth';
 import { useToast } from '../../../components/Toast';
 import { useLanguage } from '../../../lib/i18n';
+import { areaName } from '../../../lib/areaNames';
 import { fetchSittingListingById, updateSittingListing, deleteSittingListing } from '../../../lib/sittingService';
 import { relativeTime } from '../../../lib/relativeTime';
 import { dateTimeFormat } from '../../../lib/dateTime';
@@ -80,7 +81,7 @@ function SittingDetailClientContent({ id }: { id: string }) {
                 </time></dd>}
                 {listing.availability && <dd>{listing.availability}</dd>}
               </div>}
-              <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{listing.district}</dd></div><div><dt>{t('detail_place').replace(':', '')}</dt><dd>{listing.place}</dd></div><div><dt>{t('sitting_detail_price').replace(':', '')}</dt><dd>{listing.price == null ? (lang === 'mn' ? 'Үнэ тохиролцоно' : 'Price negotiable') : listing.price === 0 ? t('sitting_price_free') : `₮ ${listing.price.toLocaleString(lang === 'mn' ? 'mn-MN' : 'en-US')} ${t('sitting_price_per_day')}`}</dd></div></dl>
+              <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(listing.district, lang)}</dd></div><div><dt>{t('detail_place').replace(':', '')}</dt><dd>{listing.place}</dd></div><div><dt>{t('sitting_detail_price').replace(':', '')}</dt><dd>{listing.price == null ? (lang === 'mn' ? 'Үнэ тохиролцоно' : 'Price negotiable') : listing.price === 0 ? t('sitting_price_free') : `₮ ${listing.price.toLocaleString(lang === 'mn' ? 'mn-MN' : 'en-US')} ${t('sitting_price_per_day')}`}</dd></div></dl>
             {listing.description && <section className="description-block"><h3>{t('detail_description').replace(':', '')}</h3><p>{listing.description}</p></section>}
             <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'sitting', id: listing.id, ownerId: listing.userId }} phone={listing.phone} hidden={listing.phoneHidden} /></div>
             <Link href={`/users/${listing.userId}`} className="profile-owner-link">{t('sitting_provider_profile')}<span aria-hidden="true">→</span></Link>

@@ -3,6 +3,7 @@ import { useListingFilters } from '../lib/useListingFilters';
 import { useState } from 'react';
 import PetCardView from './PetCardView';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import { SIGHTING_FORM_HASH } from '../lib/sightingPresentation';
 import { useAuth } from '../lib/useAuth';
 import type { Pet } from '../lib/types';
@@ -31,7 +32,7 @@ export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatch
       typeLabel={typeLabel}
       breed={pet.breed ? getBreedLabel(pet.breed, lang) : undefined}
       color={pet.color}
-      district={pet.district}
+      district={areaName(pet.district, lang)}
       phone={pet.phoneHidden ? '' : pet.phone}
       createdAt={pet.createdAt || undefined}
       photoMatchLabel={photoMatchLabel}

@@ -14,6 +14,7 @@ import ShareButtons from '../../../components/ShareButtons';
 import { useAuth } from '../../../lib/useAuth';
 import { useToast } from '../../../components/Toast';
 import { useLanguage } from '../../../lib/i18n';
+import { areaName } from '../../../lib/areaNames';
 import { fetchAdoptionById, updateAdoption, deleteAdoption } from '../../../lib/adoptionService';
 import { relativeTime } from '../../../lib/relativeTime';
 import { getErrorMessage } from '../../../lib/utils';
@@ -144,7 +145,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
               {adoption.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(adoption.breed, lang)}</dd></div>}
               {adoption.age && <div><dt>{t('detail_age').replace(':', '')}</dt><dd>{formatPetAge(adoption.age, lang)}</dd></div>}
               <div><dt>{t('detail_gender').replace(':', '')}</dt><dd>{genderLabel}</dd></div>
-              <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{adoption.district}</dd></div>
+              <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(adoption.district, lang)}</dd></div>
               <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{adoption.place}</dd></div>
             </dl>
             {adoption.description && (

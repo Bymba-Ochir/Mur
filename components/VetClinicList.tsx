@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import { useToast } from './Toast';
 import { CLINIC_AREAS, searchClinics, findNearestClinics, isMappedClinic } from '../lib/clinicService';
 import { clinicOpening } from '../lib/clinicHours';
@@ -96,7 +97,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
         </div>
         <div className="filter-grid">
           <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас, үйлчилгээ' : 'Name, address, phone, service'} /></span></label>
-          <label htmlFor="clinic-district"><span>{t('clinics_district_label')}</span><select id="clinic-district" value={district} onChange={(event) => updateFilters({ district: event.target.value })}><option value="">{t('clinics_all_areas')}</option>{CLINIC_AREAS.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label htmlFor="clinic-district"><span>{t('clinics_district_label')}</span><select id="clinic-district" value={district} onChange={(event) => updateFilters({ district: event.target.value })}><option value="">{t('clinics_all_areas')}</option>{CLINIC_AREAS.map((value) => <option key={value} value={value}>{areaName(value, lang)}</option>)}</select></label>
           <label htmlFor="clinic-service"><span>{t('clinics_service_label')}</span><select id="clinic-service" value={service} onChange={(event) => updateFilters({ service: event.target.value as VetService | '' })}><option value="">{t('clinics_service_filter')}</option>{SERVICE_OPTIONS.map((value) => <option key={value} value={value}>{t(SERVICE_I18N[value])}</option>)}</select></label>
           <div className="filter-actions">
             <Button variant={openNow ? 'primary' : 'ghost'} aria-pressed={openNow} onClick={() => updateFilters({ openNow: !openNow })}>{t('clinics_open_now')}</Button>

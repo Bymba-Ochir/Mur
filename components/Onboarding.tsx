@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { DISTRICTS, type District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import UiIcon, { type IconName } from './ui/icons';
 
 const OPEN_EVENT = 'mur:open-onboarding';
@@ -29,7 +30,7 @@ export default function Onboarding() {
   const router = useRouter();
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [manualRoute, setManualRoute] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [intent, setIntent] = useState<Intent | null>(null);
@@ -149,7 +150,7 @@ export default function Onboarding() {
             <label htmlFor="onboarding-district">{t('onb_district')}</label>
             <select id="onboarding-district" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}>
               <option value="">{t('filter_all_districts')}</option>
-              {DISTRICTS.map((item) => <option key={item} value={item}>{item}</option>)}
+              {DISTRICTS.map((item) => <option key={item} value={item}>{areaName(item, lang)}</option>)}
             </select>
           </>}
         </>}

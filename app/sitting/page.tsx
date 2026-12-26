@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../lib/i18n';
+import { areaName } from '../../lib/areaNames';
 import { fetchSittingListings } from '../../lib/sittingService';
 import SittingCard from '../../components/SittingCard';
 import SkeletonCard from '../../components/SkeletonCard';
@@ -16,7 +17,7 @@ import type { District } from '../../lib/districts';
 const TYPE_VALUES: SittingPetType[] = ['Нохой', 'Муур', 'Бусад', 'Бүгд'];
 
 export default function SittingPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [petType, setPetType] = useState<SittingPetType | ''>('');
   const [district, setDistrict] = useState<District | ''>('');
   const [search, setSearch] = useState('');
@@ -92,7 +93,7 @@ export default function SittingPage() {
         </div>
         <div className="filter-grid">
           <label htmlFor="sitting-search"><span>{t('sitting_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="sitting-search" type="search" placeholder={t('sitting_search_placeholder')} value={search} onChange={(event) => setSearch(event.target.value)} /></span></label>
-          <label htmlFor="sitting-district"><span>{t('listings_district_label')}</span><select id="sitting-district" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('filter_all_districts')}</option>{DISTRICTS.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label htmlFor="sitting-district"><span>{t('listings_district_label')}</span><select id="sitting-district" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('filter_all_districts')}</option>{DISTRICTS.map((value) => <option key={value} value={value}>{areaName(value, lang)}</option>)}</select></label>
           <details className="more-filters">
             <summary>{t('filter_more')}{petType && ' (1)'}</summary>
             <label htmlFor="sitting-type"><span>{t('listings_type_label')}</span><select id="sitting-type" value={petType} onChange={(event) => setPetType(event.target.value as SittingPetType | '')}><option value="">{t('filter_all_types')}</option>{TYPE_VALUES.map((value) => <option key={value} value={value}>{typeLabel(value)}</option>)}</select></label>

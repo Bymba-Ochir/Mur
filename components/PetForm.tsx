@@ -4,6 +4,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { DISTRICTS, type District } from '../lib/districts';
 import { DISTRICT_COORDS } from '../lib/districtCoords';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import Icon from './ui/icons';
 import ReportSuccess from './ReportSuccess';
@@ -64,7 +65,6 @@ export default function PetForm({ status }: { status: PetStatus }) {
   return (
     <div className="page-shell">
       <header className="report-header">
-        {!lost && <p className="report-type">{t('report_found_eyebrow')}</p>}
         <h1>{t(lost ? 'report_lost_title' : 'report_found_title')}</h1>
         <p className="report-intro">{t(lost ? 'report_lost_desc' : 'report_found_desc')}</p>
       </header>
@@ -78,7 +78,6 @@ export default function PetForm({ status }: { status: PetStatus }) {
       </AuthRequired>}
       <style jsx>{`
         .report-header { padding-bottom:16px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
-        .report-type { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .report-header h1 { margin:4px 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:800; }
         .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-sm); }
         .report-needs { display:grid; gap:var(--sp-3); width:min(100%, 26rem); margin:var(--sp-2) 0; padding:0; list-style:none; counter-reset:need; text-align:start; }
@@ -94,7 +93,7 @@ export default function PetForm({ status }: { status: PetStatus }) {
 
 /** `userId` is null until the person signs in; everything except publishing works without it. */
 function ReportForm({ status, userId }: { status: PetStatus; userId: string | null }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine, () => true);
   const [showMap, setShowMap] = useState(false);
   const steps = [t('form_step_info'), t('form_step_location'), t('form_step_contact')];
@@ -369,11 +368,11 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
             <label htmlFor="pet-district">{t('district_label')}</label>
             <select id="pet-district" name="district" value={form.district} onChange={event => selectDistrict(event.target.value as District, true)} required aria-invalid={Boolean(fieldErrors.district)} aria-describedby={fieldErrors.district ? 'pet-district-error' : undefined}>
               <option value="" disabled>{t('form_district_select')}</option>
-              {DISTRICTS.map((district) => <option key={district}>{district}</option>)}
+              {DISTRICTS.map((district) => <option key={district} value={district}>{areaName(district, lang)}</option>)}
             </select>
             {coords && <div className="district-hint" aria-live="polite">
               <span>{districtGuess
-                ? <>{t('form_district_guess')} <strong>{districtGuess}</strong>. {t('form_district_check')}</>
+                ? <>{t('form_district_guess')} <strong>{areaName(districtGuess, lang)}</strong>. {t('form_district_check')}</>
                 : t('form_district_unknown')}</span>
               {districtGuess && districtGuess !== form.district && (
                 <Button variant="secondary" size="sm" onClick={() => selectDistrict(districtGuess, false)}>

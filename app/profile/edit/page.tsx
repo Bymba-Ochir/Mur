@@ -14,6 +14,7 @@ import { BrandMark } from '../../../components/ui/BrandLogo';
 import Icon from '../../../components/ui/icons';
 import FieldHint from '../../../components/ui/FieldHint';
 import { useLanguage } from '../../../lib/i18n';
+import { areaName } from '../../../lib/areaNames';
 
 export default function ProfileEditPage() {
   const { user } = useAuth();
@@ -22,7 +23,7 @@ export default function ProfileEditPage() {
 
 function ProfileEditContent() {
   const { user, loading: authLoading } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const showToast = useToast();
   const [displayName, setDisplayName] = useState('');
@@ -90,7 +91,7 @@ function ProfileEditContent() {
       <section className="avatar-section" aria-labelledby="avatar-heading"><div className="avatar-preview">{avatarUrl ? <Image src={avatarUrl} alt={t('profile_avatar_alt')} fill sizes="104px" className="avatar-photo" /> : <BrandMark size={44} />}{avatarBusy && <span className="avatar-loading" aria-live="polite"><Icon name="sparkles" size={20} className="spin" /></span>}</div><div><h2 id="avatar-heading">{t('profile_avatar_alt')}</h2><p>{t('profile_avatar_hint')}</p><label className={`upload-btn${avatarBusy ? ' disabled' : ''}`}><Icon name="camera" size={17} />{t('profile_avatar_upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void changeAvatar(file); }} disabled={avatarBusy || saving} /></label></div></section>
       <div className="form-grid">
         <div className="form-field full"><label htmlFor="display-name">{t('profile_name_label')}</label><FieldHint mn="Бусад хэрэглэгчид харагдах нэр. Имэйл болон утасны дугаар бүү оруулаарай." en="This name is visible to other users. Do not include your email or phone number." /><input id="display-name" disabled={saving} className="field" value={displayName} onChange={(event) => { setDisplayName(event.target.value); if (nameError) setNameError(''); }} maxLength={100} minLength={2} required aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'display-name-error' : 'display-name-hint'} /><small id="display-name-hint">{t('profile_name_hint')} · {displayName.length}/100</small>{nameError && <p id="display-name-error" className="field-error" role="alert">{nameError}</p>}</div>
-        <div className="form-field"><label htmlFor="district">{t('profile_district_label')}</label><select id="district" disabled={saving} className="field" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('profile_district_none')}</option>{DISTRICTS.map((item) => <option key={item}>{item}</option>)}</select></div>
+        <div className="form-field"><label htmlFor="district">{t('profile_district_label')}</label><select id="district" disabled={saving} className="field" value={district} onChange={(event) => setDistrict(event.target.value as District | '')}><option value="">{t('profile_district_none')}</option>{DISTRICTS.map((item) => <option key={item} value={item}>{areaName(item, lang)}</option>)}</select></div>
         <label className="volunteer-field"><input type="checkbox" disabled={saving} checked={isVolunteer} onChange={(event) => setIsVolunteer(event.target.checked)} /><span><strong>{t('profile_volunteer_label')}</strong><small>{t('profile_volunteer')}</small></span></label>
         <div className="form-field full"><label htmlFor="bio">{t('profile_bio_label')}</label><textarea id="bio" disabled={saving} className="field" value={bio} onChange={(event) => setBio(event.target.value)} maxLength={500} rows={6} aria-describedby="bio-hint" /><div className="field-meta"><small id="bio-hint">{t('profile_bio_hint')}</small><small>{bio.length}/500</small></div></div>
       </div>

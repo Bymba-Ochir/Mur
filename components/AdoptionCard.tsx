@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AdoptionCardView from './AdoptionCardView';
 import PetImageGallery from './PetImageGallery';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import type { Adoption } from '../lib/types';
 import { getBreedLabel } from '../lib/petBreeds';
 
@@ -27,7 +28,7 @@ export default function AdoptionCard({ adoption }: { adoption: Adoption }) {
       gender={adoption.gender}
       genderLabel={adoption.gender === 'Эрэгтэй' ? t('gender_male') : adoption.gender === 'Эмэгтэй' ? t('gender_female') : t('gender_unknown')}
       breed={adoption.breed ? getBreedLabel(adoption.breed, lang) : ''}
-      district={adoption.district}
+      district={areaName(adoption.district, lang)}
       phone={adoption.phoneHidden ? '' : adoption.phone}
       createdAt={adoption.createdAt || undefined}
       revealed={revealed}

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import SittingCardView from './SittingCardView';
 import type { SittingListing } from '../lib/types';
 
@@ -19,7 +20,7 @@ export default function SittingCard({ listing }: { listing: SittingListing }) {
       petType={listing.petType}
       petTypeLabel={typeLabel}
       description={listing.description}
-      district={listing.district}
+      district={areaName(listing.district, lang)}
       experience={listing.experience}
       beginnerLabel={listing.isBeginner ? t('sitting_beginner') : undefined}
       availability={listing.availability}

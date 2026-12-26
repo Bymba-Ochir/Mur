@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { DISTRICTS } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import Icon from './ui/icons';
 import ShareButtons from './ShareButtons';
@@ -225,7 +226,7 @@ function AuthenticatedSittingForm() {
           <>
             <label htmlFor="s-district">{t('district_label')}</label>
             <select id="s-district" value={district} onChange={(e) => setDistrict(e.target.value as District)}>
-              {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+              {DISTRICTS.map((d) => <option key={d} value={d}>{areaName(d, lang)}</option>)}
             </select>
             <label htmlFor="s-place">{t('adoption_place_label')}</label>
             <PublicPlaceHint id="s-place-hint" />
@@ -269,7 +270,7 @@ function AuthenticatedSittingForm() {
           petType={petType}
           petTypeLabel={petType === 'Нохой' ? t('type_dog') : petType === 'Муур' ? t('type_cat') : petType === 'Бусад' ? t('type_other') : t('sitting_pet_type_all')}
           description={description}
-          district={district}
+          district={areaName(district, lang)}
           experience={care.experience}
           beginnerLabel={care.isBeginner ? t('sitting_beginner') : undefined}
           availability={care.availability}

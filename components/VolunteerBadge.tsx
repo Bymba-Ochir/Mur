@@ -7,6 +7,7 @@ import { useToast } from './Toast';
 import type { District } from '../lib/districts';
 import { getErrorMessage } from '../lib/utils';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Icon from './ui/icons';
 
 export default function VolunteerBadge({ district }: { district: District }) {
@@ -16,7 +17,7 @@ export default function VolunteerBadge({ district }: { district: District }) {
 
 function DistrictVolunteers({ district, userId }: { district: District; userId: string | null }) {
   const showToast = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [count, setCount] = useState<number | null>(null);
   const [joined, setJoined] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +59,7 @@ function DistrictVolunteers({ district, userId }: { district: District; userId: 
     <div className="volunteer-box" aria-busy={busy || (count === null && !loadError)}>
       <span className="volunteer-copy">
         <span className="volunteer-icon" aria-hidden="true"><Icon name="heart" size={17} /></span>
-        <span aria-live="polite"><b>{count ?? '—'}</b> {t('listings_volunteer_count')} · &quot;{district}&quot; {t('listings_volunteer_in')}</span>
+        <span aria-live="polite"><b>{count ?? '—'}</b> {t('listings_volunteer_count')} · &quot;{areaName(district, lang)}&quot; {t('listings_volunteer_in')}</span>
       </span>
       {loadError ? (
         <>

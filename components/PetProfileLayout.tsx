@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { useCurrentLocation } from '../lib/useCurrentLocation';
 import { useLanguage, type TranslationKey } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import { formatPetAge } from '../lib/petAge';
 import { getBreedLabel } from '../lib/petBreeds';
 import { formatDate } from '../lib/dateTime';
@@ -148,7 +149,7 @@ export default function PetProfileLayout({
       {data.kind === 'adoption' && (data.ownerId || data.phone || data.district || data.place) && (
         <div className="contact-card">
           <h3 className="section-title">{t('profiles_contact_title')}</h3>
-          {data.district && <p><strong>{t('detail_district')}</strong> {data.district}</p>}
+          {data.district && <p><strong>{t('detail_district')}</strong> {areaName(data.district, lang)}</p>}
           {data.place && <p><strong>{t('detail_place')}</strong> {data.place}</p>}
           <div className="phone-row"><ListingContact listing={{ kind: 'adoption', id: data.id, ownerId: data.ownerId ?? null }} phone={data.phone ?? ''} hidden={data.phoneHidden} /></div>
         </div>

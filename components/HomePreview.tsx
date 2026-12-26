@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import { fetchLatestPet, type LatestPet } from '../lib/petService';
 import { relativeTime } from '../lib/relativeTime';
 import PetIcon from './PetIcon';
@@ -47,7 +48,7 @@ export default function HomePreview() {
             <p className="preview-title"><Link href={href} prefetch={false}>{name}</Link></p>
             <p className="preview-breed">{t(pet.status === 'lost' ? 'nav_lost' : 'nav_found')} · {typeLabel}{pet.color && `, ${pet.color}`}</p>
           </div>
-          <p className="preview-location"><Icon name="pin" size={16} />{pet.district} · {relativeTime(pet.createdAt, lang)}</p>
+          <p className="preview-location"><Icon name="pin" size={16} />{areaName(pet.district, lang)} · {relativeTime(pet.createdAt, lang)}</p>
         </div>
       </> : <>
         <div className="preview-media">
@@ -178,7 +179,7 @@ export default function HomePreview() {
         .preview-breed, .preview-location { font-size: var(--text-xs); color: var(--text-secondary); }
         .preview-location { display: flex; align-items: center; gap: 8px; }
         .preview-location :global(svg) { flex: none; color: var(--home-link); }
-        @media (max-width: 860px) { .hero-preview { width: 100%; max-width: 32rem; } }
+        @media (max-width: 860px) { .hero-preview { width: 100%; } }
         @media (max-width: 480px) { .preview-details { min-height: 100px; padding: 12px 16px; } }
       `}</style>
     </div>

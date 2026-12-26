@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/icons';
 import { useLanguage } from '../../lib/i18n';
+import { areaName } from '../../lib/areaNames';
 import { formatDate } from '../../lib/dateTime';
 import { deleteSavedSearch, fetchFavoritesPage, fetchSavedSearchesPage } from '../../lib/listingService';
 import type { SavedSearch } from '../../lib/listingService';
@@ -150,7 +151,7 @@ function SavedContent() {
         <div className="section-heading"><div><h2 id="search-title"><Icon name="search" size={21} />{t('saved_searches_title')}</h2><p>{t('saved_searches_desc')}</p></div><Link href="/listings"><Icon name="plus" size={16} />{t('saved_new_search')}</Link></div>
         {searches.length ? <><div className="search-list">{searches.map((item) => <article className="search-item" key={item.id}>
           <div className="search-icon"><Icon name="search" size={20} /></div>
-          <div className="search-copy"><div className="search-title"><h3>{item.name}</h3><span className={item.notify ? 'notify active' : 'notify'}><Icon name="bell" size={13} />{item.notify ? t('saved_notify_on') : t('saved_notify_off')}</span></div><p>{[item.status ? (item.status === 'lost' ? t('listings_badge_lost') : t('listings_badge_found')) : '', item.petType || '', item.district || '', item.searchText || ''].filter(Boolean).join(' · ') || t('saved_searches_title')}</p><small><Icon name="calendar" size={13} />{formatDate(item.createdAt, lang)}</small></div>
+          <div className="search-copy"><div className="search-title"><h3>{item.name}</h3><span className={item.notify ? 'notify active' : 'notify'}><Icon name="bell" size={13} />{item.notify ? t('saved_notify_on') : t('saved_notify_off')}</span></div><p>{[item.status ? (item.status === 'lost' ? t('listings_badge_lost') : t('listings_badge_found')) : '', item.petType || '', item.district ? areaName(item.district, lang) : '', item.searchText || ''].filter(Boolean).join(' · ') || t('saved_searches_title')}</p><small><Icon name="calendar" size={13} />{formatDate(item.createdAt, lang)}</small></div>
           <Button variant="ghost" size="sm" onClick={() => void removeSearch(item.id)} disabled={Boolean(deletingId)} aria-busy={deletingId === item.id} aria-label={t('saved_delete_label') + ': ' + item.name}><Icon name="trash" size={16} />{t('saved_delete')}</Button>
         </article>)}</div>{searchesHasMore && <div className="load-more-row"><Button variant="ghost" onClick={() => void loadMoreSearches()} disabled={loadingMoreSearches} aria-busy={loadingMoreSearches}>{loadingMoreSearches ? t('loading_more') : t('load_more')}</Button></div>}</> : <div className="empty-state"><span><Icon name="search" size={28} /></span><h3>{t('saved_searches_empty')}</h3><p>{t('saved_searches_empty_desc')}</p><Button as="link" href="/listings" variant="secondary" size="sm">{t('saved_new_search')}</Button></div>}
       </section>

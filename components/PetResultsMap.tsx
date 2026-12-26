@@ -3,9 +3,12 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Pet } from '../lib/types';
 import { addMapTiles } from '../lib/leafletMap';
+import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 
 export default function PetResultsMap({ pets }: { pets: Pet[] }) {
   const router = useRouter();
+  const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let map: import('leaflet').Map | null = null;
@@ -22,7 +25,7 @@ export default function PetResultsMap({ pets }: { pets: Pet[] }) {
         const title = document.createElement('strong');
         const place = document.createElement('div');
         title.textContent = `${pet.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${pet.type}`;
-        place.textContent = pet.district;
+        place.textContent = areaName(pet.district, lang);
         popup.append(title, place);
         L.circleMarker([pet.lat, pet.lng], {
           radius: 8,
@@ -35,6 +38,6 @@ export default function PetResultsMap({ pets }: { pets: Pet[] }) {
       if (points.length) map.fitBounds(points, { padding: [30, 30], maxZoom: 14 });
     });
     return () => { cancelled = true; map?.remove(); };
-  }, [pets, router]);
+  }, [pets, router, lang]);
   return <div ref={ref} className="h-[min(62vh,520px)] overflow-hidden rounded-[var(--r-lg)] border border-[var(--line)]" />;
 }

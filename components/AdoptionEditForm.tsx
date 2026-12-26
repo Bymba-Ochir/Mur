@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { DISTRICTS } from '../lib/districts';
 import type { District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
 import PublicPlaceHint from './ui/PublicPlaceHint';
 import ExactPlaceNotice from './ui/ExactPlaceNotice';
@@ -17,7 +18,7 @@ import { validatePetAge } from '../lib/petAge';
 export interface AdoptionEditValues { name:string;type:PetType;age:string;gender:AdoptionGender;breed:string;description:string;district:District;place:string;phone:string;phoneHidden?:boolean; }
 
 export default function AdoptionEditForm({ initial, onSave, onCancel, saving }: { initial:AdoptionEditValues;onSave:(values:AdoptionEditValues)=>void;onCancel:()=>void;saving:boolean; }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [form, setForm] = useState<AdoptionEditValues>(initial);
   const [errors, setErrors] = useState<{description?:string;place?:string;phone?:string;age?:string}>({});
 
@@ -45,7 +46,7 @@ export default function AdoptionEditForm({ initial, onSave, onCancel, saving }: 
       <label htmlFor="edit-breed">{t('breed_label')}</label><BreedSelect id="edit-breed" type={form.type} value={form.breed} onChange={(breed)=>setForm({...form,breed})}/>
       <label htmlFor="edit-desc">{t('adoption_description_label')}</label><textarea id="edit-desc" value={form.description} onChange={(event)=>{setForm({...form,description:event.target.value});setErrors((current)=>({...current,description:undefined}));}} rows={5} maxLength={2000} required aria-invalid={Boolean(errors.description)} aria-describedby={errors.description?'edit-desc-error':undefined}/>
       {errors.description&&<p id="edit-desc-error" className="field-error" role="alert"><Icon name="alert" size={16}/>{errors.description}</p>}
-      <label htmlFor="edit-district">{t('district_label')}</label><select id="edit-district" value={form.district} onChange={(event)=>setForm({...form,district:event.target.value as District})}>{DISTRICTS.map((district)=><option key={district}>{district}</option>)}</select>
+      <label htmlFor="edit-district">{t('district_label')}</label><select id="edit-district" value={form.district} onChange={(event)=>setForm({...form,district:event.target.value as District})}>{DISTRICTS.map((district)=><option key={district} value={district}>{areaName(district, lang)}</option>)}</select>
       <label htmlFor="edit-place">{t('detail_place').replace(':','')}</label><PublicPlaceHint id="edit-place-hint"/><input id="edit-place" value={form.place} onChange={(event)=>{setForm({...form,place:event.target.value});setErrors((current)=>({...current,place:undefined}));}} maxLength={300} required aria-invalid={Boolean(errors.place)} aria-describedby={errors.place?'edit-place-hint edit-place-error':'edit-place-hint'}/><ExactPlaceNotice place={form.place} />
       {errors.place&&<p id="edit-place-error" className="field-error" role="alert"><Icon name="alert" size={16}/>{errors.place}</p>}
       <PhonePrivacyField id="edit-phone" phone={form.phone} hidden={Boolean(form.phoneHidden)} onPhoneChange={phone => setForm(current => ({ ...current, phone }))} onHiddenChange={phoneHidden => setForm(current => ({ ...current, phoneHidden }))} error={errors.phone} />

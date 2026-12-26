@@ -1,6 +1,7 @@
 'use client';
 import PetCardView from './PetCardView';
 import { useLanguage } from '../lib/i18n';
+import { areaName } from '../lib/areaNames';
 import type { District } from '../lib/districts';
 import type { PetStatus, PetType } from '../lib/types';
 import { getBreedLabel } from '../lib/petBreeds';
@@ -36,7 +37,7 @@ export default function PetPreviewCard({
         typeLabel={typeLabel}
         breed={breed ? getBreedLabel(breed, lang) : undefined}
         color={color}
-        district={district}
+        district={areaName(district, lang)}
         phone={phone}
         hasReward={hasReward}
         rewardLabel={t('reward_prefix')}
