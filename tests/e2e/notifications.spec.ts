@@ -38,6 +38,10 @@ test('notifications open alongside the signed-in navbar and survive filter chang
     const inbox = page.locator('.notification-page');
     await expect(inbox.getByRole('heading', { name: 'Мэдэгдэл', exact: true })).toBeVisible();
     await expect(inbox.getByText(title, { exact: true })).toBeVisible();
+    await expect(inbox.locator('time').first()).toHaveText(/^20\d\d оны \d{1,2}-р\sсарын\s\d{1,2} \d\d:\d\d$/);
+    const icon = (await inbox.locator('.unread-summary .summary-icon').boundingBox())!;
+    const count = (await inbox.locator('.unread-summary strong').boundingBox())!;
+    expect(count.x - icon.x - icon.width).toBeLessThanOrEqual(12);
     await inbox.locator('.filter-group').getByRole('button', { name: /Уншаагүй/ }).click();
     await expect(inbox.getByText(title, { exact: true })).toBeVisible();
     await inbox.getByRole('button', { name: 'Бүгдийг уншсан болгох' }).click();

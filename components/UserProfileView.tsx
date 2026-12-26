@@ -13,6 +13,7 @@ import Icon from './ui/icons';
 import Modal from './ui/Modal';
 import FieldHint from './ui/FieldHint';
 import { useLanguage } from '../lib/i18n';
+import { formatDate } from '../lib/dateTime';
 
 export default function UserProfileView({ userId, own = false }: { userId?: string; own?: boolean }) {
   const { user, loading: authLoading } = useAuth();
@@ -80,7 +81,7 @@ export default function UserProfileView({ userId, own = false }: { userId?: stri
   if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('profile_load_error')}</h2><p>{error}</p><Button variant="secondary" onClick={retryLoad}>{t('profile_retry')}</Button></div></div>;
   if (!profile || !stats) return <ProfileSkeleton label={t('profile_loading')} />;
 
-  const joined = new Intl.DateTimeFormat(lang === 'mn' ? 'mn-MN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(profile.createdAt));
+  const joined = formatDate(profile.createdAt, lang);
   const statItems = [
     { value: stats.pets, label: t('profile_stat_listings'), icon: 'paw' as const },
     { value: stats.resolved, label: t('profile_stat_resolved'), icon: 'check' as const },

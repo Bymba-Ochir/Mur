@@ -362,7 +362,7 @@ describe('page detail safeguards', () => {
     const activity = source('app/activity/ActivityClient.tsx');
     expect(activity).toContain('STATUS_KEY');
     expect(activity).toContain('activity_summary');
-    expect(activity).toContain('dateFormatter.format');
+    expect(activity).toContain('formatDate(');
     expect(activity).toContain('priceFormatter.format');
     expect(activity).toContain('className="activity-skeleton"');
     expect(activity).toContain('@media(max-width:980px)');

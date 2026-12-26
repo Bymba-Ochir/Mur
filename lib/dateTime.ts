@@ -42,3 +42,17 @@ export function dateTimeFormat(lang: 'mn' | 'en') {
     },
   };
 }
+
+/** «2026 оны 12-р сарын 26». Written here because many browsers have no Mongolian month names and show «2026 M12 26». */
+export function formatDate(value: string | Date, lang: 'mn' | 'en', { time = false, year = true } = {}) {
+  const date = new Date(value);
+  if (lang === 'en') return new Intl.DateTimeFormat('en-US', { year: year ? 'numeric' : undefined, month: 'short', day: 'numeric', ...(time && { hour: 'numeric', minute: '2-digit' }) }).format(date);
+  if (!Number.isFinite(date.getTime())) return '';
+  return `${year ? `${date.getFullYear()} оны ` : ''}${date.getMonth() + 1}-р\u00a0сарын\u00a0${date.getDate()}${time ? ` ${formatTime(date, lang)}` : ''}`;
+}
+
+export function formatTime(value: string | Date, lang: 'mn' | 'en') {
+  const date = new Date(value);
+  if (lang === 'en') return new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' }).format(date);
+  return [date.getHours(), date.getMinutes()].map(part => String(part).padStart(2, '0')).join(':');
+}

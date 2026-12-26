@@ -71,7 +71,7 @@ const composer = (page: Page) => page.getByLabel('Шинэ зурвас');
 const bubble = (page: Page, text: string) => page.locator('.bubble p').getByText(text, { exact: true });
 const isMessages = (url: URL) => url.pathname === '/rest/v1/messages';
 
-test('a visitor and an owner chat from the listing in both directions', async ({ page, browser, baseURL }) => {
+test('a visitor and an owner chat from the listing in both directions', async ({ page, browser, baseURL, isMobile }) => {
   test.setTimeout(90_000);
   await withChat(async ({ owner, visitor, petId, conversationId }) => {
     const context = await browser.newContext({ baseURL });
@@ -81,6 +81,8 @@ test('a visitor and an owner chat from the listing in both directions', async ({
       expect(await page.content()).not.toContain('88776655');
       await page.locator('#listing-contact .chat-btn').click();
       await expect(page).toHaveURL(new RegExp(`/messages/${conversationId}$`));
+      // A touch keyboard has no Shift + Enter, so the hint is for computers only.
+      await expect(page.locator('#chat-input-hint')).toBeVisible({ visible: !isMobile });
       await composer(page).fill('Таны муурыг харлаа');
       await composer(page).press('Enter');
       await expect(bubble(page, 'Таны муурыг харлаа')).toHaveCount(1);
@@ -90,6 +92,7 @@ test('a visitor and an owner chat from the listing in both directions', async ({
       await ownerPage.goto('/notifications');
       await expect(ownerPage.getByText('Шинэ мессеж ирлээ').first()).toBeVisible();
       await ownerPage.goto('/messages');
+      await expect(ownerPage.locator('.messages-heading p')).toHaveText('1 уншаагүй зурвас');
       await ownerPage.locator(`a[href="/messages/${conversationId}"]`).first().click();
       await expect(bubble(ownerPage, 'Таны муурыг харлаа')).toHaveCount(1);
       await composer(ownerPage).fill('Баярлалаа, хаана байсан бэ?');

@@ -1,4 +1,6 @@
 // lib/relativeTime.ts
+import { formatDate } from './dateTime';
+
 export function relativeTime(dateString: string | null | undefined, lang: 'mn' | 'en' = 'mn'): string {
   if (!dateString) return '';
   const date = new Date(dateString);
@@ -15,7 +17,7 @@ export function relativeTime(dateString: string | null | undefined, lang: 'mn' |
     if (diffDay < 7) return `${diffDay} days ago`;
     if (diffDay < 30) return `${Math.floor(diffDay / 7)} week${Math.floor(diffDay / 7) === 1 ? '' : 's'} ago`;
     if (diffDay < 365) return `${Math.floor(diffDay / 30)} month${Math.floor(diffDay / 30) === 1 ? '' : 's'} ago`;
-    return date.toLocaleDateString('en-US');
+    return formatDate(date, 'en');
   }
 
   if (diffMin < 1) return 'Дөнгөж сая';
@@ -25,5 +27,5 @@ export function relativeTime(dateString: string | null | undefined, lang: 'mn' |
   if (diffDay < 7) return `${diffDay} хоногийн өмнө`;
   if (diffDay < 30) return `${Math.floor(diffDay / 7)} долоо хоногийн өмнө`;
   if (diffDay < 365) return `${Math.floor(diffDay / 30)} сарын өмнө`;
-  return date.toLocaleDateString('mn-MN');
+  return formatDate(date, 'mn');
 }

@@ -6,6 +6,7 @@ import { useCurrentLocation } from '../lib/useCurrentLocation';
 import { useLanguage, type TranslationKey } from '../lib/i18n';
 import { formatPetAge } from '../lib/petAge';
 import { getBreedLabel } from '../lib/petBreeds';
+import { formatDate } from '../lib/dateTime';
 import { relativeTime } from '../lib/relativeTime';
 import { vaccineStatus } from '../lib/vaccineService';
 import PetIcon from './PetIcon';
@@ -134,7 +135,7 @@ export default function PetProfileLayout({
             <p className="history-item">
               <strong>{data.kind === 'adoption' ? t('profiles_history_adoption') : t('profiles_history_registered')}</strong>
             </p>
-            <p className="history-date">{new Date(data.createdAt).toLocaleDateString(lang === 'mn' ? 'mn-MN' : 'en-US')} · {relativeTime(data.createdAt, lang)}</p>
+            <p className="history-date">{formatDate(data.createdAt, lang)} · {relativeTime(data.createdAt, lang)}</p>
           </div>
         )}
 

@@ -11,6 +11,7 @@ import {
 } from '../../lib/adminService';
 import { useAuth } from '../../lib/useAuth';
 import { useLanguage } from '../../lib/i18n';
+import { formatDate } from '../../lib/dateTime';
 import { relativeTime } from '../../lib/relativeTime';
 import type { Report } from '../../lib/types';
 import { getErrorMessage } from '../../lib/utils';
@@ -94,10 +95,6 @@ export default function AdminPage() {
     return content.filter((item) => (filter === 'all' || item.kind === filter)
       && (!query || `${item.title} ${item.subtitle}`.toLocaleLowerCase(locale).includes(query)));
   }, [content, filter, search, lang]);
-
-  const dateFormatter = useMemo(() => new Intl.DateTimeFormat(lang === 'mn' ? 'mn-MN' : 'en-US', {
-    dateStyle: 'medium', timeStyle: 'short',
-  }), [lang]);
 
   const tabs: Array<{ id: Tab; label: string; count?: number; icon: IconName }> = [
     { id: 'dashboard', label: t('admin_tab_dashboard'), icon: 'home' },
@@ -216,7 +213,7 @@ export default function AdminPage() {
 
         <section id="admin-panel-health" role="tabpanel" aria-labelledby="admin-tab-health" hidden={tab !== 'health'}>
           <SectionHeading title={t('admin_health_title')} description={t('admin_health_desc')} />
-          {health && <div className="health-grid"><article className={`health-summary ${health.status === 'ok' ? 'is-ok' : 'is-warning'}`}><span><Icon name={health.status === 'ok' ? 'check' : 'alert'} size={30} /></span><div><p>{health.status === 'ok' ? t('admin_health_ok') : t('admin_health_degraded')}</p><strong>{health.status.toUpperCase()}</strong></div></article><HealthCheck icon="lock" label={t('admin_health_configuration')} ok={health.checks.configuration} okText={t('admin_health_passed')} failText={t('admin_health_failed')} /><HealthCheck icon="pulse" label={t('admin_health_database')} ok={health.checks.database} okText={t('admin_health_passed')} failText={t('admin_health_failed')} /><article className="health-meta"><span>{t('admin_health_version')}</span><strong>{health.version}</strong></article><article className="health-meta"><span>{t('admin_health_checked')}</span><strong>{dateFormatter.format(new Date(health.timestamp))}</strong></article></div>}
+          {health && <div className="health-grid"><article className={`health-summary ${health.status === 'ok' ? 'is-ok' : 'is-warning'}`}><span><Icon name={health.status === 'ok' ? 'check' : 'alert'} size={30} /></span><div><p>{health.status === 'ok' ? t('admin_health_ok') : t('admin_health_degraded')}</p><strong>{health.status.toUpperCase()}</strong></div></article><HealthCheck icon="lock" label={t('admin_health_configuration')} ok={health.checks.configuration} okText={t('admin_health_passed')} failText={t('admin_health_failed')} /><HealthCheck icon="pulse" label={t('admin_health_database')} ok={health.checks.database} okText={t('admin_health_passed')} failText={t('admin_health_failed')} /><article className="health-meta"><span>{t('admin_health_version')}</span><strong>{health.version}</strong></article><article className="health-meta"><span>{t('admin_health_checked')}</span><strong>{formatDate(health.timestamp, lang, { time: true })}</strong></article></div>}
         </section>
 
         <section id="admin-panel-audit" role="tabpanel" aria-labelledby="admin-tab-audit" hidden={tab !== 'audit'}>

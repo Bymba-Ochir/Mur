@@ -246,6 +246,8 @@ test('the adviser has one name on the home page and in messages', async ({ page 
   await expect(page.getByText('AI туслах')).toHaveCount(0);
   await page.goto('/messages');
   await expect(page.getByRole('tab', { name: 'AI зөвлөх' })).toBeVisible();
+  await page.goto('/messages?tab=assistant');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI зөвлөх');
 });
 
 test('phone pages share one heading size, one margin and one button corner', async ({ page }) => {
