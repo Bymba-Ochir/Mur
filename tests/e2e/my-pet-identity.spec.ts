@@ -49,7 +49,23 @@ for (const scenario of [{ width: 390, theme: 'light' }, { width: 1440, theme: 'd
       localStorage.setItem('mur-analytics-consent', 'declined');
       localStorage.setItem('mur-theme', theme);
     }, { token: session, theme: scenario.theme });
+    await page.goto('/profile');
+    const stats = page.locator('.profile-stats > div');
+    await expect(stats).toHaveCount(4);
+    const tops = await stats.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    // «12-р сарын 26» moves to the next line as a whole.
+    expect(await page.locator('.profile-since').evaluate(line => {
+      const text = [...line.childNodes].find(node => node.nodeType === Node.TEXT_NODE)!;
+      const range = document.createRange();
+      range.setStart(text, text.textContent!.search(/\d+-\u2060р/));
+      range.setEnd(text, text.textContent!.length);
+      return range.getClientRects().length;
+    })).toBe(1);
     await page.goto('/my-pets');
+    await expect(page.locator('.quick-actions > *')).toHaveCount(2);
+    const heights = await page.locator('.quick-actions > *').evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().height)));
+    expect(new Set(heights).size).toBe(1);
     const name = 'Туршилт ' + scenario.width;
     await expect(page.getByText('Одоогоор амьтан бүртгээгүй байна.', { exact: true })).toBeVisible();
     const form = page.locator('#add-pet-section .registration-form');

@@ -36,18 +36,19 @@ test('a phone clinic card starts short and opens in place', async ({ page }) => 
   await expect(card.locator('.services')).toBeHidden();
 });
 
-test('a phone keeps the written hours when open or closed cannot be worked out', async ({ page }) => {
+test('a phone says shortly when the opening hours are not known', async ({ page }) => {
   await prepare(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/clinics');
-  await expect(page.locator('.opening').first()).toBeVisible();
+  await expect(page.locator('.opening:not(.unknown)').first()).toBeVisible();
   const more = page.getByRole('button', { name: 'Илүү үзэх' });
   while (await more.count()) await more.click();
-  const unknown = page.locator('.clinic-card').filter({ hasNot: page.locator('.opening') });
+  const unknown = page.locator('.clinic-card').filter({ has: page.locator('.opening.unknown') });
   expect(await unknown.count()).toBeGreaterThan(0);
   for (const card of await unknown.all()) {
-    await expect(card.locator('.clinic-facts > div').nth(1)).toBeVisible();
-    await expect(card.locator('.clinic-facts > div').first()).toBeHidden();
+    await expect(card.locator('.opening')).toHaveText(/^(Ажиллах цаг тодорхойгүй|Дуудлагаар)$/);
+    expect((await card.locator('.opening').boundingBox())!.height).toBeLessThan(24);
+    await expect(card.locator('.clinic-facts dt', { hasText: 'Ажиллах цаг' })).toHaveCount(0);
   }
 });
 

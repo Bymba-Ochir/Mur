@@ -9,7 +9,7 @@ const week = (text: string) => parseClinicHours(text)?.map((day) => day && `${da
 describe('clinic opening hours', () => {
   it('reads every schedule in the directory and leaves the rest unknown', () => {
     const unread = VET_CLINICS.filter((clinic) => !parseClinicHours(clinic.hoursEn)).map((clinic) => clinic.hoursEn);
-    expect(new Set(unread)).toEqual(new Set(['Hours unconfirmed — please call before visiting', 'On call']));
+    expect(new Set(unread)).toEqual(new Set(['Hours not confirmed', 'On call']));
   });
   it('gives the English and Mongolian texts the same times', () => {
     for (const clinic of VET_CLINICS) expect(clinic.hoursEn?.match(/\d\d:\d\d/g)).toEqual(clinic.hours.match(/\d\d:\d\d/g));

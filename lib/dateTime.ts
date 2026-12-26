@@ -43,12 +43,13 @@ export function dateTimeFormat(lang: 'mn' | 'en') {
   };
 }
 
-/** «2026 оны 12-р сарын 26». Written here because many browsers have no Mongolian month names and show «2026 M12 26». */
+/** «2026 оны 12-р сарын 26». Written here because many browsers have no Mongolian month names and show «2026 M12 26».
+ * The invisible joiner and spaces keep «12-р сарын 26» on one line. */
 export function formatDate(value: string | Date, lang: 'mn' | 'en', { time = false, year = true } = {}) {
   const date = new Date(value);
   if (lang === 'en') return new Intl.DateTimeFormat('en-US', { year: year ? 'numeric' : undefined, month: 'short', day: 'numeric', ...(time && { hour: 'numeric', minute: '2-digit' }) }).format(date);
   if (!Number.isFinite(date.getTime())) return '';
-  return `${year ? `${date.getFullYear()} оны ` : ''}${date.getMonth() + 1}-р\u00a0сарын\u00a0${date.getDate()}${time ? ` ${formatTime(date, lang)}` : ''}`;
+  return `${year ? `${date.getFullYear()} оны ` : ''}${date.getMonth() + 1}-\u2060р\u00a0сарын\u00a0${date.getDate()}${time ? ` ${formatTime(date, lang)}` : ''}`;
 }
 
 export function formatTime(value: string | Date, lang: 'mn' | 'en') {

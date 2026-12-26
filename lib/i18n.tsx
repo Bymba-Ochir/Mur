@@ -307,7 +307,7 @@ mypets_open_health: 'Эрүүл мэндийн мэдээлэл нээх', mypet
 // ─── Profile / Saved ────────────────────────────────────────────────────
 profile_title: 'Миний танилцуулга', profile_loading: 'Танилцуулгыг ачаалж байна…', profile_login_title: 'Танилцуулгаа харахын тулд нэвтэрнэ үү', profile_login_desc: 'Танилцуулга, зарын тойм болон тохиргоогоо нэвтэрсний дараа харна.',
 profile_load_error: 'Танилцуулгыг нээж чадсангүй', profile_retry: 'Дахин оролдох', profile_verified: 'Имэйл баталгаажсан', profile_volunteer: 'Сайн дурын ажилтан',
-profile_stat_listings: 'Нийт зар', profile_stat_resolved: 'Олдсон', profile_stat_adoptions: 'Үрчлүүлэх', profile_stat_sitting: 'Асрах үйлчилгээ', profile_joined: 'МӨР-д нэгдсэн огноо: {date}',
+profile_stat_listings: 'Нийт зар', profile_stat_resolved: 'Олдсон', profile_stat_adoptions: 'Үрчлүүлэх', profile_stat_sitting: 'Асрах', profile_joined: 'Нэгдсэн: {date}',
 profile_edit_action: 'Танилцуулгаа засах', profile_settings_action: 'Тохиргоо', profile_block_action: 'Хэрэглэгчийг хаах', profile_unblock_action: 'Хаалтыг цуцлах', profile_report_action: 'Мэдээлэх',
 profile_blocked_success: 'Хэрэглэгчийг хаалаа.', profile_unblocked_success: 'Хаалтыг цуцаллаа.', profile_report_title: 'Хэрэглэгчийг шалгуулах', profile_report_desc: 'Админ шалгахад хэрэгтэй шалтгааныг тодорхой бичнэ үү.',
 profile_report_reason: 'Мэдээлэх шалтгаан', profile_report_placeholder: 'Шалтгаанаа 10–500 тэмдэгтээр бичнэ үү', profile_report_submit: 'Шалгуулахаар илгээх', profile_report_success: 'Админд шалгуулахаар илгээлээ.',
