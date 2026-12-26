@@ -221,7 +221,7 @@ test('the page follows the device theme until the visitor picks one', async ({ p
   await expect(html).toHaveAttribute('data-theme', 'dark');
 });
 
-test('the report form warns while the public place holds a home number', async ({ page }) => {
+test('the report form shows what stays public while the place holds a home number', async ({ page }) => {
   await prepare(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/report-lost');
@@ -229,12 +229,18 @@ test('the report form warns while the public place holds a home number', async (
   await page.locator('#pet-color').fill('Шаргал');
   await page.getByRole('button', { name: 'Дараах', exact: true }).click();
   const place = page.locator('#pet-place');
-  const notice = page.getByRole('status').getByText(/тоотын дугаар бичсэн бололтой/);
+  const notice = page.getByRole('status').getByText(/тоотын дугаарыг нууна/);
   await place.fill('3-р хороо, дэлгүүр');
   await expect(notice).toHaveCount(0);
   await place.fill('Туршилтын гудамж 101 тоот');
-  await expect(notice).toBeVisible();
+  await expect(notice).toHaveText('Байр, хашаа, тоотын дугаарыг нууна. Зар дээр ингэж харагдана: Туршилтын гудамж');
   expect(await overflow(page)).toBeLessThanOrEqual(1);
+  // Nothing public is left, so the form asks for a khoroo or landmark.
+  await page.locator('#pet-district').selectOption('Хан-Уул');
+  await place.fill('7-р байр');
+  await expect(notice).toContainText('Хороо эсвэл ойролцоох газраа нэмж бичнэ үү.');
+  await page.getByRole('button', { name: 'Дараах', exact: true }).click();
+  await expect(page.locator('#pet-place-error')).toBeVisible();
   await place.fill('Туршилтын гудамж');
   await expect(notice).toHaveCount(0);
 });

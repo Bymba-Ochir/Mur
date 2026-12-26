@@ -216,7 +216,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
                 {pet.color && <div><dt>{t('detail_features')}</dt><dd>{pet.color}</dd></div>}
                 {pet.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(pet.breed, lang)}</dd></div>}
                 <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(pet.district, lang)}</dd></div>
-                <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>
+                {pet.place && <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>}
               </dl>
 
               <div className="contact-block" id="listing-contact" tabIndex={-1}>

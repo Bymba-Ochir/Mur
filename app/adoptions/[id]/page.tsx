@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { createPublicClient } from '../../../lib/supabaseClient';
 import AdoptionDetailClient from './AdoptionDetailClient';
 import { fetchServerListingPhotoUrls } from '../../../lib/serverPhotoRepository';
+import { publicPlace } from '../../../lib/placePrivacy';
 
 const supabase = createPublicClient();
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     data.type,
     data.breed,
     data.age,
-    `${data.district} — ${data.place}`,
+    [data.district, publicPlace(data.place ?? '')].filter(Boolean).join(' — '),
   ].filter(Boolean).join(' · ');
 
   return {

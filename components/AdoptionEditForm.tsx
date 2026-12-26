@@ -14,6 +14,7 @@ import { TYPE_VALUES, GENDER_VALUES } from '../lib/useAdoptionForm';
 import type { AdoptionGender, PetType } from '../lib/types';
 import BreedSelect from './BreedSelect';
 import { validatePetAge } from '../lib/petAge';
+import { publicPlace } from '../lib/placePrivacy';
 
 export interface AdoptionEditValues { name:string;type:PetType;age:string;gender:AdoptionGender;breed:string;description:string;district:District;place:string;phone:string;phoneHidden?:boolean; }
 
@@ -29,7 +30,7 @@ export default function AdoptionEditForm({ initial, onSave, onCancel, saving }: 
     const next = {
       ...(ageError ? {age: ageError} : {}),
       ...(!form.description.trim() ? { description:t('adoption_description_required') } : {}),
-      ...(!form.place.trim() ? { place:t('adoption_place_required') } : {}),
+      ...(!publicPlace(form.place).trim() ? { place:t('adoption_place_required') } : {}),
       ...(!form.phoneHidden && !/^\d{8}$/.test(form.phone) ? { phone:t('adoption_phone_invalid') } : {}),
     };
     setErrors(next);

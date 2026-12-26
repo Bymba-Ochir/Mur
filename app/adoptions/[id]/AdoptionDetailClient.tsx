@@ -146,7 +146,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
               {adoption.age && <div><dt>{t('detail_age').replace(':', '')}</dt><dd>{formatPetAge(adoption.age, lang)}</dd></div>}
               <div><dt>{t('detail_gender').replace(':', '')}</dt><dd>{genderLabel}</dd></div>
               <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(adoption.district, lang)}</dd></div>
-              <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{adoption.place}</dd></div>
+              {adoption.place && <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{adoption.place}</dd></div>}
             </dl>
             {adoption.description && (
               <section className="description-block"><h3>{t('detail_description').replace(':', '')}</h3><p>{adoption.description}</p></section>

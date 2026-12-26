@@ -7,6 +7,7 @@ import PetDetailClient from './PetDetailClient';
 import { getTurnstileConfig } from '../../../lib/turnstile';
 import { fetchServerListingPhotoUrls } from '../../../lib/serverPhotoRepository';
 import { pageMetadata, SITE_NAME, SITE_PREVIEW_IMAGE, SITE_URL } from '../../../lib/siteMetadata';
+import { publicPlace } from '../../../lib/placePrivacy';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const photos = await fetchServerListingPhotoUrls(supabase, 'pet', id);
   const primaryPhoto = photos[0] ?? null;
   const title = `${pet.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${pet.type}${pet.name ? ' — ' + pet.name : ''}`;
-  const location = [pet.district, pet.place].filter(Boolean).join(' — ');
+  const location = [pet.district, publicPlace(pet.place ?? '')].filter(Boolean).join(' — ');
   const description = `${location ? location + '. ' : ''}${pet.color ? 'Онцгой шинж тэмдэг: ' + pet.color + '. ' : ''}Дэлгэрэнгүй мэдээллийг үзэж, харсан бол «Би харсан» товчоор мэдээлээрэй.`;
   const canonical = new URL(`/pets/${encodeURIComponent(id)}`, SITE_URL).href;
 

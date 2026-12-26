@@ -1,6 +1,7 @@
 // lib/adoptionMapping.ts
 // Supabase-ийн DB мөр (snake_case) → домэйн объект (camelCase) маппинг.
 import type { Adoption, AdoptionGender } from './types';
+import { publicPlace } from './placePrivacy';
 
 interface AdoptionRow {
   id: string;
@@ -31,7 +32,7 @@ export function mapAdoptionRow(row: AdoptionRow): Adoption {
     breed: row.breed ?? '',
     description: row.description ?? '',
     district: (row.district ?? '') as Adoption['district'],
-    place: row.place ?? '',
+    place: publicPlace(row.place ?? ''),
     phone: row.phone_hidden ? '' : row.phone ?? '',
     phoneHidden: row.phone_hidden ?? false,
     photoURL: row.photo_url,

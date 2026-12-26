@@ -13,6 +13,7 @@ import { dateTimeInputFromIso, parseDateTimeInput } from '../lib/dateTime';
 import Icon from './ui/icons';
 import type { SittingPetType } from '../lib/types';
 import { normalizePhone } from '../lib/utils';
+import { publicPlace } from '../lib/placePrivacy';
 
 const PET_TYPE_VALUES: SittingPetType[] = ['Нохой', 'Муур', 'Бусад', 'Бүгд'];
 export interface SittingEditValues { petType: SittingPetType; description: string; experience: string; isBeginner: boolean; availability: string; availableFrom: string | null; price: string; district: District; place: string; phone: string; phoneHidden?: boolean; }
@@ -26,7 +27,7 @@ export default function SittingEditForm({ initial, onSave, onCancel, saving }: {
     event.preventDefault(); const next: Errors = {};
     if (!form.description.trim()) next.description = t('sitting_description_required');
     if (form.price && (Number(form.price) < 0 || Number(form.price) > 100000000)) next.price = t('sitting_price_invalid');
-    if (!form.place.trim()) next.place = t('sitting_place_required');
+    if (!publicPlace(form.place).trim()) next.place = t('sitting_place_required');
     if (!form.phoneHidden && normalizePhone(form.phone).length !== 8) next.phone = t('sitting_phone_invalid');
     const { availableTime, ...values } = form;
     const selectedAvailability = parseDateTimeInput(availableTime);

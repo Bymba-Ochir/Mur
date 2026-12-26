@@ -7,6 +7,7 @@ import { cleanText, optionalCoordinate, optionalInteger } from './inputValidatio
 import { apiError, authenticatedFetch } from './apiClient';
 import { createIdempotencyKey, idempotentFileName, isIdempotencyKey } from './idempotency';
 import { DEFAULT_PAGE_SIZE, finalizePage, pageWindow } from './pagination';
+import { publicPlace } from './placePrivacy';
 
 const TABLE = 'sitting_listings';
 const BUCKET = 'pet-photos';
@@ -40,7 +41,7 @@ function mapSittingRow(row: SittingRow): SittingListing {
     petType: (row.pet_type ?? 'Нохой') as SittingListing['petType'],
     description: row.description ?? '',
     district: (row.district ?? '') as SittingListing['district'],
-    place: row.place ?? '',
+    place: publicPlace(row.place ?? ''),
     experience: row.experience ?? '',
     availability: row.availability ?? '',
     availableFrom: row.available_from ?? null,
@@ -93,7 +94,7 @@ export async function createSittingListing(data: SittingListingInput, mutationId
       pet_type: data.petType,
       description: cleanText(data.description, 2000, 'Тайлбар', true),
       district: data.district || '',
-      place: cleanText(data.place, 300, 'Байршил', true),
+      place: cleanText(publicPlace(data.place), 300, 'Байршил', true),
       experience: cleanText(data.experience, 500, 'Туршлага'),
       availability: cleanText(data.availability, 500, 'Боломжит цаг'),
       available_from: data.availableFrom ?? null,
@@ -155,7 +156,7 @@ export async function updateSittingListing(id: string, fields: UpdateSittingList
   if (fields.petType !== undefined) updateData.pet_type = fields.petType;
   if (fields.description !== undefined) updateData.description = cleanText(fields.description, 2000, 'Тайлбар', true);
   if (fields.district !== undefined) updateData.district = fields.district;
-  if (fields.place !== undefined) updateData.place = cleanText(fields.place, 300, 'Байршил', true);
+  if (fields.place !== undefined) updateData.place = cleanText(publicPlace(fields.place), 300, 'Байршил', true);
   if (fields.experience !== undefined) updateData.experience = cleanText(fields.experience, 500, 'Туршлага');
   if (fields.availability !== undefined) updateData.availability = cleanText(fields.availability, 500, 'Боломжит цаг');
   if (fields.availableFrom !== undefined) updateData.available_from = fields.availableFrom;

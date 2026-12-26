@@ -12,6 +12,7 @@ import { createIdempotencyKey, idempotentFileName, isIdempotencyKey } from './id
 import { hydrateListingPhotos } from './photoRepository';
 import { DISTRICTS } from './districts';
 import { DEFAULT_PAGE_SIZE, finalizePage, pageWindow } from './pagination';
+import { publicPlace } from './placePrivacy';
 
 const TABLE = 'pets';
 const BUCKET = 'pet-photos';
@@ -70,8 +71,8 @@ export async function findSimilarOwnReport(userId: string, report: ReportIdentit
       .order('created_at', { ascending: false }).limit(25).abortSignal(controller.signal);
     if (error || !data) return null;
     const color = normalizedDetail(report.color);
-    const place = normalizedDetail(report.place);
-    return data.find(row => normalizedDetail(row.color ?? '') === color && normalizedDetail(row.place ?? '') === place)?.id ?? null;
+    const place = normalizedDetail(publicPlace(report.place));
+    return data.find(row => normalizedDetail(row.color ?? '') === color && normalizedDetail(publicPlace(row.place ?? '')) === place)?.id ?? null;
   } catch {
     return null;
   } finally {
@@ -105,7 +106,7 @@ export async function createPetReport(
     type: data.type,
     breed: cleanText(data.breed, 100, 'Үүлдэр'),
     color: cleanText(data.color, 100, 'Онцгой шинж тэмдэг', true),
-    place: cleanText(data.place, 300, 'Байршил', true),
+    place: cleanText(publicPlace(data.place), 300, 'Байршил', true),
     district: data.district,
     phone,
     phone_hidden: data.phoneHidden ?? false,
@@ -222,7 +223,7 @@ export async function updatePet(id: string, fields: UpdatePetFields): Promise<vo
     .update({
       name: fields.name === undefined ? undefined : cleanText(fields.name, 100, 'Нэр'),
       color: fields.color === undefined ? undefined : cleanText(fields.color, 100, 'Онцгой шинж тэмдэг', true),
-      place: fields.place === undefined ? undefined : cleanText(fields.place, 300, 'Байршил', true),
+      place: fields.place === undefined ? undefined : cleanText(publicPlace(fields.place), 300, 'Байршил', true),
       district: fields.district ?? undefined,
       phone: fields.phone === undefined ? undefined : listingPhone(fields.phone, fields.phoneHidden),
       phone_hidden: fields.phoneHidden,

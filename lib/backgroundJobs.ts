@@ -6,6 +6,7 @@ import { reportError } from './errorTracking';
 import { isAllowedPushEndpoint } from './pushEndpoint';
 import { ownedPetPhotoStoragePath } from './storageObjectPath';
 import { GUEST_SIGHTING_PHOTO_BUCKET, SIGHTING_PHOTO_BUCKET, sightingPhotoPathParts } from './sightingPhoto';
+import { publicPlace } from './placePrivacy';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 type Payload = Record<string, unknown>;
@@ -113,9 +114,10 @@ async function deliverNearbyPage(admin: AdminClient, job: BackgroundJob): Promis
   const { data, error } = await query;
   if (error) throw error;
   const subscriptions = data ?? [];
+  const place = publicPlace(text(job.payload, 'place')) || text(job.payload, 'district');
   const payload = JSON.stringify({
     title: `${job.payload.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${text(job.payload, 'type')} — ${text(job.payload, 'district')}`,
-    body: `${text(job.payload, 'place')} орчимд шинэ мэдэгдэл бүртгэгдлээ.`,
+    body: `${place} орчимд шинэ мэдэгдэл бүртгэгдлээ.`,
     url: `/pets/${petId}`, tag: `nearby:${petId}`,
   });
 

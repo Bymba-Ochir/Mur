@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { createPublicClient } from '../../../lib/supabaseClient';
 import SittingDetailClient from './SittingDetailClient';
+import { publicPlace } from '../../../lib/placePrivacy';
 
 const supabase = createPublicClient();
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return { title: 'Асрах үйлчилгээ — МӨР' };
 
   const title = data.description?.slice(0, 60) || `Асрах үйлчилгээ — ${data.pet_type ?? ''}`;
-  const description = [data.pet_type, data.district, data.place].filter(Boolean).join(' · ');
+  const description = [data.pet_type, data.district, publicPlace(data.place ?? '')].filter(Boolean).join(' · ');
 
   return {
     title: `${title} — МӨР`,

@@ -19,6 +19,7 @@ import ExactPlaceNotice from './ui/ExactPlaceNotice';
 import AuthRequired from './AuthRequired';
 import { useAuth } from '../lib/useAuth';
 import PhonePrivacyField from './PhonePrivacyField';
+import { publicPlace } from '../lib/placePrivacy';
 
 type FieldErrors = Partial<Record<'description' | 'place' | 'phone', string>>;
 
@@ -62,7 +63,7 @@ function AuthenticatedAdoptionForm() {
   function validateStep(targetStep: number) {
     const errors: FieldErrors = {};
     if (targetStep === 1 && !form.description.trim()) errors.description = t('adoption_description_required');
-    if (targetStep === 2 && !form.place.trim()) errors.place = t('adoption_place_required');
+    if (targetStep === 2 && !publicPlace(form.place).trim()) errors.place = t('adoption_place_required');
     if (targetStep === 2 && !form.phoneHidden && !/^\d{8}$/.test(form.phone)) errors.phone = t('adoption_phone_invalid');
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;

@@ -41,7 +41,7 @@ async function fill(page: Page, color: string) {
   await page.locator('#pet-color').fill(color);
   await next(page);
   await page.locator('#pet-district').selectOption({ label: 'Налайх' });
-  await page.locator('#pet-place').fill('Туршилтын талбай');
+  await page.locator('#pet-place').fill('Туршилтын талбай 101 тоот');
   await next(page);
   await page.locator('#pet-phone-hidden').check();
 }
@@ -91,12 +91,13 @@ test('a report filled while signed out survives an email sign-in and is publishe
     // Opens on the last step without asking, and nothing is published before the person agrees.
     await expect(signedIn.getByText('Нэвтэрлээ. Зараа шалгаад нийтэлнэ үү.')).toBeVisible();
     await expect(signedIn.locator('.report-summary')).toContainText(color);
-    await expect(signedIn.locator('.report-summary')).toContainText('Налайх · Туршилтын талбай');
+    await expect(signedIn.locator('.report-summary')).toHaveText(/Налайх · Туршилтын талбай$/);
     await expect(signedIn.locator('#pet-phone-hidden')).toBeChecked();
     expect((await admin.from('pets').select('id').eq('created_by', account.id)).data).toEqual([]);
 
     await signedIn.locator('.form-submit').click();
     await expect(signedIn.locator('#report-success-title')).toBeVisible();
+    // The home number never reaches the public table.
     const rows = await admin.from('pets').select('status,color,district,place,phone_hidden').eq('created_by', account.id);
     expect(rows.data).toEqual([{ status: 'lost', color, district: 'Налайх', place: 'Туршилтын талбай', phone_hidden: true }]);
     expect((await admin.storage.from('pet-photos').list(`${account.id}/lost`)).data).toHaveLength(1);

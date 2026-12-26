@@ -10,6 +10,7 @@ import { apiError, authenticatedFetch } from './apiClient';
 import { createIdempotencyKey, idempotentFileName, isIdempotencyKey } from './idempotency';
 import { hydrateListingPhotos, saveListingPhotos } from './photoRepository';
 import { DEFAULT_PAGE_SIZE, finalizePage, pageWindow } from './pagination';
+import { publicPlace } from './placePrivacy';
 
 const TABLE = 'adoptions';
 const BUCKET = 'pet-photos';
@@ -71,7 +72,7 @@ export async function createAdoption(data: AdoptionInput, mutationId = createIde
       breed: cleanText(data.breed, 100, 'Үүлдэр'),
       description: cleanText(data.description, 2000, 'Тайлбар', true),
       district: data.district || '',
-      place: cleanText(data.place, 300, 'Байршил', true),
+      place: cleanText(publicPlace(data.place), 300, 'Байршил', true),
       phone: listingPhone(data.phone, data.phoneHidden),
       phone_hidden: data.phoneHidden ?? false,
   };
@@ -157,7 +158,7 @@ export async function updateAdoption(id: string, fields: UpdateAdoptionFields): 
       gender: fields.gender ?? undefined,
       breed: fields.breed === undefined ? undefined : cleanText(fields.breed, 100, 'Үүлдэр'),
       description: fields.description === undefined ? undefined : cleanText(fields.description, 2000, 'Тайлбар', true),
-      place: fields.place === undefined ? undefined : cleanText(fields.place, 300, 'Байршил', true),
+      place: fields.place === undefined ? undefined : cleanText(publicPlace(fields.place), 300, 'Байршил', true),
       district: fields.district ?? undefined,
       phone: fields.phone === undefined ? undefined : listingPhone(fields.phone, fields.phoneHidden),
       phone_hidden: fields.phoneHidden,

@@ -5,9 +5,11 @@ import type { District } from '../lib/districts';
 import { useLanguage } from '../lib/i18n';
 import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
+import Icon from './ui/icons';
 import PublicPlaceHint from './ui/PublicPlaceHint';
 import ExactPlaceNotice from './ui/ExactPlaceNotice';
 import PhonePrivacyField from './PhonePrivacyField';
+import { publicPlace } from '../lib/placePrivacy';
 
 export interface PetEditValues {
   name: string;
@@ -30,9 +32,14 @@ export default function PetEditForm({
   const { t, lang } = useLanguage();
   const [form, setForm] = useState<PetEditValues>(initial);
   const [phoneError, setPhoneError] = useState('');
+  const [placeError, setPlaceError] = useState('');
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!publicPlace(form.place).trim()) {
+      setPlaceError(t('form_place_required'));
+      return;
+    }
     if (!form.phoneHidden && !/^\d{8}$/.test(form.phone)) {
       setPhoneError(t('detail_phone_invalid'));
       return;
@@ -57,8 +64,9 @@ export default function PetEditForm({
 
       <label htmlFor="edit-place">{t('detail_place').replace(':', '')}</label>
       <PublicPlaceHint id="edit-place-hint" />
-      <input id="edit-place" aria-describedby="edit-place-hint" className="field" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} maxLength={300} required />
+      <input id="edit-place" aria-invalid={Boolean(placeError)} aria-describedby={placeError ? 'edit-place-hint edit-place-error' : 'edit-place-hint'} className="field" value={form.place} onChange={(e) => { setForm({ ...form, place: e.target.value }); setPlaceError(''); }} maxLength={300} required />
       <ExactPlaceNotice place={form.place} />
+      {placeError && <p id="edit-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{placeError}</p>}
 
       <PhonePrivacyField id="edit-phone" phone={form.phone} hidden={Boolean(form.phoneHidden)} onPhoneChange={phone => setForm(current => ({ ...current, phone }))} onHiddenChange={phoneHidden => setForm(current => ({ ...current, phoneHidden }))} error={phoneError} />
 

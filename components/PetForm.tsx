@@ -29,6 +29,7 @@ import { usePetDraft } from '../lib/usePetDraft';
 import { GUEST_DRAFT_ID, type PetDraft } from '../lib/petDraftStorage';
 import { isInAppBrowser } from '../lib/inAppBrowser';
 import { loadMyPetPhotoFile } from '../lib/myPetPhoto';
+import { publicPlace } from '../lib/placePrivacy';
 
 type FieldErrors = Partial<Record<'type' | 'color' | 'district' | 'place' | 'phone', string>>;
 
@@ -214,7 +215,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
     if (targetStep === 0 && !form.color.trim()) errors.color = t('form_color_required');
     if (targetStep === 1) {
       if (!form.district) errors.district = t('form_district_required');
-      if (!form.place.trim()) errors.place = t('form_place_required');
+      if (!publicPlace(form.place).trim()) errors.place = t('form_place_required');
     }
     if (targetStep === 2 && !form.phoneHidden && !/^\d{8}$/.test(form.phone)) errors.phone = t('form_phone_invalid');
     setFieldErrors(errors);
@@ -232,7 +233,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
     if (photo.compressing || submit.submitting || (!online && step === 2)) { event.preventDefault(); return; }
     if (step < 2) { event.preventDefault(); goNext(); return; }
     if (!form.type || !form.color.trim()) { event.preventDefault(); setStep(0); validateStep(0); return; }
-    if (!form.district || !form.place.trim()) { event.preventDefault(); setStep(1); validateStep(1); return; }
+    if (!form.district || !publicPlace(form.place).trim()) { event.preventDefault(); setStep(1); validateStep(1); return; }
     if (!validateStep(2)) {
       event.preventDefault();
       return;
@@ -402,7 +403,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
           <fieldset className="form-step" disabled={submit.submitting}>
             <legend className="sr-only">{steps[2]}</legend>
             {signedInWithReport && <p className="guest-note" role="status"><Icon name="check" size={18} aria-hidden="true" /><span>{t('report_signed_in_note')}</span></p>}
-            <p className="report-summary">{form.type && typeLabels[form.type]} · {form.color}<br />{form.district} · {form.place}</p>
+            <p className="report-summary">{form.type && typeLabels[form.type]} · {form.color}<br />{form.district} · {publicPlace(form.place)}</p>
             {status === 'lost' && (
               <>
                 <label className="reward-check" htmlFor="pet-has-reward">

@@ -2,6 +2,7 @@
 // Supabase-ийн DB мөр (snake_case) → домэйн объект (camelCase) маппинг.
 // fetchPetById / fetchPets / adminService-д давхардаж байсан логикийг нэгтгэсэн.
 import type { Pet, ReportPet } from './types';
+import { publicPlace } from './placePrivacy';
 
 // pets хүснэгтийн мөр. Generated types байхгүй тул шаардлагатай талбаруудыг
 // сонгон авна (null-able талбарууд DB-ийн default-той нийцнэ).
@@ -37,7 +38,7 @@ export function mapPetRow(row: PetRow): Pet {
     type: row.type as Pet['type'],
     breed: row.breed ?? '',
     color: row.color ?? '',
-    place: row.place ?? '',
+    place: publicPlace(row.place ?? ''),
     district: (row.district ?? '') as Pet['district'],
     phone: row.phone_hidden ? '' : row.phone ?? '',
     phoneHidden: row.phone_hidden ?? false,

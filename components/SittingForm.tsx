@@ -28,6 +28,7 @@ import { normalizePhone, formatPhone, getErrorMessage } from '../lib/utils';
 import type { SittingPetType } from '../lib/types';
 import type { District } from '../lib/districts';
 import { fingerprintSubmission, resolveIdempotencyAttempt, type IdempotencyAttempt } from '../lib/idempotency';
+import { publicPlace } from '../lib/placePrivacy';
 
 type FieldErrors = Partial<Record<'description' | 'place' | 'phone' | 'price' | 'availableTime', string>>;
 const EMPTY_CARE: SittingCareValues = {
@@ -153,7 +154,7 @@ function AuthenticatedSittingForm() {
       if (price && (Number(price) < 0 || Number(price) > 100000000)) next.price = t('sitting_price_invalid');
     }
     if (index === 2) {
-      if (!place.trim()) next.place = t('sitting_place_required');
+      if (!publicPlace(place).trim()) next.place = t('sitting_place_required');
       if (!phoneHidden && normalizePhone(phone).length !== 8) next.phone = t('sitting_phone_invalid');
     }
     return next;
