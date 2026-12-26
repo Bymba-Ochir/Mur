@@ -11,6 +11,7 @@ import Icon from './ui/icons';
 import ShareButtons from './ShareButtons';
 import FieldHint from './ui/FieldHint';
 import PublicPlaceHint from './ui/PublicPlaceHint';
+import ExactPlaceNotice from './ui/ExactPlaceNotice';
 import SittingCareFields, { type SittingCareValues } from './SittingCareFields';
 import { EMPTY_DATE_TIME, parseDateTimeInput } from '../lib/dateTime';
 import AuthRequired from './AuthRequired';
@@ -229,6 +230,7 @@ function AuthenticatedSittingForm() {
             <label htmlFor="s-place">{t('adoption_place_label')}</label>
             <PublicPlaceHint id="s-place-hint" />
             <input id="s-place" value={place} onChange={(e) => { setPlace(e.target.value); setFieldErrors((current) => ({ ...current, place: undefined })); }} placeholder={t('adoption_place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 's-place-hint s-place-error' : 's-place-hint'} />
+            <ExactPlaceNotice place={place} />
             {fieldErrors.place && <p className="field-error" id="s-place-error" role="alert">{fieldErrors.place}</p>}
 
             <button type="button" onClick={location.handleUseLocation} disabled={location.locating} className="locate-btn">
@@ -296,7 +298,7 @@ function AuthenticatedSittingForm() {
         @media (min-width: 1025px) { .pet-form { max-width: 520px; } }
         @media (max-width: 640px) { .pet-form { border-radius: var(--r-lg); max-width: 100%; } }
         @media (max-width: 480px) { .pet-form { border-radius: var(--r-md); } }
-        label { font-size: 12.5px; font-weight: 600; color: var(--primary); margin-top: var(--sp-4); display: block; }
+        label { font-size: 12.5px; font-weight: 600; color: var(--field-label); margin-top: var(--sp-4); display: block; }
         label:first-child { margin-top: 0; }
         input, select, textarea {
           padding: var(--sp-2) var(--sp-3); border: 1.5px solid var(--line); border-radius: var(--r-sm);
@@ -322,7 +324,7 @@ function AuthenticatedSittingForm() {
         .field-hint{margin:var(--sp-1) 0;color:var(--muted);font-size:var(--text-xs);line-height:1.5}.field-error{margin:var(--sp-1) 0 0;color:var(--alert);font-size:var(--text-xs);font-weight:650}.optional{color:var(--muted);font-weight:400}.coordinates{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}
         .locate-btn {
           background: var(--eyebrow-bg); border: 1.5px solid var(--line); border-radius: var(--r-sm);
-          padding: var(--sp-2) var(--sp-3); font-size: var(--text-base); width: 100%; color: var(--primary); font-weight: 600;
+          padding: var(--sp-2) var(--sp-3); font-size: var(--text-base); width: 100%; color: var(--field-label); font-weight: 600;
           min-height: var(--touch-target); cursor: pointer; margin-top: var(--sp-4); font-family: var(--font-body);
         }
         .locate-btn:hover { border-color: var(--accent); }

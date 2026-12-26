@@ -86,7 +86,7 @@ test('page labels share one look and the report form lines up with its title', a
   await prepare(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   const looks = new Set<string>();
-  for (const path of ['/listings', '/clinics', '/adoptions', '/sitting']) {
+  for (const path of ['/listings', '/adoptions', '/messages']) {
     await page.goto(path);
     looks.add(await page.locator('.page-header .eyebrow').evaluate(element => {
       const { fontFamily, fontSize, color, backgroundColor, padding } = getComputedStyle(element);
@@ -155,4 +155,58 @@ test('the page follows the device theme until the visitor picks one', async ({ p
   await expect(html).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('the report form warns while the public place holds a home number', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/report-lost');
+  await page.getByRole('radio', { name: 'Нохой' }).check();
+  await page.locator('#pet-color').fill('Шаргал');
+  await page.getByRole('button', { name: 'Дараах', exact: true }).click();
+  const place = page.locator('#pet-place');
+  const notice = page.getByRole('status').getByText(/тоотын дугаар бичсэн бололтой/);
+  await place.fill('3-р хороо, дэлгүүр');
+  await expect(notice).toHaveCount(0);
+  await place.fill('Туршилтын гудамж 101 тоот');
+  await expect(notice).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await place.fill('Туршилтын гудамж');
+  await expect(notice).toHaveCount(0);
+});
+
+test('search fields look the same on the clinic and listing pages', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const looks = new Set<string>();
+  for (const [path, label, input] of [['/clinics', 'label[for="clinic-search"] > span', '#clinic-search'], ['/listings', '.filter-field--search .filter-label', '.filter-field--search input']]) {
+    await page.goto(path);
+    const read = (selector: string) => page.locator(selector).first().evaluate(element => {
+      const { color, fontSize, fontWeight } = getComputedStyle(element);
+      return [color, fontSize, fontWeight];
+    });
+    looks.add([...await read(label), (await read(input))[2]].join('|'));
+  }
+  expect([...looks]).toHaveLength(1);
+});
+
+test('the main button has one colour across dark pages', async ({ page }) => {
+  await prepare(page);
+  await page.addInitScript(() => localStorage.setItem('mur-theme', 'dark'));
+  await page.goto('/');
+  const colour = (selector: string) => page.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
+  const home = await colour('.hero-actions [data-variant="primary"]');
+  await page.goto('/report-lost');
+  expect(await colour('.pet-form [data-variant="primary"]')).toBe(home);
+});
+
+test('the assistant shows whole example questions and lines up with other pages', async ({ page, isMobile }) => {
+  await prepare(page);
+  await page.goto('/assistant');
+  const log = page.getByRole('log');
+  const last = log.getByRole('button', { name: 'Амьтны өдөр тутмын арчилгааг тайлбарлаач.' });
+  await expect(last).toBeVisible();
+  expect(await log.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(page.locator('#assistant-input-hint')).toBeVisible({ visible: !isMobile });
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
 });

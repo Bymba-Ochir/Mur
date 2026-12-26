@@ -175,8 +175,8 @@ export default function AdoptionsPage() {
         .more-filters summary { align-content: center; width: fit-content; min-height: var(--touch-target); color: var(--field-label); font-size: var(--text-sm); font-weight: 650; cursor: pointer; }
         .more-filters summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .secondary-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-        label { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; color: var(--field-label); font-size: var(--text-xs); font-weight: 700; }
-        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); }
+        label { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); font-weight: 650; }
+        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm); font-weight: 400; }
         input:focus-visible, select:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; border-color: var(--primary-light); }
         .input-wrap { position: relative; display: flex; align-items: center; }
         .input-wrap :global(svg) { position: absolute; left: var(--sp-3); color: var(--muted); pointer-events: none; }

@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
 import Icon from './ui/icons';
@@ -16,7 +16,6 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
 
 export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect, onBook }: { clinic: VetClinic; now?: number | null; distanceKm?: number; selected?: boolean; onSelect?: () => void; onBook?: () => void; }) {
   const { t, lang } = useLanguage();
-  const bookingNoteId = useId();
   const [expanded, setExpanded] = useState(false);
   const opening = now == null ? null : clinicOpening(clinic.hoursEn, now);
   const openingText = opening && (opening.state === 'open'
@@ -37,9 +36,8 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
       {clinic.services.length > 0 && <ul className="services extra" aria-label={t('clinics_services').replace(':', '')}>{clinic.services.map((service) => <li key={service}>{t(SERVICE_I18N[service])}</li>)}</ul>}
       <div className="clinic-actions">
         {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected} aria-label={selected ? undefined : `${t('clinics_show_map')}: ${clinic.name}`}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
-        {onBook && <Button variant="ghost" onClick={onBook} aria-describedby={bookingNoteId}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
+        {onBook && <Button variant="ghost" onClick={onBook} aria-describedby="clinic-call-first"><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
       </div>
-      {onBook && <p id={bookingNoteId} className="booking-note">{t('clinics_book_confirmation')}</p>}
       <button type="button" className="clinic-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         {t(expanded ? 'clinics_less' : 'clinics_more')}
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -94,7 +92,6 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: auto; }
         .clinic-actions :global(.btn-base[data-variant='ghost']) { color: var(--field-label); }
         .clinic-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); font-size: var(--text-sm); }
-        .booking-note { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
         .clinic-source { border-top: 1px solid var(--line); font-size: var(--text-xs); }
         .clinic-source summary { padding-top: var(--sp-3); color: var(--text-secondary); font-weight: 600; cursor: pointer; }
         .clinic-source ul { padding-top: var(--sp-2); }

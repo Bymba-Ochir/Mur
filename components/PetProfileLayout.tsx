@@ -175,20 +175,20 @@ export default function PetProfileLayout({
         }
         .avatar-placeholder {
           width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-          color: var(--primary); background: var(--glass-bg); border-radius: 50%;
+          color: var(--field-label); background: var(--glass-bg); border-radius: 50%;
         }
         .avatar :global(.avatar-image),.photo-box :global(.profile-photo){object-fit:cover}
         .avatar :global(.avatar-image){border-radius:50%}
         .profile-name {
           font-family: var(--font-display); font-size: 22px; font-weight: 700;
-          color: var(--primary); margin-bottom: 4px;
+          color: var(--field-label); margin-bottom: 4px;
         }
         .profile-type { font-size: 14px; color: var(--muted); margin-bottom: var(--sp-2); }
         .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
         .chip {
           display: inline-block; font-size: 12px; padding: 4px 12px;
           background: var(--surface-3); border-radius: var(--r-pill);
-          color: var(--primary); font-weight: 600;
+          color: var(--field-label); font-weight: 600;
         }
         .vax-status { margin-top: var(--sp-2); font-size: 12px; font-family: var(--font-mono); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
         .vax-status span{color:var(--muted);font-weight:400}
@@ -204,8 +204,8 @@ export default function PetProfileLayout({
           font-weight: 600; color: var(--muted); cursor: pointer;
           transition: all 0.15s ease;
         }
-        .tab.active {background:var(--eyebrow-bg); color: var(--primary); }
-        .tab:hover:not(.active) { color: var(--primary); }
+        .tab.active {background:var(--eyebrow-bg); color: var(--field-label); }
+        .tab:hover:not(.active) { color: var(--field-label); }
 
         .tab-content { margin-bottom: var(--sp-4); }
         .photo-box {
@@ -213,7 +213,7 @@ export default function PetProfileLayout({
           border-radius: var(--r-lg); overflow: hidden; position: relative;
           display: flex; align-items: center; justify-content: center;
         }
-        .photo-box.placeholder { color: var(--primary); }
+        .photo-box.placeholder { color: var(--field-label); }
         .description { margin-top: var(--sp-3); font-size: 14px; color: var(--muted); line-height: 1.6; white-space: pre-wrap; }
 
         .history-card {
@@ -227,9 +227,9 @@ export default function PetProfileLayout({
           padding: var(--sp-4); background: var(--card); border: 1px solid var(--line);
           border-radius: var(--r-lg); margin-bottom: var(--sp-4);
         }
-        .section-title { font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: var(--sp-2); }
+        .section-title { font-size: 14px; font-weight: 600; color: var(--field-label); margin-bottom: var(--sp-2); }
         .contact-card p { font-size: 13px; margin: 4px 0; }
-        .phone-link { font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .phone-link { font-size: 14px; font-weight: 600; color: var(--field-label); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
         .phone-row{margin-top:var(--sp-2)}
 
         .share-section { text-align: center; margin: var(--sp-4) 0; }

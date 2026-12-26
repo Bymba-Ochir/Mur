@@ -18,6 +18,7 @@ import MyPetReportPicker from './MyPetReportPicker';
 import BreedSelect from './BreedSelect';
 import FieldHint from './ui/FieldHint';
 import PublicPlaceHint from './ui/PublicPlaceHint';
+import ExactPlaceNotice from './ui/ExactPlaceNotice';
 import AuthRequired from './AuthRequired';
 import LoginModal from './LoginModal';
 import PhonePrivacyField from './PhonePrivacyField';
@@ -386,6 +387,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
             <label htmlFor="pet-place">{status === 'lost' ? t('place_label_lost') : t('place_label_found')}</label>
             <PublicPlaceHint id="pet-place-hint" />
             <input id="pet-place" name="place" value={form.place} onChange={handleChange} placeholder={t('place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'pet-place-hint pet-place-error' : 'pet-place-hint'} />
+            <ExactPlaceNotice place={form.place} />
             {fieldErrors.place && <p id="pet-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.place}</p>}
 
             {!coords && <Button id="map-toggle" variant="secondary" aria-expanded={showMap} aria-controls="report-map" onClick={() => setShowMap(value => !value)}>
@@ -520,7 +522,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }
         .reward-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); margin-top: 0; cursor: pointer; }
         .reward-check input { width: 1.25rem; min-height: 1.25rem; margin: 0; accent-color: var(--primary-dark); }
-        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--primary); background: transparent; border: 1px solid var(--border-subtle); border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--border-subtle); border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
         .locate-btn:hover { background: var(--eyebrow-bg); }
         .locate-btn:disabled { opacity: 0.6; cursor: wait; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

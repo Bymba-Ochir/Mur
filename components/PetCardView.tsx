@@ -124,7 +124,7 @@ export default function PetCardView({
         }
         .thumb :global(img) { object-fit: cover; width: 100%; height: 100%; }
         .emoji {
-          color: var(--primary);
+          color: var(--field-label);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -191,7 +191,7 @@ export default function PetCardView({
         .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
           display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--touch-target);
-          color: var(--primary); font-size: 13px; font-weight: 650; text-decoration: none;
+          color: var(--field-label); font-size: 13px; font-weight: 650; text-decoration: none;
           background: var(--eyebrow-bg); border: 1px solid transparent; padding: 6px 12px; border-radius: var(--r-md);
           transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
         }

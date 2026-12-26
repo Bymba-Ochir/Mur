@@ -108,7 +108,7 @@ export default function AdoptionCardView({
         }
         .thumb :global(img) { transition: transform 0.4s cubic-bezier(.16,1,.3,1); object-fit: cover; width: 100%; height: 100%; }
         .emoji {
-          color: var(--primary); display: flex; align-items: center; justify-content: center;
+          color: var(--field-label); display: flex; align-items: center; justify-content: center;
           width: 80px; height: 80px;
           background: var(--glass-bg); border: 1px solid var(--glass-border);
           border-radius: 50%; box-shadow: var(--shadow-sm);
@@ -139,7 +139,7 @@ export default function AdoptionCardView({
         .card-actions { display: flex; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-3); flex-wrap: wrap; }
         .phone {
           display: inline-flex; align-items: center; gap: 5px; margin-top: 0; font-size: 13px;
-          color: var(--primary); font-weight: 600; text-decoration: none; min-height: var(--touch-target);
+          color: var(--field-label); font-weight: 600; text-decoration: none; min-height: var(--touch-target);
           background: var(--eyebrow-bg); padding: 6px 12px; border-radius: var(--r-pill);
           transition: background 0.15s ease, color 0.15s ease;
         }

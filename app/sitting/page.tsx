@@ -80,7 +80,7 @@ export default function SittingPage() {
     <div className="page-shell">
       <header className="page-header page-header--split">
         <div>
-        <p className="eyebrow">{t('sitting_eyebrow')}</p><h1>{t('sitting_title')}</h1><p>{t('sitting_desc')}</p>
+        <h1>{t('sitting_title')}</h1><p>{t('sitting_desc')}</p>
         </div>
         <Button as="link" href="/sitting/new" variant="primary"><Icon name="plus" size={18} />{t('sitting_new_btn_plain')}</Button>
       </header>
@@ -109,7 +109,7 @@ export default function SittingPage() {
 .filters-panel{margin-bottom:var(--sp-5);padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}
         .filters-heading,.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-4)}h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}
         .reset-filters{min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--field-label);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm);font-weight:700;cursor:pointer}.reset-filters:hover{background:var(--eyebrow-bg)}.reset-filters:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
-        .filter-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--sp-2) var(--sp-3)}label{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--field-label);font-size:var(--text-xs);font-weight:700}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm)}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px;border-color:var(--primary-light)}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:40px}
+        .filter-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--sp-2) var(--sp-3)}label{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--text-secondary);font-size:var(--text-xs);font-weight:650}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm);font-weight:400}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px;border-color:var(--primary-light)}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:40px}
         .more-filters { grid-column: 1 / -1; }
         .more-filters summary { align-content: center; width: fit-content; min-height: var(--touch-target); color: var(--field-label); font-size: var(--text-sm); font-weight: 650; cursor: pointer; }
         .more-filters summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
@@ -120,7 +120,6 @@ export default function SittingPage() {
         @media(max-width:560px){
           .filter-grid,.sitting-grid{grid-template-columns:1fr}
           .page-header { margin-bottom: var(--sp-3); padding-bottom: var(--sp-3); }
-          .page-header .eyebrow { display: none; }
           .filters-heading { align-items: flex-start; margin-bottom: var(--sp-2); gap: var(--sp-2); }
           .filters-heading h2 { font-size: var(--text-base); }
         }

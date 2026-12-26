@@ -373,8 +373,9 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
 
   const request = page.getByRole('button', { name: 'Цаг хүсэх', exact: true }).first();
   const confirmation = 'МӨР хүсэлтийг бүртгэнэ. Эмнэлэг рүү залгаж өдөр, цагаа баталгаажуулна уу.';
-  await expect(request).toHaveAccessibleDescription(confirmation);
-  await expect(page.locator('.clinic-card').filter({ has: request }).getByText(confirmation).first()).toBeVisible();
+  // The page says it once above the list; every request button points to it.
+  await expect(page.locator('#clinic-call-first')).toBeVisible();
+  await expect(request).toHaveAccessibleDescription(/Хүссэн цагаа ч утсаар баталгаажуулна/);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
   await request.click();

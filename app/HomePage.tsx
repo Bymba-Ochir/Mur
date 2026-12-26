@@ -82,8 +82,8 @@ export default function Home() {
 
       <style jsx>{`
         .home {
-          --home-action: #4a3de0;
-          --home-action-hover: #3c32bd;
+          --home-action: var(--primary-dark);
+          --home-action-hover: color-mix(in srgb, var(--primary-dark) 88%, #000);
           --home-link: var(--home-action);
         }
         :global([data-theme="dark"]) .home { --home-link: var(--primary-light); }
