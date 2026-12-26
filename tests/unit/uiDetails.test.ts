@@ -32,7 +32,7 @@ describe('page detail safeguards', () => {
     expect(navbar).toContain('role="menu"');
     expect(navbar).toContain('role="menuitem"');
     expect(globals).toContain('.navbar-wrap .dropdown-item');
-    expect(globals).toContain('grid-template-columns: 30px minmax(0, 1fr)');
+    expect(globals).toContain('grid-template-columns: 17px minmax(0, 1fr)');
   });
 
   it('stacks floating notices and uses SVG fallbacks', () => {

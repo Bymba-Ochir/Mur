@@ -10,7 +10,7 @@ import { getBreedLabel } from '../lib/petBreeds';
  * Картын markup/стиль нь PetCardView-ээс (жагсаалтын карттай нэгдсэн).
  */
 export default function PetPreviewCard({
-  status, name, type, breed, color, district, place, phone, photoPreview, hasReward,
+  status, name, type, breed, color, district, phone, photoPreview, hasReward,
 }: {
   status: PetStatus;
   name: string;
@@ -18,7 +18,6 @@ export default function PetPreviewCard({
   breed?: string;
   color: string;
   district: District | '';
-  place: string;
   phone: string;
   photoPreview: string | null;
   hasReward?: boolean;
@@ -38,7 +37,6 @@ export default function PetPreviewCard({
         breed={breed ? getBreedLabel(breed, lang) : undefined}
         color={color}
         district={district}
-        place={place}
         phone={phone}
         hasReward={hasReward}
         rewardLabel={t('reward_prefix')}

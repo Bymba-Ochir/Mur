@@ -32,7 +32,6 @@ export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatch
       breed={pet.breed ? getBreedLabel(pet.breed, lang) : undefined}
       color={pet.color}
       district={pet.district}
-      place={pet.place}
       phone={pet.phoneHidden ? '' : pet.phone}
       createdAt={pet.createdAt || undefined}
       photoMatchLabel={photoMatchLabel}

@@ -447,12 +447,12 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
       </form>
 
       <aside className="preview-col" aria-label={t('preview_label')}>
-        <PetPreviewCard status={status} name={form.name} type={form.type} breed={form.breed} color={form.color} district={form.district} place={form.place} phone={form.phoneHidden ? '' : form.phone} photoPreview={photo.preview} hasReward={form.hasReward} />
+        <PetPreviewCard status={status} name={form.name} type={form.type} breed={form.breed} color={form.color} district={form.district} phone={form.phoneHidden ? '' : form.phone} photoPreview={photo.preview} hasReward={form.hasReward} />
       </aside>
       {login !== 'closed' && <LoginModal onClose={() => setLogin('closed')} description={t(login === 'saved' ? 'report_guest_login' : 'report_guest_login_unsaved')} />}
 
       <style jsx>{`
-        .form-layout { display: grid; grid-template-columns: minmax(0, 35rem) minmax(17rem, 20rem); justify-content: center; align-items: start; gap: var(--sp-6); width: 100%; }
+        .form-layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(17rem, 20rem); justify-content: space-between; align-items: start; gap: var(--sp-6); width: 100%; }
         .pet-form { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
         .draft-status { margin: var(--sp-3) 0 0; text-align: center; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
         .draft-status[role="alert"] { color: var(--alert); }
@@ -529,7 +529,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .nav-row { display: flex; gap: var(--sp-3); margin-top: 20px; }
         .nav-row :global(.btn-base) { flex: 1; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-        @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 38rem); gap: 0; } .preview-col { display: none; } }
+        @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; } .preview-col { display: none; } }
         @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: 1rem; } .locate-btn { width: 100%; } .pet-form :global(#map-toggle) { width: 100%; } .pet-form :global(#map-toggle) small { display: block; } }
         @media (max-width: 640px) {
           .upload-zone { min-height: 4.5rem; padding: var(--sp-2); }
@@ -538,7 +538,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
           .upload-message small { grid-column: 2; }
           .selected-photos .upload-message { display: flex; gap: 2px; text-align: center; font-size: var(--text-sm); }
           .photo-quality { margin: 0; }
-          .pq-title { display: list-item; padding-block: var(--sp-3); min-height: var(--touch-target); }
+          .pq-title { padding-block: var(--sp-3); min-height: var(--touch-target); }
           .form-step > label { margin-top: var(--sp-3); }
           .nav-row { margin-top: var(--sp-2); }
         }

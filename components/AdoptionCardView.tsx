@@ -22,7 +22,6 @@ export interface AdoptionCardViewProps extends HTMLAttributes<HTMLDivElement> {
   genderLabel?: string;
   breed: string;
   district: string;
-  place: string;
   phone: string;
   imageNode?: ReactNode;
   createdAt?: string;
@@ -37,7 +36,7 @@ export interface AdoptionCardViewProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export default function AdoptionCardView({
-  badgeLabel, name, type, typeLabel, age, gender, genderLabel, breed, district, place, phone,
+  badgeLabel, name, type, typeLabel, age, gender, genderLabel, breed, district, phone,
   imageNode, createdAt, revealed = true, onRevealPhone, interactive = true,
   showPhoneLabel = 'Дугаар харах', callPhoneLabel = 'Утсаар холбогдох', detailHref,
   detailLabel = 'Дэлгэрэнгүй', language = 'mn',
@@ -58,7 +57,7 @@ export default function AdoptionCardView({
         <h3><ListingCardLink href={interactive ? detailHref : undefined} label={detailLabel}>{name || typeLabel || type}</ListingCardLink></h3>
         <p>{typeLabel || type}{breed ? `, ${breed}` : ''}</p>
         {age && <p>{formatPetAge(age, language)}{gender && gender !== 'Тодорхойгүй' ? ` · ${genderLabel || gender}` : ''}</p>}
-        <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {district} — {place}</p>
+        <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {district}</p>
         {createdAt && <p className="time"><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(createdAt, language)}</p>}
         {phone && <div className="card-actions">
         {showMasked ? (

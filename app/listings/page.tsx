@@ -323,7 +323,7 @@ export default function ListingsPage() {
   return (
     <div onClickCapture={rememberCardPosition} className="page-shell">
       <div className="page-header">
-        <p className="listings-kicker">{t('listings_eyebrow')}</p>
+        <p className="eyebrow">{t('listings_eyebrow')}</p>
         <h1>{t('listings_title')}</h1>
         <p className="listings-intro">{t('listings_desc')}</p>
         <button type="button" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
@@ -494,7 +494,6 @@ export default function ListingsPage() {
         }
         .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); margin-bottom: 16px; padding-bottom: 16px; }
         .page-header h1 { margin-top: 4px; font-weight: 700; }
-        .listings-kicker { font-size: var(--text-xs); font-weight: 600; }
         .filter-toggle { display: none; }
         .filter-toggle, .photo-toggle {
           align-items: center; gap: 6px; min-height: var(--touch-target);
@@ -593,7 +592,7 @@ export default function ListingsPage() {
         }
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
           .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
-          .listings-kicker, .listings-intro { display: none; }
+          .page-header .eyebrow, .listings-intro { display: none; }
           .page-header h1 { flex: 1 1 10rem; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
           .filter-toggle { display: inline-flex; }
           .photo-toggle { align-self: center; padding-inline: 10px; font-size: var(--text-xs); }
@@ -601,7 +600,7 @@ export default function ListingsPage() {
           .filters-panel .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
           .filter-field--search { flex: 1 1 calc(100% - 150px); }
           .filter-field--extra { flex: 1 1 30%; }
-          .filter-field select { padding-inline: 5px; text-overflow: ellipsis; font-size: var(--text-xs); }
+          .filter-field select:not([multiple]):not([size]) { padding-inline: 8px 24px; background-position-x: calc(100% - 6px); font-size: var(--text-xs); }
           .filter-toggle { flex: 0 0 auto; white-space: nowrap; }
           .filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
           .filter-bar:not(.open) .filter-field--extra { display: none; }

@@ -121,7 +121,7 @@ test('clinic search leads directly to results and opens the map on request on ph
     await expect(dialog).toHaveCount(0);
     await expect(openMap).toBeFocused();
 
-    const showClinic = results.getByRole('button', { name: 'Газрын зураг дээр харах', exact: true }).first();
+    const showClinic = results.getByRole('button', { name: /^Газрын зураг: / }).first();
     const clinicName = await showClinic.locator('xpath=ancestor::article').getAttribute('aria-label');
     await showClinic.click();
     await expect(dialog.locator('.leaflet-popup strong')).toHaveText(clinicName!);

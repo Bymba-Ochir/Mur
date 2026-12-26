@@ -174,7 +174,7 @@ export default function Home() {
           gap: 12px;
         }
         .home-faq details { max-width:56rem; border-bottom:1px solid var(--border-subtle); }
-        .home-faq summary { padding:16px 0; min-height:48px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
+        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:16px 0; min-height:48px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
         .home-faq p { margin:0 0 18px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.7; }
         .home-faq :global(a) { color:var(--home-link); text-decoration:underline; text-underline-offset:3px; }
         .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }

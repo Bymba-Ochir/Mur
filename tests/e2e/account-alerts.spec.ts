@@ -167,9 +167,10 @@ test('the service worker shows an alert but not for the chat already being read'
   const deliver = (data: object) => cdp.send('ServiceWorker.deliverPushMessage', { origin, registrationId, data: JSON.stringify(data) });
   const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(item => ({ title: item.title, tag: item.tag, url: item.data.url })));
 
-  // Some headless browsers take the push but never list the alert; tests/unit/serviceWorker.test.ts covers the rules there.
+  // GitHub's headless browser ignores the granted permission, so it cannot show any alert; tests/unit/serviceWorker.test.ts covers the rules there.
   const listsAlerts = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
+    if (Notification.permission !== 'granted') return false;
     await registration.showNotification('probe', { tag: 'probe' });
     for (let i = 0; i < 20; i++) {
       const [probe] = await registration.getNotifications({ tag: 'probe' });
@@ -178,7 +179,7 @@ test('the service worker shows an alert but not for the chat already being read'
     }
     return false;
   });
-  test.skip(!listsAlerts, 'This browser does not list notifications');
+  test.skip(!listsAlerts, 'This browser cannot show notifications');
   await expect.poll(shown).toEqual([]);
 
   await page.bringToFront();

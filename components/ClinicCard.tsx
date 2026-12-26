@@ -36,8 +36,8 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
       {clinic.note && <p className="clinic-note extra"><Icon name="info" size={15} aria-hidden="true" />{lang === 'en' ? (clinic.noteEn || 'Please call the clinic for service details.') : clinic.note}</p>}
       {clinic.services.length > 0 && <ul className="services extra" aria-label={t('clinics_services').replace(':', '')}>{clinic.services.map((service) => <li key={service}>{t(SERVICE_I18N[service])}</li>)}</ul>}
       <div className="clinic-actions">
-        {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
-        {onBook && <Button variant="primary" onClick={onBook} aria-describedby={bookingNoteId}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
+        {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected} aria-label={selected ? undefined : `${t('clinics_show_map')}: ${clinic.name}`}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
+        {onBook && <Button variant="ghost" onClick={onBook} aria-describedby={bookingNoteId}><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
       </div>
       {onBook && <p id={bookingNoteId} className="booking-note">{t('clinics_book_confirmation')}</p>}
       <button type="button" className="clinic-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -84,6 +84,8 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         a { color: var(--field-label); font-weight: 650; text-decoration: none; }
         a:hover { text-decoration: underline; }
         .phone-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); padding: 6px 12px; background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-sm); font-weight: 750; }
+        /* The clinic confirms every visit by phone, so calling is the main action. */
+        .phone-list a:first-child { color: var(--text-on-accent); background: var(--primary-dark); }
         .clinic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1.5; }
         .clinic-note :global(svg) { flex: 0 0 auto; margin-top: 2px; }
         ul { margin: 0; padding: 0; list-style: none; }

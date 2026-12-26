@@ -22,6 +22,8 @@ export default function BreedSelect({
 }) {
   const { lang, t } = useLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -42,36 +44,65 @@ export default function BreedSelect({
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener('mousedown', closeOnOutsideClick);
-    searchRef.current?.focus();
+    popoverRef.current?.scrollIntoView?.({ block: 'nearest' });
+    // On a phone the keyboard would cover the list, so let the person open it.
+    if (window.matchMedia?.('(pointer: coarse)').matches) popoverRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+    else searchRef.current?.focus({ preventScroll: true });
     return () => document.removeEventListener('mousedown', closeOnOutsideClick);
   }, [open]);
 
-  function choose(nextValue: string) {
-    onChange(nextValue);
+  function close() {
     setOpen(false);
     setQuery('');
+    triggerRef.current?.focus();
+  }
+
+  function choose(nextValue: string) {
+    onChange(nextValue);
+    close();
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!open) {
+      if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); }
+      return;
+    }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    const options = Array.from(popoverRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+    if (event.key === 'Enter' && event.target === searchRef.current) {
+      // Enter must not send the form while the person is still searching.
+      event.preventDefault();
+      if (query.trim() && filtered.length) choose(filtered[0].value);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const next = options.indexOf(document.activeElement as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0) searchRef.current?.focus();
+    else options[Math.min(next, options.length - 1)]?.focus();
   }
 
   return (
-    <div className="breed-select" ref={rootRef} onKeyDown={(event) => {
-      if (event.key === 'Escape') { setOpen(false); setQuery(''); }
+    <div className="breed-select" ref={rootRef} onKeyDown={handleKeyDown} onBlur={(event) => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setQuery(''); }
     }}>
       <input type="hidden" name={name} value={value} />
       <button
         id={id}
+        ref={triggerRef}
         type="button"
         className={`breed-trigger${className ? ` ${className}` : ''}`}
         onClick={() => { setOpen((current) => !current); setQuery(''); }}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={`${id}-listbox`}
+        aria-controls={open ? `${id}-listbox` : undefined}
       >
         <span className={value ? '' : 'placeholder'}>{value ? getBreedLabel(value, lang) : t('breed_choose')}</span>
-        <ChevronDown size={18} aria-hidden="true" className={open ? 'chevron open' : 'chevron'} />
+        <ChevronDown size={16} aria-hidden="true" className={open ? 'chevron open' : 'chevron'} />
       </button>
 
       {open && (
-        <div className="breed-popover">
+        <div className="breed-popover" ref={popoverRef}>
           <div className="search-wrap">
             <Search size={17} aria-hidden="true" />
             <input
@@ -92,7 +123,7 @@ export default function BreedSelect({
                 type="button"
                 role="option"
                 aria-selected={value === breed.value}
-                className={`breed-option${value === breed.value ? ' selected' : ''}`}
+                className="breed-option"
                 key={breed.value}
                 onClick={() => choose(breed.value)}
               >
@@ -116,15 +147,15 @@ export default function BreedSelect({
         }
         .breed-trigger:hover { border-color: var(--muted); }
         .breed-trigger:focus-visible, .breed-trigger[aria-expanded='true'] {
-          outline: none; border-color: var(--accent);
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+          outline: none; border-color: var(--border-focus);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
         }
         .placeholder { color: var(--muted); }
         .chevron { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
         .chevron.open { transform: rotate(180deg); }
         .breed-popover {
-          position: absolute; top: calc(100% + 7px); left: 0; right: 0;
-          padding: 8px; background: var(--surface-2); border: 1px solid var(--border-strong);
+          position: absolute; top: calc(100% + 6px); left: 0; right: 0; scroll-margin-block: 80px;
+          padding: 6px; background: var(--surface-2); border: 1px solid var(--border-strong);
           border-radius: var(--r-md); box-shadow: var(--shadow-lg); overflow: hidden;
           animation: popover-in .16s var(--ease-out);
         }
@@ -137,21 +168,19 @@ export default function BreedSelect({
         .search-wrap input {
           min-width: 0; width: 100%; min-height: 40px; padding: 0; margin: 0;
           color: var(--ink); background: transparent; border: 0; border-radius: 0;
-          box-shadow: none; outline: none; font: inherit; font-size: 15px;
+          box-shadow: none; outline: none; font: inherit; font-size: 16px;
         }
         .breed-list { max-height: min(270px, 42vh); overflow-y: auto; padding: 6px 2px 1px; overscroll-behavior: contain; }
         .breed-option {
           width: 100%; min-height: 40px; padding: 9px 11px; display: flex;
           align-items: center; justify-content: space-between; gap: 10px; color: var(--text-secondary);
           background: transparent; border: 0; border-radius: var(--r-sm); font: inherit;
-          font-size: 14px; text-align: left; cursor: pointer;
+          font-size: var(--text-sm); font-weight: 500; text-align: left; cursor: pointer;
         }
         .breed-option:hover, .breed-option:focus-visible { color: var(--ink); background: var(--surface-3); outline: none; }
-        .breed-option.selected { color: var(--primary-light); background: color-mix(in srgb, var(--primary) 12%, transparent); font-weight: 600; }
+        .breed-option[aria-selected='true'] { color: var(--field-label); font-weight: 650; }
         .empty { padding: 18px 12px; color: var(--muted); font-size: 13px; text-align: center; }
         @media (max-width: 480px) {
-          .breed-popover { position: fixed; top: auto; left: 12px; right: 12px; bottom: 12px; border-radius: var(--r-lg); padding: 10px; }
-          .breed-list { max-height: min(360px, 55vh); }
           .breed-option { min-height: 44px; font-size: 15px; }
         }
       `}</style>

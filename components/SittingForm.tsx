@@ -268,7 +268,6 @@ function AuthenticatedSittingForm() {
           petTypeLabel={petType === 'Нохой' ? t('type_dog') : petType === 'Муур' ? t('type_cat') : petType === 'Бусад' ? t('type_other') : t('sitting_pet_type_all')}
           description={description}
           district={district}
-          place={place}
           experience={care.experience}
           beginnerLabel={care.isBeginner ? t('sitting_beginner') : undefined}
           availability={care.availability}

@@ -36,6 +36,8 @@ export default function Modal({
     document.body.style.overflow = 'hidden';
 
     function onKey(e: KeyboardEvent) {
+      // An open dropdown handles its own Escape and Tab first.
+      if (e.defaultPrevented || (e.target instanceof Element && e.target.closest('option'))) return;
       if (e.key === 'Escape') {
         onClose();
         return;

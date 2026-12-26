@@ -41,6 +41,7 @@
    ═══════════════════════════════════════════════════════ */
 :root {
   color-scheme: light;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6078' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --brand-primary: #625BF6;
   --brand-wordmark: #342C68;
   --brand-action: #FF6B6B;
@@ -166,6 +167,7 @@
    ═══════════════════════════════════════ */
 [data-theme="dark"] {
   color-scheme: dark;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B7BAC2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --brand-wordmark: #F0ECFF;
   --primary: #8178F7;
   --primary-light: #A49EFC;
@@ -447,18 +449,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .skip-link:focus { top: calc(12px + var(--safe-top)); }
 
 .eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--primary-light);
-  background: var(--eyebrow-bg);
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
-  margin-bottom: var(--sp-4);
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-1);
 }
 
 /* ═══════════════════════════════════════
@@ -482,7 +479,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 480px) {
   body { font-size: 14px; line-height: 1.6; }
-  .eyebrow { font-size: var(--text-xs); padding: 5px 10px; }
 }
 
 /* ═══════════════════════════════════════
@@ -541,7 +537,7 @@ select.filter:focus-visible, input.filter:focus-visible {
    Page header
    ═══════════════════════════════════════ */
 .page-header { margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border-subtle); }
-.page-header .eyebrow { margin-bottom: var(--sp-3); }
+.page-header .eyebrow { margin-bottom: var(--sp-1); font-size: var(--text-xs); }
 .page-header h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin-bottom: var(--sp-2); }
 .page-header p { color: var(--text-secondary); max-width: 560px; line-height: 1.55; }
 .page-header--split { display:flex; align-items:flex-end; justify-content:space-between; gap:var(--sp-4); }
@@ -577,7 +573,6 @@ select.filter:focus-visible, input.filter:focus-visible {
 
 @media (max-width: 640px) {
   .page-header { margin-bottom: var(--sp-4); padding-bottom: var(--sp-4); }
-  .page-header .eyebrow { margin-bottom: var(--sp-2); }
   .page-header h1 { font-size: clamp(1.4rem, 5vw, 1.8rem); }
   .page-header p { font-size: 14px; line-height: 1.6; }
   .page-header--split,.section-heading { align-items:stretch; flex-direction:column; }
@@ -866,9 +861,9 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .dropdown-list { display: grid; gap: 2px; padding-top: 5px; }
 .navbar-wrap .dropdown-item {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: 17px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
@@ -886,10 +881,10 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 }
 .navbar-wrap .dropdown-icon {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; color: currentColor; background: var(--surface-3); border-radius: var(--r-sm);
+  color: currentColor;
 }
 .navbar-wrap .dropdown-item:hover { color: var(--text-primary); background: var(--surface-3); }
-.navbar-wrap .dropdown-danger { margin-top: 4px; color: var(--alert); border-top: 1px solid var(--border-subtle); border-radius: 0 0 var(--r-sm) var(--r-sm); }
+.navbar-wrap .dropdown-danger { margin-top: 4px; color: var(--danger); border-top: 1px solid var(--border-subtle); border-radius: 0 0 var(--r-sm) var(--r-sm); }
 
 
 .navbar-wrap :is(.mobile-menu-btn, .mobile-close-btn) {
@@ -1109,3 +1104,76 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .listing-card--linked :is(.phone, .card-sighting) { position: relative; z-index: 5; }
 .listing-card--linked .thumb .badge, .listing-card--linked .thumb .similarity { z-index: 4; pointer-events: none; }
 .listing-card--linked.pet-card .thumb::after, .listing-card--linked.sitting-card .thumb::after { z-index: 3; }
+
+/* ═══════════════════════════════════════
+   Dropdowns: one arrow and one list style everywhere
+   ═══════════════════════════════════════ */
+/* Outside the layers, and with a doubled :not(), so no form's own padding or background hides the arrow. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 36px;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select:not([multiple]):not([size]):disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* With a mouse the open list matches the header menus. Phones keep their own picker. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (appearance: base-select) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+    select:not([multiple]):not([size]) { align-items: center; overflow: hidden; white-space: nowrap; }
+    select:not([multiple]):not([size])::picker-icon { display: none; }
+    select:not([multiple]):not([size]):open { border-color: var(--border-focus); }
+    select:not([multiple]):not([size])::picker(select) {
+      min-width: anchor-size(self-inline);
+      max-height: min(340px, 60vh);
+      margin-block: 6px;
+      /* Below the field when it fits, so the label stays readable. */
+      position-try-order: normal;
+      padding: 6px;
+      overflow-y: auto;
+      color: var(--text-primary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-lg);
+    }
+    select:not([multiple]):not([size]) option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      border-radius: var(--r-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    select:not([multiple]):not([size]) option:is(:hover, :focus-visible) { color: var(--text-primary); background: var(--surface-3); outline: none; }
+    select:not([multiple]):not([size]) option:checked { color: var(--field-label); font-weight: 650; }
+    select:not([multiple]):not([size]) option::checkmark { order: 1; margin-inline-start: auto; }
+  }
+}
+
+/* Folded sections use the same arrow. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: '';
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 6px;
+  vertical-align: -3px;
+  background: currentColor;
+  mask: var(--select-arrow) center / contain no-repeat;
+}
+details[open] > summary::after { transform: rotate(180deg); }

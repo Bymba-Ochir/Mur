@@ -4,7 +4,7 @@ import PetPreviewCard from '../../components/PetPreviewCard';
 import { DICT, LanguageProvider } from '../../lib/i18n';
 
 const mn = DICT.mn;
-const empty = { status: 'lost', name: '', type: '', color: '', district: '', place: '', phone: '', photoPreview: null } as const;
+const empty = { status: 'lost', name: '', type: '', color: '', district: '', phone: '', photoPreview: null } as const;
 const show = (values: Partial<Parameters<typeof PetPreviewCard>[0]> = {}) =>
   render(<LanguageProvider><PetPreviewCard {...empty} {...values} /></LanguageProvider>);
 afterEach(cleanup);

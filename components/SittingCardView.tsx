@@ -10,7 +10,7 @@ import type { SittingPetType } from '../lib/types';
 
 export interface SittingCardViewProps extends HTMLAttributes<HTMLElement> {
   badgeLabel: string; petType: SittingPetType; petTypeLabel?: string; description: string;
-  district: string; place: string; experience: string; availability: string;
+  district: string; experience: string; availability: string;
   beginnerLabel?: string; availableFrom?: string | null; availableFromLabel?: string;
   price: number | null; phone: string; imageNode?: ReactNode; createdAt?: string;
   revealed?: boolean; onRevealPhone?: () => void; interactive?: boolean;
@@ -19,7 +19,7 @@ export interface SittingCardViewProps extends HTMLAttributes<HTMLElement> {
 }
 
 export default function SittingCardView({
-  badgeLabel, petType, petTypeLabel, description, district, place, experience, availability,
+  badgeLabel, petType, petTypeLabel, description, district, experience, availability,
   beginnerLabel, availableFrom, availableFromLabel,
   price, phone, imageNode, createdAt, revealed = true, onRevealPhone, interactive = true,
   showPhoneLabel = 'Дугаар харах', callPhoneLabel = 'Утсаар холбогдох', freeLabel = 'Үнэгүй',
@@ -39,7 +39,7 @@ export default function SittingCardView({
           <span>{availableFromLabel} <time dateTime={availableFrom}>{dateTimeFormat(language).format(new Date(availableFrom))}</time></span>
         </p>}
         {availability && <p className="clamp-line">{availability}</p>}
-        <p className="place"><Icon name="pin" size={14} aria-hidden="true" /><span>{district} — {place}</span></p>
+        <p className="place"><Icon name="pin" size={14} aria-hidden="true" /><span>{district}</span></p>
         <p className={`price${price === 0 ? ' free' : ''}`}>{price == null ? (language === 'mn' ? 'Үнэ тохиролцоно' : 'Price negotiable') : price !== 0 ? <>₮ {price.toLocaleString(language === 'mn' ? 'mn-MN' : 'en-US')} <span>{perDayLabel}</span></> : freeLabel}</p>
         {createdAt && <p className="time"><Icon name="calendar" size={14} aria-hidden="true" />{relativeTime(createdAt, language)}</p>}
         {phone && <div className="card-actions">

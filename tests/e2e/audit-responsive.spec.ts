@@ -371,7 +371,7 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
   });
   await page.goto('/clinics');
 
-  const request = page.getByRole('button', { name: 'Цагийн хүсэлт бүртгэх', exact: true }).first();
+  const request = page.getByRole('button', { name: 'Цаг хүсэх', exact: true }).first();
   const confirmation = 'МӨР хүсэлтийг бүртгэнэ. Эмнэлэг рүү залгаж өдөр, цагаа баталгаажуулна уу.';
   await expect(request).toHaveAccessibleDescription(confirmation);
   await expect(page.locator('.clinic-card').filter({ has: request }).getByText(confirmation).first()).toBeVisible();
@@ -380,7 +380,7 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
   await request.click();
   const login = page.getByRole('dialog', { name: 'Нэвтрэх' });
   await expect(login.getByText(confirmation, { exact: false })).toBeVisible();
-  await expect(login).toContainText('Цагийн хүсэлт бүртгэхийн тулд нэвтэрнэ үү.');
+  await expect(login).toContainText('Цаг хүсэхийн тулд нэвтэрнэ үү.');
 });
 
 for (const { width, height } of [
@@ -395,7 +395,7 @@ for (const { width, height } of [
       localStorage.setItem('mur-install-dismissed', '1');
     });
     await page.goto('/clinics');
-    const trigger = page.getByRole('button', { name: 'Газрын зураг дээр харах', exact: true }).first();
+    const trigger = page.getByRole('button', { name: /^Газрын зураг: / }).first();
     const name = await trigger.locator('xpath=ancestor::article').getByRole('heading').innerText();
     const clinic = page.getByRole('article', { name, exact: true });
     const address = await clinic.locator('.clinic-facts dd').first().innerText();
@@ -472,7 +472,7 @@ for (const { width, height } of [
     }
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(clinic.getByRole('button', { name: width === 390 ? 'Газрын зураг дээр харах' : 'Сонгосон эмнэлэг' })).toBeFocused();
+    await expect(clinic.getByRole('button', { name: width === 390 ? /^Газрын зураг: / : 'Сонгосон эмнэлэг' })).toBeFocused();
   });
 }
 

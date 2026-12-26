@@ -60,6 +60,7 @@ export default function Onboarding() {
     document.addEventListener('keydown', trapFocus);
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.target instanceof Element && event.target.closest('option')) return;
       if (event.key === 'Escape') setManualRoute(null);
     };
     document.body.style.overflow = 'hidden';

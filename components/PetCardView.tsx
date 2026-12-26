@@ -23,7 +23,6 @@ export interface PetCardViewProps extends HTMLAttributes<HTMLDivElement> {
   breed?: string;
   color: string;
   district: string;
-  place: string;
   phone: string;
   /** Зурган node (next/image эсвэл img); өгөхгүй бол PetIcon дүрс харагдана */
   imageNode?: ReactNode;
@@ -48,7 +47,7 @@ export interface PetCardViewProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export default function PetCardView({
-  status, badgeLabel, name, type, typeLabel, breed, color, district, place, phone,
+  status, badgeLabel, name, type, typeLabel, breed, color, district, phone,
   imageNode, createdAt, photoMatchLabel, hasReward, rewardLabel = 'Шагналтай',
   showPhoneLabel = 'Дугаар харах', callPhoneLabel = 'Утсаар холбогдох',
   detailHref, detailLabel = 'Дэлгэрэнгүй үзэх', sightingHref, sightingLabel = 'Би харсан', language = 'mn',
@@ -61,7 +60,6 @@ export default function PetCardView({
   const title = name || label;
   // The type is not repeated when it already stands in for a missing name.
   const summary = [name ? label : '', breed, color].filter(Boolean).join(', ');
-  const location = [district, place].filter(Boolean).join(' — ');
 
   return (
     <div className={`pet-card${staticClass}${interactive && detailHref ? ' listing-card--linked' : ''}`} {...containerProps}>
@@ -75,7 +73,8 @@ export default function PetCardView({
       <div className="info">
         <h3><ListingCardLink href={interactive ? detailHref : undefined} label={detailLabel}>{title}</ListingCardLink></h3>
         {summary && <p>{summary}</p>}
-        {location && <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {location}</p>}
+        {/* The exact place stays on the listing page: owners sometimes write their door number. */}
+        {district && <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {district}</p>}
         {(hasReward || createdAt) && <div className="card-meta">
           {hasReward ? <p className="reward"><Icon name="sparkles" size={14} aria-hidden="true" /> {rewardLabel}</p> : null}
           {createdAt && <p className="time"><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(createdAt, language)}</p>}

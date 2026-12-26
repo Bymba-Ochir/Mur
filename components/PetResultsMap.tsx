@@ -22,7 +22,7 @@ export default function PetResultsMap({ pets }: { pets: Pet[] }) {
         const title = document.createElement('strong');
         const place = document.createElement('div');
         title.textContent = `${pet.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${pet.type}`;
-        place.textContent = [pet.district, pet.place].filter(Boolean).join(' — ');
+        place.textContent = pet.district;
         popup.append(title, place);
         L.circleMarker([pet.lat, pet.lng], {
           radius: 8,

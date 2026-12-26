@@ -9,7 +9,7 @@ import { getBreedLabel } from '../lib/petBreeds';
  * Үрчлүүлэх форм бөглөх явцад баруун талд харагдах preview карт.
  */
 export default function AdoptionPreviewCard({
-  name, type, age, gender, breed, district, place, phone, photoPreview,
+  name, type, age, gender, breed, district, phone, photoPreview,
 }: {
   name: string;
   type: PetType;
@@ -17,7 +17,6 @@ export default function AdoptionPreviewCard({
   gender: AdoptionGender;
   breed: string;
   district: District;
-  place: string;
   phone: string;
   photoPreview: string | null;
 }) {
@@ -38,7 +37,6 @@ export default function AdoptionPreviewCard({
         genderLabel={genderLabel}
         breed={breed ? getBreedLabel(breed, lang) : ''}
         district={district}
-        place={place}
         phone={phone}
         interactive={false}
         showPhoneLabel={t('listings_card_show_phone')}

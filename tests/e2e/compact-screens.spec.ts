@@ -60,17 +60,58 @@ test('a computer shows the whole clinic card without a button', async ({ page })
   await expect(card.getByRole('button', { name: 'Дэлгэрэнгүй' })).toBeHidden();
 });
 
+test('clinics start in the upper half of a computer screen', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/clinics');
+  const card = page.locator('.clinic-card').first();
+  await expect(card.locator('.opening')).toBeVisible();
+  expect((await card.boundingBox())!.y).toBeLessThan(470);
+  await expect(page.locator('.data-notice p')).toBeVisible();
+  expect((await page.locator('.data-notice').boundingBox())!.height).toBeLessThan(60);
+});
+
+test('phone clinic buttons fit on one line and calling stands out', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/clinics');
+  const card = page.locator('.clinic-card').first();
+  for (const button of await card.locator('.clinic-actions .btn-base').all()) expect((await button.boundingBox())!.height).toBeLessThan(50);
+  const background = (selector: string) => card.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(await background('.phone-list a')).toBe('rgb(74, 61, 224)');
+  expect(await background('.clinic-actions .btn-base:last-child')).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('page labels share one look and the report form lines up with its title', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const looks = new Set<string>();
+  for (const path of ['/listings', '/clinics', '/adoptions', '/sitting']) {
+    await page.goto(path);
+    looks.add(await page.locator('.page-header .eyebrow').evaluate(element => {
+      const { fontFamily, fontSize, color, backgroundColor, padding } = getComputedStyle(element);
+      return [fontFamily, fontSize, color, backgroundColor, padding].join('|');
+    }));
+  }
+  expect([...looks]).toHaveLength(1);
+  await page.goto('/report-lost');
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  expect((await page.locator('.pet-form').boundingBox())!.x).toBeCloseTo(title.x, 0);
+});
+
 test('photo search on a computer waits behind one button', async ({ page }) => {
   await prepare(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('http://127.0.0.1:54321/rest/v1/pet_photos?**', route => route.fulfill({ json: [] }));
   await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => route.fulfill({ json: [{
     id: '5a70755d-d0fb-4123-a074-097719d4c350', name: 'Ердийн зарын жишээ', type: 'Нохой', status: 'lost', district: 'Баянзүрх',
-    created_at: '2026-11-07T00:00:00Z',
+    place: 'Туршилтын гудамж 101 тоот', created_at: '2026-11-07T00:00:00Z',
   }] }));
   await page.goto('/listings');
   const card = page.locator('.pet-card').first();
   await expect(card).toBeVisible();
+  await expect(card).toContainText('Баянзүрх');
+  await expect(card).not.toContainText('101');
   expect((await card.boundingBox())!.y).toBeLessThan(440);
   const button = page.getByRole('button', { name: 'Зургаар хайх' });
   const panel = page.locator('#match-upload-panel');

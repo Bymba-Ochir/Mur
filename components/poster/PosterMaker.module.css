@@ -39,3 +39,5 @@
 @media(max-width:790px){.editor{grid-template-columns:minmax(0,1fr);border-radius:19px}.art{min-height:auto}.preview{padding:20px 14px}.options{gap:12px}.editor .actions button{font-size:13px}.art canvas{max-height:420px}.editor input:not([hidden]){font-size:16px}}
 @container (max-width:700px){.options,.preview{grid-column:1/-1}.art{min-height:0}}
 @media(prefers-reduced-motion:reduce){.editor button{transition:none}}
+/* The editor stays light in dark mode, so its arrow does too. */
+.editor{--select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6078' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}

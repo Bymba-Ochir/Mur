@@ -20,7 +20,6 @@ export default function SittingCard({ listing }: { listing: SittingListing }) {
       petTypeLabel={typeLabel}
       description={listing.description}
       district={listing.district}
-      place={listing.place}
       experience={listing.experience}
       beginnerLabel={listing.isBeginner ? t('sitting_beginner') : undefined}
       availability={listing.availability}

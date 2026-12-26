@@ -85,6 +85,12 @@ describe('PetCard — утасны дугаар нуух/харуулах', () =
   });
 });
 
+it('shows the district but keeps the exact place off the card', () => {
+  renderCard();
+  expect(screen.getByText('Баянзүрх')).toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent(pet.place);
+});
+
 describe('PetCard — «Би харсан»', () => {
   const link = () => screen.queryByRole('link', { name: 'Би харсан: Богино' });
   const show = (change: Partial<Pet>, userId?: string) => {

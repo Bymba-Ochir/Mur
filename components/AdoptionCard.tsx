@@ -28,7 +28,6 @@ export default function AdoptionCard({ adoption }: { adoption: Adoption }) {
       genderLabel={adoption.gender === 'Эрэгтэй' ? t('gender_male') : adoption.gender === 'Эмэгтэй' ? t('gender_female') : t('gender_unknown')}
       breed={adoption.breed ? getBreedLabel(adoption.breed, lang) : ''}
       district={adoption.district}
-      place={adoption.place}
       phone={adoption.phoneHidden ? '' : adoption.phone}
       createdAt={adoption.createdAt || undefined}
       revealed={revealed}

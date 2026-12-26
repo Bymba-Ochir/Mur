@@ -140,7 +140,7 @@ export default function AssistantClient({ embedded = false }: { embedded?: boole
           display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0;
           color: var(--primary); font-size: var(--text-xs); font-weight: 700;
         }
-        .pet-context select, .age-field {
+        select, .age-field {
           width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3);
           color: var(--ink); background: var(--surface-2); border: 1px solid var(--line);
           border-radius: var(--r-sm); font: inherit; font-size: var(--text-sm);
@@ -150,7 +150,7 @@ export default function AssistantClient({ embedded = false }: { embedded?: boole
           width: 100%; min-width: 0; color: var(--ink); background: transparent; border: 0; outline: 0; font: inherit;
         }
         .age-field small { color: var(--muted); font-weight: 500; white-space: nowrap; }
-        .pet-context select:focus-visible, .age-field:focus-within { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+        select:focus-visible, .age-field:focus-within { outline: 2px solid var(--border-focus); outline-offset: 1px; }
         .context-hint { margin: var(--sp-2) 0; color: var(--muted); font-size: var(--text-xs); }
         .message-field {
           display: flex; align-items: flex-end; gap: var(--sp-2); padding: var(--sp-2);
