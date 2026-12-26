@@ -47,11 +47,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                try {
-                  var saved = localStorage.getItem('mur-theme');
-                  var theme = saved || 'light';
+                var system = window.matchMedia('(prefers-color-scheme: dark)');
+                function apply() {
+                  var saved = null;
+                  try { saved = localStorage.getItem('mur-theme'); } catch (e) {}
+                  var theme = saved === 'dark' || saved === 'light' ? saved : system.matches ? 'dark' : 'light';
                   document.documentElement.setAttribute('data-theme', theme);
-                } catch (e) {}
+                }
+                apply();
+                system.addEventListener('change', apply);
               })();
             `,
           }}

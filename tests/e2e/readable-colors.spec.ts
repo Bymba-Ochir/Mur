@@ -9,12 +9,12 @@ const listing = {
 const pages = [
   { path: '/clinics', selectors: [
     '.analytics-notice a', '.analytics-notice .accept', '.analytics-notice .decline', '.district', '.opening', 'dt', '.phone-list a', '.clinic-note', '.services li',
-    '.clinic-actions .btn-base', '.booking-note', '.clinic-source summary', '.clinic-source li', '.clinic-source a',
+    '.clinic-actions .btn-base', '.booking-note', '.clinic-more', '.clinic-source summary', '.clinic-source li', '.clinic-source a',
   ] },
   { path: '/report-lost', selectors: ['.draft-status', '.guest-note span'] },
-  { path: '/adoptions', selectors: ['.page-header .btn-base', '.empty-title'] },
-  { path: '/sitting', selectors: ['.page-header .btn-base', '.empty-title'] },
-  { path: '/listings', selectors: ['.nav-report-trigger', '.filter-toggle', '.mobile-photo-toggle', '.saved-link', '.card-sighting', '.pet-card .reward'] },
+  { path: '/adoptions', selectors: ['.page-header .btn-base', '.empty-links .btn-base', '.empty-title'] },
+  { path: '/sitting', selectors: ['.page-header .btn-base', '.empty-links .btn-base', '.empty-title'] },
+  { path: '/listings', selectors: ['.nav-report-trigger', '.filter-toggle', '.photo-toggle', '.saved-link', '.card-sighting', '.pet-card .reward'] },
   { path: `/pets/${listing.id}`, selectors: ['.detail-status', '.detail-reward', '.owner-link'] },
 ];
 

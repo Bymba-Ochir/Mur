@@ -1,18 +1,26 @@
 'use client';
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { useLocalStorageValue, setLocalStorageValue } from '../lib/useLocalStorageState';
 
 import { useLanguage } from '../lib/i18n';
 
 const THEME_KEY = 'mur-theme';
+const SYSTEM_DARK = '(prefers-color-scheme: dark)';
+
+function subscribeSystem(callback: () => void) {
+  const media = window.matchMedia(SYSTEM_DARK);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
 
 export default function ThemeToggle() {
   const { lang } = useLanguage();
   // localStorage-тэй синхрончлогдсон theme — useSyncExternalStore (SSR-аюулгүй)
   const saved = useLocalStorageValue(THEME_KEY);
 
-  // "Гэрлэн бүрх" — dark default
-  const theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+  // Сонголт хийгээгүй хүнд төхөөрөмжийн горимыг дагана
+  const system = useSyncExternalStore(subscribeSystem, () => window.matchMedia(SYSTEM_DARK).matches, () => false) ? 'dark' : 'light';
+  const theme = (saved === 'dark' || saved === 'light') ? saved : system;
 
   // localStorage/системийн утга өөрчлөгдөхөд <html data-theme> DOM-д бичих
   // (setState биш тул effect дотор зөвшөөрөгдөнө; FOUC-аас layout.tsx-ийн
@@ -22,7 +30,9 @@ export default function ThemeToggle() {
   }, [theme]);
 
   function toggle() {
-    setLocalStorageValue(THEME_KEY, theme === 'dark' ? 'light' : 'dark');
+    const next = theme === 'dark' ? 'light' : 'dark';
+    // Төхөөрөмжтэйгөө ижил болбол дахин автоматаар дагана
+    setLocalStorageValue(THEME_KEY, next === system ? null : next);
   }
 
   return (

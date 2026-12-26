@@ -10,6 +10,7 @@ import { DISTRICTS as DISTRICT_VALUES } from '../../lib/districts';
 import type { District } from '../../lib/districts';
 import type { Adoption, AdoptionGender, PetType } from '../../lib/types';
 import EmptyState from '../../components/ui/EmptyState';
+import EmptyLinks from '../../components/ui/EmptyLinks';
 import Icon from '../../components/ui/icons';
 import { getErrorMessage } from '../../lib/utils';
 
@@ -149,7 +150,7 @@ export default function AdoptionsPage() {
         </div>
       ) : adoptions.length === 0 ? (
         <EmptyState icon={<Icon name="heart" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('adoptions_empty_desc')}>
-          {hasFilters && <Button variant="ghost" onClick={resetFilters}>{t('adoptions_clear_filters')}</Button>}
+          {hasFilters ? <Button variant="ghost" onClick={resetFilters}>{t('adoptions_clear_filters')}</Button> : <EmptyLinks />}
         </EmptyState>
       ) : (
         <section aria-labelledby="adoption-results-title">

@@ -40,6 +40,7 @@
    Light by default. Dark override via [data-theme="dark"].
    ═══════════════════════════════════════════════════════ */
 :root {
+  color-scheme: light;
   --brand-primary: #625BF6;
   --brand-wordmark: #342C68;
   --brand-action: #FF6B6B;
@@ -164,6 +165,7 @@
    Dark Theme Override
    ═══════════════════════════════════════ */
 [data-theme="dark"] {
+  color-scheme: dark;
   --brand-wordmark: #F0ECFF;
   --primary: #8178F7;
   --primary-light: #A49EFC;

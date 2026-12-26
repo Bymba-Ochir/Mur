@@ -326,11 +326,7 @@ export default function ListingsPage() {
         <p className="listings-kicker">{t('listings_eyebrow')}</p>
         <h1>{t('listings_title')}</h1>
         <p className="listings-intro">{t('listings_desc')}</p>
-        <div className="listings-report-actions">
-          <Button as="link" href="/report-lost" variant="ghost">{t('nav_report_lost')}</Button>
-          <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>
-        </div>
-        <button type="button" className="mobile-photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
+        <button type="button" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
           <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
         </button>
       </div>
@@ -496,12 +492,20 @@ export default function ListingsPage() {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
-        .page-header { margin-bottom: 16px; padding-bottom: 16px; }
+        .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); margin-bottom: 16px; padding-bottom: 16px; }
         .page-header h1 { margin-top: 4px; font-weight: 700; }
         .listings-kicker { font-size: var(--text-xs); font-weight: 600; }
-        .listings-report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        .filter-toggle, .mobile-photo-toggle { display: none; }
-        .listings-report-actions :global(.btn-base), .match-actions :global(.btn-base) {
+        .filter-toggle { display: none; }
+        .filter-toggle, .photo-toggle {
+          align-items: center; gap: 6px; min-height: var(--touch-target);
+          padding: 8px 10px; cursor: pointer; color: var(--text-primary);
+          border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
+          font-size: var(--text-xs); font-weight: 650;
+        }
+        .photo-toggle { display: inline-flex; grid-column: 2; grid-row: 1 / span 3; align-self: end; padding-inline: var(--sp-3); font-size: var(--text-sm); }
+        .photo-toggle:hover { border-color: var(--muted); }
+        .match-upload:not(.open) { display: none; }
+        .match-actions :global(.btn-base) {
           min-height: var(--touch-target); border-radius: 10px; color: var(--text-primary);
         }
         .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: 16px; box-shadow: none; }
@@ -589,14 +593,10 @@ export default function ListingsPage() {
         }
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
           .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
-          .listings-kicker, .listings-intro, .listings-report-actions, .match-upload:not(.open) { display: none; }
+          .listings-kicker, .listings-intro { display: none; }
           .page-header h1 { flex: 1 1 10rem; margin: 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
-          .filter-toggle, .mobile-photo-toggle {
-            display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target);
-            padding: 8px 10px; cursor: pointer; color: var(--text-primary);
-            border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
-            font-size: var(--text-xs); font-weight: 650;
-          }
+          .filter-toggle { display: inline-flex; }
+          .photo-toggle { align-self: center; padding-inline: 10px; font-size: var(--text-xs); }
           .filters-panel { padding: 8px; }
           .filters-panel .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
           .filter-field--search { flex: 1 1 calc(100% - 150px); }

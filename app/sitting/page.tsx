@@ -6,6 +6,7 @@ import SittingCard from '../../components/SittingCard';
 import SkeletonCard from '../../components/SkeletonCard';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
+import EmptyLinks from '../../components/ui/EmptyLinks';
 import Icon from '../../components/ui/icons';
 import { DISTRICTS } from '../../lib/districts';
 import { getErrorMessage } from '../../lib/utils';
@@ -101,7 +102,7 @@ export default function SittingPage() {
 
       {pending ? <div className="sitting-grid" aria-busy="true" aria-label={t('sitting_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
         : loadError ? <div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('sitting_load_error_title')}</h2><p>{loadError}</p><Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button></div>
-        : listings.length === 0 ? <EmptyState icon={<Icon name="home" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('sitting_empty_desc')}>{hasFilters && <Button variant="ghost" onClick={resetFilters}>{t('sitting_clear_filters')}</Button>}</EmptyState>
+        : listings.length === 0 ? <EmptyState icon={<Icon name="home" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('sitting_empty_desc')}>{hasFilters ? <Button variant="ghost" onClick={resetFilters}>{t('sitting_clear_filters')}</Button> : <EmptyLinks />}</EmptyState>
         : <section aria-labelledby="sitting-results-title"><div className="results-heading"><h2 id="sitting-results-title">{t('sitting_results_title')}</h2></div><div className="sitting-grid">{listings.map((listing) => <SittingCard key={listing.id} listing={listing} />)}</div>{hasMore && <div className="load-more-row"><Button onClick={() => void load(page + 1)} disabled={loadingMore} variant="ghost" aria-busy={loadingMore}>{loadingMore ? t('loading_more') : t('load_more')}</Button></div>}</section>}
 
       <style jsx>{`

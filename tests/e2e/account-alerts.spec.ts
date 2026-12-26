@@ -167,6 +167,20 @@ test('the service worker shows an alert but not for the chat already being read'
   const deliver = (data: object) => cdp.send('ServiceWorker.deliverPushMessage', { origin, registrationId, data: JSON.stringify(data) });
   const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(item => ({ title: item.title, tag: item.tag, url: item.data.url })));
 
+  // Some headless browsers take the push but never list the alert; tests/unit/serviceWorker.test.ts covers the rules there.
+  const listsAlerts = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    await registration.showNotification('probe', { tag: 'probe' });
+    for (let i = 0; i < 20; i++) {
+      const [probe] = await registration.getNotifications({ tag: 'probe' });
+      if (probe) { probe.close(); return true; }
+      await new Promise(done => setTimeout(done, 100));
+    }
+    return false;
+  });
+  test.skip(!listsAlerts, 'This browser does not list notifications');
+  await expect.poll(shown).toEqual([]);
+
   await page.bringToFront();
   // One at a time: the browser can lose track of alerts shown in the same instant.
   await deliver({ title: 'Таны амьтныг харсан мэдээлэл ирлээ', body: 'b', url: '/privacy', tag: 'sighting:one' });

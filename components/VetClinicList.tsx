@@ -170,7 +170,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           .results-heading h2 { font-size: var(--text-base); }
           .filter-grid { gap: var(--sp-2); }
           select { padding-inline: var(--sp-2); text-overflow: ellipsis; }
-          .filter-actions :global(.btn-base) { padding-inline: var(--sp-1); white-space: normal; text-align: center; line-height: 1.25; }
+          .filter-actions :global(.btn-base) { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: normal; text-align: center; line-height: 1.25; }
         }
         @media (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header h1 { margin-bottom: 0; font-size: var(--text-xl); }
