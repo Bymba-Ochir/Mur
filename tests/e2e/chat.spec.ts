@@ -122,8 +122,25 @@ test('a message that arrives while the thread is opening still appears', async (
   });
 });
 
+test('an open thread shows a message that live delivery never announced', async ({ page }) => {
+  await withChat(async ({ owner, visitor, conversationId }) => {
+    await signIn(page, visitor);
+    // The connection looks open, but nothing ever comes through it.
+    await page.routeWebSocket(/\/realtime\/v1\//, () => {});
+    await page.goto(`/messages/${conversationId}`);
+    await expect(composer(page)).toBeVisible();
+    await post(conversationId, owner.id, 'Чимээгүй алдагдсан');
+    await expect(bubble(page, 'Чимээгүй алдагдсан')).toHaveCount(1, { timeout: 20_000 });
+  });
+});
+
 test('messages sent during a dropped connection appear after it returns', async ({ page }) => {
   test.setTimeout(60_000);
+  // Without the regular check, only the reconnect itself can bring the message.
+  await page.addInitScript(() => {
+    const start = window.setInterval.bind(window);
+    window.setInterval = ((run: TimerHandler, ms?: number) => ms === 15_000 ? 0 : start(run, ms)) as typeof window.setInterval;
+  });
   await withChat(async ({ owner, visitor, conversationId }) => {
     await signIn(page, visitor);
     let offline = false;

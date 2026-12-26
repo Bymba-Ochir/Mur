@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Message } from '../../lib/types';
 const mocks=vi.hoisted(()=>({user:{id:'one'} as {id:string}|null,t:(key:string)=>key,send:vi.fn(),messages:vi.fn(),live:{insert:(()=>{}) as (message:Message)=>void,ready:()=>{}}}));
 vi.mock('../../lib/useAuth',()=>({useAuth:()=>({user:mocks.user,loading:false})}));
@@ -8,6 +8,47 @@ vi.mock('../../lib/chatService',()=>({fetchConversationById:async(id:string)=>({
 import MessageThreadClient from '../../app/messages/[id]/MessageThreadClient';
 const message=(content:string):Message=>({id:content,conversationId:'a',senderId:'one',content,readAt:null,createdAt:'2026-09-01T00:00:00Z'});
 beforeEach(()=>{mocks.user={id:'one'};mocks.messages.mockReset().mockResolvedValue({messages:[],hasMore:false});mocks.send.mockReset();Element.prototype.scrollIntoView=vi.fn();});
+afterEach(()=>{vi.useRealTimers();vi.restoreAllMocks();});
+describe('open thread without live delivery',()=>{
+ const open=async()=>{
+  vi.useFakeTimers();
+  render(<MessageThreadClient id="a"/>);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(0);});
+  expect(screen.getByRole('textbox')).toBeTruthy();
+  mocks.messages.mockClear();
+ };
+ const wait=(ms:number)=>act(async()=>{await vi.advanceTimersByTimeAsync(ms);});
+ it('shows a message that live delivery lost',async()=>{
+  await open();
+  mocks.messages.mockResolvedValue({messages:[{...message('Missed'),senderId:'two'}],hasMore:false});
+  await wait(15_000);
+  expect(screen.getAllByText('Missed',{selector:'p'})).toHaveLength(1);
+  await wait(15_000);
+  expect(screen.getAllByText('Missed',{selector:'p'})).toHaveLength(1);
+ });
+ it('keeps asking after a failure, one request at a time',async()=>{
+  await open();
+  mocks.messages.mockRejectedValueOnce(new Error('offline'));
+  await wait(15_000);
+  let finish!:(value:unknown)=>void;
+  mocks.messages.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  await wait(60_000);
+  expect(mocks.messages).toHaveBeenCalledTimes(2);
+  await act(async()=>finish({messages:[],hasMore:false}));
+  await wait(15_000);
+  expect(mocks.messages).toHaveBeenCalledTimes(3);
+ });
+ it('stays quiet in a hidden tab and after leaving',async()=>{
+  await open();
+  const visible=vi.spyOn(document,'visibilityState','get').mockReturnValue('hidden');
+  await wait(60_000);
+  expect(mocks.messages).not.toHaveBeenCalled();
+  visible.mockReturnValue('visible');
+  cleanup();
+  await wait(60_000);
+  expect(mocks.messages).not.toHaveBeenCalled();
+ });
+});
 describe('message thread isolation',()=>{
  it('clears the old draft when changing conversations',async()=>{
   const {rerender}=render(<MessageThreadClient id="a"/>);

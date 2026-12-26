@@ -26,8 +26,16 @@ function compareMessages(a: Message, b: Message) {
   return a.id === b.id ? 0 : a.id < b.id ? -1 : 1;
 }
 
+/** The server can drop a live message without closing the connection, so an open thread also asks. */
+const CATCH_UP_MS = 15_000;
+
 function mergeMessages(current: Message[], incoming: Message[]) {
   const byId = new Map(current.map(message => [message.id, message]));
+  const changed = incoming.some(message => {
+    const known = byId.get(message.id);
+    return !known || known.readAt !== message.readAt || known.content !== message.content;
+  });
+  if (!changed) return current;
   for (const message of incoming) byId.set(message.id, message);
   return [...byId.values()].sort(compareMessages);
 }
@@ -155,13 +163,19 @@ function MessageThreadContent({ id }: { id: string }) {
       receive([message]);
       if (user && message.senderId !== user.id) void markConversationRead(conv.id).catch(() => undefined);
     }, sync);
-    // A failed catch-up is repeated by the next reconnect, focus or online event.
+    // A failed catch-up is repeated by the timer or the next reconnect, focus or online event.
     function sync() { if (subscribed) void syncLatest().catch(() => undefined); }
     const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    let checking = false;
+    const timer = setInterval(() => {
+      if (checking || document.visibilityState !== 'visible') return;
+      checking = true;
+      void syncLatest().catch(() => undefined).finally(() => { checking = false; });
+    }, CATCH_UP_MS);
     window.addEventListener('online', sync);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      subscribed = false; unsubscribe();
+      subscribed = false; unsubscribe(); clearInterval(timer);
       window.removeEventListener('online', sync);
       document.removeEventListener('visibilitychange', onVisible);
     };
