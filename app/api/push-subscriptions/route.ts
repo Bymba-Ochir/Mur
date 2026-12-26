@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (token) { const { data, error } = await admin.auth.getUser(token); if (error || !data.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 }); userId = data.user.id; }
     if (body.vaccine === true && !userId) return NextResponse.json({ error: 'Вакцины сануулгад нэвтрэх шаардлагатай.' }, { status: 401 });
     if (!district && body.vaccine !== true) return NextResponse.json({ error: 'Дүүрэг сонгоно уу.' }, { status: 400 });
-    const { data: existing, error: findError } = await admin.from('push_subscriptions').select('district,user_id,keys').eq('endpoint', identity.endpoint).maybeSingle();
+    const { data: existing, error: findError } = await admin.from('push_subscriptions').select('district,user_id,alerts_user_id,keys').eq('endpoint', identity.endpoint).maybeSingle();
     if (findError) throw findError;
     if (existing && !canUpdatePushSubscription(existing, userId, keys)) {
       return NextResponse.json({ error: 'Push бүртгэлийг шинэчлэх эрхгүй байна.' }, { status: 403 });

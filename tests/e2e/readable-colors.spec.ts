@@ -1,14 +1,21 @@
 import { test, expect } from './fixtures';
 
+const listing = {
+  id: '5a70755d-d0fb-4123-a074-097719d4c351', name: 'Ердийн зарын жишээ', type: 'Нохой', status: 'lost', district: 'Баянзүрх',
+  place: 'Цэцэрлэг', color: 'Шаргал', phone_hidden: true, has_reward: true, resolved: false,
+  created_by: '5a70755d-d0fb-4123-a074-097719d4c352', created_at: '2026-11-07T00:00:00Z',
+};
+
 const pages = [
   { path: '/clinics', selectors: [
-    '.analytics-notice a', '.analytics-notice .accept', '.analytics-notice .decline', '.district', 'dt', '.phone-list a', '.clinic-note', '.services li',
+    '.analytics-notice a', '.analytics-notice .accept', '.analytics-notice .decline', '.district', '.opening', 'dt', '.phone-list a', '.clinic-note', '.services li',
     '.clinic-actions .btn-base', '.booking-note', '.clinic-source summary', '.clinic-source li', '.clinic-source a',
   ] },
   { path: '/report-lost', selectors: ['.draft-status', '.guest-note span'] },
   { path: '/adoptions', selectors: ['.page-header .btn-base', '.empty-title'] },
   { path: '/sitting', selectors: ['.page-header .btn-base', '.empty-title'] },
-  { path: '/listings', selectors: ['.nav-report-trigger', '.filter-toggle', '.mobile-photo-toggle'] },
+  { path: '/listings', selectors: ['.nav-report-trigger', '.filter-toggle', '.mobile-photo-toggle', '.saved-link', '.card-sighting', '.pet-card .reward'] },
+  { path: `/pets/${listing.id}`, selectors: ['.detail-status', '.detail-reward', '.owner-link'] },
 ];
 
 for (const theme of ['light', 'dark']) {
@@ -21,6 +28,8 @@ for (const theme of ['light', 'dark']) {
     }, theme);
     // Other tests add listings to the shared local database; these two screens are checked while empty.
     await page.route(/127\.0\.0\.1:54321\/rest\/v1\/(rpc\/)?\w*(adoption|sitting)\w*/, route => route.fulfill({ json: [] }));
+    await page.route('http://127.0.0.1:54321/rest/v1/pet_photos?**', route => route.fulfill({ json: [] }));
+    await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => route.fulfill({ json: route.request().headers().accept?.includes('object') ? listing : [listing] }));
     for (const { path, selectors } of pages) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -60,6 +69,9 @@ for (const theme of ['light', 'dark']) {
         expect(lowest, `${path} ${selector} is present`).not.toBe(Infinity);
         expect(lowest, `${path} ${selector} contrast`).toBeGreaterThanOrEqual(4.5);
         expect(size, `${path} ${selector} text size`).toBeGreaterThanOrEqual(13);
+      }
+      for (const link of ['.saved-link', '.owner-link'].filter(selector => selectors.includes(selector))) {
+        await expect(page.locator(link), `${path} ${link} looks like a link`).toHaveCSS('text-decoration-line', 'underline');
       }
     }
   });

@@ -48,14 +48,14 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
 
   return (
     <div className="share-row">
-      {hasNativeShare && (
-        <button type="button" disabled={busy || !url} aria-busy={busy} onClick={handleNativeShare} className="share-btn native">
-          <Icon name="share" size={16} aria-hidden="true" /> {t('share_native')}
-        </button>
-      )}
       <a href={fbShareUrl} target="_blank" rel="noopener noreferrer" className="share-btn fb">
         <Icon name="facebook" size={16} aria-hidden="true" /> {t('share_fb')}
       </a>
+      {hasNativeShare && (
+        <button type="button" disabled={busy || !url} aria-busy={busy} onClick={handleNativeShare} className="share-btn native">
+          <Icon name="share" size={16} aria-hidden="true" /> {t('share_other_app')}
+        </button>
+      )}
       <button type="button" disabled={!url} onClick={handleCopy} className="share-btn copy">
         <Icon name={copyStatus === 'copied' ? 'check' : 'link'} size={16} aria-hidden="true" />
         {copyStatus === 'copied' ? t('share_copied') : copyStatus === 'error' ? t('share_copy_error') : t('share_copy')}
@@ -91,6 +91,8 @@ export function cleanShareUrl(value: string): string {
   try {
     const url = new URL(value);
     url.searchParams.delete('returnTo');
+    // A shared link opens the listing itself, not the form the sender had open.
+    url.hash = '';
     return url.toString();
   } catch { return value; }
 }

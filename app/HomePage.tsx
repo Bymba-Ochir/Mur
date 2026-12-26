@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useLanguage } from '../lib/i18n';
-import { BrandMark } from '../components/ui/BrandLogo';
+import HomePreview from '../components/HomePreview';
 import Button from '../components/ui/Button';
 import Icon from '../components/ui/icons';
 
 const services = [
   { href: '/adoptions', icon: 'heart', title: 'services_adopt', description: 'services_adopt_desc' },
-  { href: '/sitting', icon: 'paw', title: 'services_sitting', description: 'services_sitting_desc' },
+  { href: '/sitting', icon: 'home', title: 'services_sitting', description: 'services_sitting_desc' },
   { href: '/clinics', icon: 'cross', title: 'services_clinics', description: 'services_clinics_desc' },
   { href: '/assistant', icon: 'bot', title: 'services_assistant', description: 'services_assistant_desc' },
 ] as const;
@@ -46,32 +46,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-preview">
-          <div className="preview-map">
-            <svg viewBox="0 0 480 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path className="map-green" d="M0 0h136L82 87 0 75Zm353 151 127-36v125H324Z" />
-              <path className="map-water" d="M-24 208c98 32 144-55 235-43s133 15 210-18l80-38" />
-              <g className="map-streets">
-                <path d="m-24 115 128-18 95 17 141-61 167-6M-24 149l136-18 94 20 158-68 144-6M18 257l107-95L216-16M91 248l71-75 86-189M249 254l33-95 80-179M327 254l24-87 92-188M81 43l90 18 90-17M213 115l74 23 126 37 91-31M246 222l97-28 104 10 61-28" />
-              </g>
-              <path className="map-route" d="M120 156l54-67 85 19 101 31" />
-            </svg>
-            <span className="preview-label">{t('hero_preview_label')}</span>
-            <span className="map-pin" aria-hidden="true"><BrandMark size={32} /></span>
-            {['09:00', '18:30'].map(time => (
-              <span key={time} className="map-sighting">{t('hero_preview_sighting').replace('{time}', time)}</span>
-            ))}
-          </div>
-          <div className="preview-details">
-            <div>
-              <p className="preview-title">{t('type_dog')}</p>
-              <p className="preview-breed">{t('hero_preview_breed')}</p>
-            </div>
-            <p className="preview-location">
-              <Icon name="pin" size={16} />{t('hero_preview_location')}
-            </p>
-          </div>
-        </div>
+        <HomePreview />
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-heading">
@@ -183,106 +158,7 @@ export default function Home() {
           cursor: pointer;
         }
         .guide-row :global(a:focus-visible), .how-guide:focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; }
-        .hero-actions :global(svg), .preview-location :global(svg) { flex: none; }
-
-        .hero-preview {
-          min-width: 0;
-          overflow: hidden;
-          border: 1px solid var(--border-subtle);
-          border-radius: 20px;
-          background: var(--surface-2);
-        }
-        .preview-map {
-          position: relative;
-          height: clamp(168px, 22vw, 264px);
-          overflow: hidden;
-          background: var(--surface-3);
-        }
-        .preview-map > svg { display: block; width: 100%; height: 100%; }
-        .map-green { fill: color-mix(in srgb, #6a946c 21%, var(--surface-3)); }
-        .map-water { fill: none; stroke: color-mix(in srgb, #60a1c3 24%, var(--surface-3)); stroke-width: 22; }
-        .map-streets { fill: none; stroke: var(--surface-2); stroke-width: 5; }
-        .map-route {
-          fill: none;
-          stroke: var(--home-link);
-          stroke-width: 3;
-          stroke-dasharray: 2 7;
-          stroke-linecap: round;
-        }
-        .preview-label {
-          position: absolute;
-          top: 12px;
-          left: 12px;
-          padding: 4px 10px;
-          border-radius: 6px;
-          background: var(--home-action);
-          color: #fff;
-          font-size: var(--text-sm);
-          font-weight: 600;
-        }
-        .map-sighting {
-          position: absolute;
-          top: 65%;
-          left: 25%;
-          transform: translate(-50%, -5px);
-          display: grid;
-          justify-items: center;
-          gap: 4px;
-          color: var(--text-primary);
-          font-size: var(--text-xs);
-          font-weight: 600;
-          white-space: nowrap;
-        }
-        .map-sighting::before {
-          content: '';
-          width: 10px;
-          height: 10px;
-          border: 2px solid var(--surface-2);
-          border-radius: 50%;
-          background: #c55d19;
-        }
-        .map-sighting::after {
-          content: '';
-          position: absolute;
-          inset: 10px -6px -2px;
-          z-index: -1;
-          border-radius: 4px;
-          background: var(--surface-2);
-        }
-        .map-sighting:last-child { top: 58%; left: 75%; }
-        .map-pin {
-          position: absolute;
-          bottom: 55%;
-          left: 54%;
-          display: grid;
-          place-items: center;
-          width: 48px;
-          height: 48px;
-          transform: translateX(-50%);
-          border: 2px solid var(--home-link);
-          border-radius: 50%;
-          background: var(--surface-2);
-          box-shadow: var(--shadow-sm);
-        }
-        .map-pin::after {
-          position: absolute;
-          top: calc(100% - 1px);
-          content: '';
-          border: 6px solid transparent;
-          border-top: 8px solid var(--home-link);
-        }
-        .preview-details {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 8px 16px;
-          padding: 16px 20px;
-        }
-        .preview-title { font-size: var(--text-base); font-weight: 600; }
-        .preview-breed, .preview-location { font-size: var(--text-xs); color: var(--text-secondary); }
-        .preview-location { display: flex; align-items: center; gap: 8px; }
-        .preview-location :global(svg) { color: var(--home-link); }
+        .hero-actions :global(svg) { flex: none; }
 
         .services, .home-faq {
           padding: clamp(24px, 4vw, 56px) 0;
@@ -334,7 +210,6 @@ export default function Home() {
         }
         @media (max-width: 860px) {
           .hero { grid-template-columns: minmax(0, 1fr); }
-          .hero-preview { width: 100%; max-width: 32rem; }
         }
         @media (max-width: 600px) {
           .services-grid { grid-template-columns: minmax(0, 1fr); }
@@ -346,7 +221,6 @@ export default function Home() {
           .hero-kicker, .hero-title, .hero-desc, .hero-actions { grid-column: 1; }
           .hero-actions { max-width: none; }
           .guide-row { justify-content: space-between; margin-top: -8px; }
-          .preview-details { padding: 12px 16px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .hero-actions :global(.btn-base), .services-grid :global(.service-card) { transition: none; }

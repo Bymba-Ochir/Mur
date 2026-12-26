@@ -82,6 +82,7 @@ function DistrictSubscription({ district }: { district: District }) {
           background: var(--card); color: var(--primary); font-family: inherit; font-weight: 650; font-size: 13px;
           cursor: pointer; transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
         }
+        .notify-btn :global(svg), .notify-copy :global(svg) { flex: none; }
         .notify-btn:hover { background: var(--primary); color: var(--text-on-accent); }
         .notify-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .notify-btn:disabled { opacity: 0.6; cursor: not-allowed; }

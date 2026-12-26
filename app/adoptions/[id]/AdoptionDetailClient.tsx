@@ -209,7 +209,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
           font-size: var(--text-sm); font-weight: 700; color: var(--primary); background:var(--eyebrow-bg);border-radius:var(--r-sm);text-decoration: none;
         }
         .owner-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
-        .profile-owner-link { display: inline-flex;align-items:center;gap:var(--sp-1);width:max-content;min-height:var(--touch-target);padding:var(--sp-2) 0;color:var(--primary);font-weight:700;text-decoration:none; }
+        .page-shell :global(.profile-owner-link) { display: inline-flex;align-items:center;gap:var(--sp-1);width:max-content;max-width:100%;min-height:var(--touch-target);padding:var(--sp-2) 0;color:var(--field-label);font-size:var(--text-xs);font-weight:650;text-decoration:underline;text-underline-offset:4px; }
         .owner-actions :global(.btn-base) { flex: 1; min-height: var(--touch-target); }
         .back-row { margin-bottom: var(--sp-3); }
         .profile-action { display:flex;justify-content:center;margin-top:var(--sp-5); }

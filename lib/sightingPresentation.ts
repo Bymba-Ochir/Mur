@@ -39,3 +39,6 @@ export function isRecentSighting(createdAt?: string, now = Date.now()): boolean 
   return Number.isFinite(age) && age >= 0 && age <= 5 * 60_000;
 }
 
+
+/** Opening a listing with this hash opens its «Би харсан» form straight away. */
+export const SIGHTING_FORM_HASH = '#sighting-form';

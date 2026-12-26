@@ -18,6 +18,8 @@ export const API_RATE_POLICIES = {
   'push-status': { ip: minute(60), user: minute(30), requiresUser: true },
   'push-create': { ip: hour(8) },
   'push-browser-status': { ip: minute(60), user: minute(30) },
+  'push-alerts': { ip: hour(120), user: hour(30), requiresUser: true },
+  'message-push': { ip: minute(240), user: minute(60), service: minute(60), requiresUser: true },
   assistant: { ip: { limit: 60, windowSeconds: 600 }, user: { limit: 30, windowSeconds: 600 }, requiresUser: true },
   reports: { ip: minute(30), user: hour(8), requiresUser: true },
   'feedback-create': { ip: hour(10) },

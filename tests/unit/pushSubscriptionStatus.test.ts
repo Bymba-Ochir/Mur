@@ -30,31 +30,37 @@ beforeEach(() => {
 describe('proof-based push status', () => {
   it('checks the guest browser proof and only the requested district', async () => {
     const response = await POST(request());
-    expect(await response.json()).toEqual({ subscribed: true, vaccine: false });
+    expect(await response.json()).toEqual({ subscribed: true, vaccine: false, alerts: false });
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(eq).toHaveBeenCalledWith('endpoint', endpoint);
     expect(getUser).not.toHaveBeenCalled();
-    expect(await (await POST(request({ endpoint, keys, district: 'Хан-Уул' }))).json()).toEqual({ subscribed: false, vaccine: false });
+    expect(await (await POST(request({ endpoint, keys, district: 'Хан-Уул' }))).json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
   });
   it('does not accept a browser-only registration missing from the server', async () => {
     maybeSingle.mockResolvedValue({ data: null, error: null });
-    expect(await (await POST(request())).json()).toEqual({ subscribed: false, vaccine: false });
+    expect(await (await POST(request())).json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
   });
   it('does not reveal registration through an endpoint and forged keys', async () => {
     const response = await POST(request({ endpoint, keys: { ...keys, auth: 'wrong' }, district: 'Баянзүрх', userId: 'alice' }));
-    expect(await response.json()).toEqual({ subscribed: false, vaccine: false });
+    expect(await response.json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
   });
   it.each([undefined, 'Bearer bob'])('does not disclose an owned device to a guest or another account (%s)', async authorization => {
     maybeSingle.mockResolvedValue({ data: { ...row, user_id: 'alice' }, error: null });
     getUser.mockResolvedValue({ data: { user: { id: 'bob' } }, error: null });
-    expect(await (await POST(request(undefined, authorization))).json()).toEqual({ subscribed: false, vaccine: false });
+    expect(await (await POST(request(undefined, authorization))).json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
   });
   it('verifies owner auth on the server and reuses the proof for vaccine status', async () => {
     maybeSingle.mockResolvedValue({ data: { ...row, user_id: 'alice' }, error: null });
     const response = await POST(request(undefined, 'Bearer verified-token'));
-    expect(await response.json()).toEqual({ subscribed: true, vaccine: true });
+    expect(await response.json()).toEqual({ subscribed: true, vaccine: true, alerts: false });
     expect(getUser).toHaveBeenCalledWith('verified-token');
     expect(limitUserRequest).toHaveBeenCalledWith('push-browser-status', 'alice', admin);
+  });
+  it('keeps sighting and chat alerts apart from the vaccine choice', async () => {
+    maybeSingle.mockResolvedValue({ data: { ...row, alerts_user_id: 'alice' }, error: null });
+    expect(await (await POST(request(undefined, 'Bearer verified-token'))).json()).toEqual({ subscribed: true, vaccine: false, alerts: true });
+    getUser.mockResolvedValue({ data: { user: { id: 'bob' } }, error: null });
+    expect(await (await POST(request(undefined, 'Bearer bob'))).json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
   });
   it('rejects a forged bearer instead of downgrading it to a guest', async () => {
     getUser.mockResolvedValue({ data: { user: null }, error: new Error('bad token') });

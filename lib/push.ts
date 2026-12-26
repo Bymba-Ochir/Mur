@@ -39,22 +39,25 @@ export async function subscribeToVaccineReminders(): Promise<void> {
   return subscribePush({ userId: user.id });
 }
 
-async function subscribePush({ district, userId }: { district?: District | null; userId?: string | null }): Promise<void> {
+async function registerDevice(): Promise<PushSubscriptionJSON> {
   if (!isPushSupported()) throw new Error('Энэ browser push мэдэгдэл дэмждэггүй');
   if (!VAPID_PUBLIC_KEY) throw new Error('VAPID түлхүүр тохируулагдаагүй байна');
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
-
+  // Ask first: Safari only shows the question while it still counts as the person's tap.
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Мэдэгдлийн зөвшөөрөл өгөгдөөгүй');
 
+  const registration = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
   });
+  return subscription.toJSON();
+}
 
-  const json = subscription.toJSON();
+async function subscribePush({ district, userId }: { district?: District | null; userId?: string | null }): Promise<void> {
+  const json = await registerDevice();
   const { data: { session } } = await supabase.auth.getSession();
   const response = await fetch('/api/push-subscriptions', {
     method: 'POST',
@@ -65,10 +68,10 @@ async function subscribePush({ district, userId }: { district?: District | null;
   window.dispatchEvent(new Event(PUSH_SUBSCRIPTION_EVENT));
 }
 
-interface PushStatus { subscribed: boolean; vaccine: boolean; }
+interface PushStatus { subscribed: boolean; vaccine: boolean; alerts: boolean; }
 
 async function readPushStatus(district?: District): Promise<PushStatus> {
-  const inactive = { subscribed: false, vaccine: false };
+  const inactive = { subscribed: false, vaccine: false, alerts: false };
   if (!isPushSupported() || Notification.permission !== 'granted') return inactive;
   const registration = await navigator.serviceWorker.getRegistration('/sw.js');
   const subscription = await registration?.pushManager.getSubscription();
@@ -83,7 +86,7 @@ async function readPushStatus(district?: District): Promise<PushStatus> {
   if (!response.ok) throw new Error('Push status unavailable');
   const result = await response.json() as Partial<PushStatus>;
   if (typeof result.subscribed !== 'boolean' || typeof result.vaccine !== 'boolean') throw new Error('Invalid push status');
-  return { subscribed: result.subscribed, vaccine: result.vaccine };
+  return { subscribed: result.subscribed, vaccine: result.vaccine, alerts: result.alerts === true };
 }
 
 export async function isSubscribed(district: District): Promise<boolean> {
@@ -92,4 +95,54 @@ export async function isSubscribed(district: District): Promise<boolean> {
 
 export async function isVaccineSubscribed(): Promise<boolean> {
   return (await readPushStatus()).vaccine;
+}
+
+export type AlertSupport = 'ready' | 'denied' | 'install-ios' | 'unsupported';
+
+/** iPhone and iPad only offer web push to a site opened from the home screen. */
+export function accountAlertSupport(): AlertSupport {
+  if (isPushSupported()) return Notification.permission === 'denied' ? 'denied' : 'ready';
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const installed = (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return ios && !installed ? 'install-ios' : 'unsupported';
+}
+
+export async function hasAccountAlerts(): Promise<boolean> {
+  return (await readPushStatus()).alerts;
+}
+
+async function saveAccountAlerts(device: PushSubscriptionJSON, enabled: boolean, signal?: AbortSignal): Promise<void> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Эхлээд нэвтэрнэ үү');
+  const response = await fetch('/api/push-subscriptions/alerts', {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ endpoint: device.endpoint, keys: device.keys, enabled }),
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(payload?.error || 'Мэдэгдлийн тохиргоог хадгалж чадсангүй.');
+  }
+  window.dispatchEvent(new Event(PUSH_SUBSCRIPTION_EVENT));
+}
+
+async function currentDevice(): Promise<PushSubscriptionJSON | undefined> {
+  if (!isPushSupported()) return undefined;
+  const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+  return (await registration?.pushManager.getSubscription())?.toJSON();
+}
+
+/** Sightings and chat messages for the signed-in person, on this device. */
+export async function enableAccountAlerts(): Promise<void> {
+  await saveAccountAlerts(await registerDevice(), true);
+}
+
+export async function disableAccountAlerts(signal?: AbortSignal): Promise<void> {
+  const device = await currentDevice();
+  if (device) await saveAccountAlerts(device, false, signal);
+}
+
+/** Signing out must still work offline, so this gives up quickly and never throws. */
+export async function stopAccountAlertsOnSignOut(): Promise<void> {
+  try { await disableAccountAlerts(AbortSignal.timeout(3000)); } catch { /* Sign-out continues. */ }
 }

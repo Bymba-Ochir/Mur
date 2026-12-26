@@ -73,6 +73,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   const [showPicker, setShowPicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(0);
   const submitKey = useRef<string | null>(null);
   const countedGuestOpen = useRef(false);
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
@@ -82,6 +83,10 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   const notificationLink = useSyncExternalStore(subscribeToHash, isGuestInboxLink, () => false);
   const showInbox = Boolean(ownerPanel && (ownerView ?? notificationLink));
 
+  // With nothing reported yet, the button beside the photo is the only one needed.
+  const showToggle = !resolved && (showForm || sightings.length > 0 || !(user || guest));
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // Opens the map so the detected point can be checked and moved.
   const location = usePetLocation(() => { submitKey.current = null; setShowPicker(true); }, 'sightings_location_failed');
@@ -107,6 +112,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       setChallengeToken(null);
       location.cancelLocation();
       setShowForm(false);
+      if (!sightings.length) headingRef.current?.focus();
     } else {
       openForm();
     }
@@ -114,13 +120,15 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
 
   useImperativeHandle(ref, () => ({
     open() {
-      if (!openForm()) return;
-      requestAnimationFrame(() => {
-        formRef.current?.scrollIntoView({ block: 'start' });
-        formRef.current?.focus({ preventScroll: true });
-      });
+      if (openForm()) setFocusRequest(request => request + 1);
     },
   }));
+  // Runs after the form is on the page, however long that render takes.
+  useEffect(() => {
+    if (!focusRequest) return;
+    formRef.current?.scrollIntoView({ block: 'start' });
+    formRef.current?.focus({ preventScroll: true });
+  }, [focusRequest]);
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
   const [allowPublicPhoto, setAllowPublicPhoto] = useState(false);
@@ -222,10 +230,10 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
   return (
     <section className="sightings-section" aria-labelledby="sightings-heading">
       <div className="sightings-header">
-        <h2 id="sightings-heading">
-          {t('sightings_title')} ({sightings.length}{hasMore ? '+' : ''})
+        <h2 id="sightings-heading" ref={headingRef} tabIndex={-1}>
+          {t('sightings_heading')} ({sightings.length}{hasMore ? '+' : ''})
         </h2>
-        {!resolved && (
+        {showToggle && (
           <button
             onClick={toggleForm}
             className="sighting-toggle"

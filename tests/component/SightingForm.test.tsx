@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { SightingFeed } from '../../lib/useSightingFeed';
 
@@ -10,7 +11,7 @@ vi.mock('../../components/LocationMap', () => ({ default: ({ onPick }: { onPick:
   <button type="button" onClick={() => onPick({ lat: 47.9, lng: 106.9 })}>map</button> }));
 vi.mock('../../components/GuestSightingChallenge', () => ({ default: ({ onToken }: { onToken: (token: string) => void }) =>
   <button type="button" onClick={() => onToken('token')}>verify</button> }));
-import SightingsList from '../../components/SightingsList';
+import SightingsList, { type SightingsFormHandle } from '../../components/SightingsList';
 import { DICT, LanguageProvider } from '../../lib/i18n';
 
 const mn = DICT.mn;
@@ -20,12 +21,30 @@ const sent = () => mocks.send.mock.calls.at(-1)![1];
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Element.prototype.scrollIntoView = vi.fn();
   mocks.send.mockResolvedValue(undefined);
-  render(<LanguageProvider><SightingsList petId="pet" resolved={false} guestSiteKey="key" feed={feed} onShowOnMap={vi.fn()} /></LanguageProvider>);
-  click(mn.sightings_add);
+  const list = createRef<SightingsFormHandle>();
+  render(<LanguageProvider><SightingsList ref={list} petId="pet" resolved={false} guestSiteKey="key" feed={feed} onShowOnMap={vi.fn()} /></LanguageProvider>);
+  // With no reports yet the page's own «Би харсан» button is the only way in.
+  expect(screen.queryByRole('button', { name: mn.sightings_add })).toBeNull();
+  act(() => list.current!.open());
   click('verify');
 });
 afterEach(cleanup);
+
+it('keeps the focus on the section when an unused form is closed', () => {
+  click(mn.sightings_close);
+  expect(screen.queryByRole('button', { name: mn.sightings_add })).toBeNull();
+  expect(screen.getByRole('heading', { name: `${mn.sightings_heading} (0)` })).toHaveFocus();
+});
+
+it('offers a second button once there are reports to read', () => {
+  cleanup();
+  const sighting = { id: 'one', message: 'Харсан', createdAt: '2026-12-20T00:00:00Z' };
+  render(<LanguageProvider><SightingsList petId="pet" resolved={false} guestSiteKey="key" feed={{ ...feed, sightings: [sighting] } as unknown as SightingFeed} onShowOnMap={vi.fn()} /></LanguageProvider>);
+  click(mn.sightings_add);
+  expect(document.getElementById('sighting-form')).not.toBeNull();
+});
 
 it('asks for a place, photo or note, even when a time is chosen', async () => {
   click(mn.sightings_time_now);

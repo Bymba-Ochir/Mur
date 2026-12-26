@@ -230,7 +230,10 @@ test('one lost listing goes from the form to a chat and is closed by its owner',
       await test.step('the owner still has the hidden phone and closes the listing', async () => {
         await page.goto(`/pets/${petId}`);
         const poster = page.getByRole('button', { name: /постер/i });
+        const share = page.getByRole('button', { name: 'Хуваалцах', exact: true });
+        await share.click();
         await expect(poster).toBeVisible();
+        await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'Засах', exact: true }).click();
         await expect(page.locator('input[type="checkbox"][id$="-hidden"]')).toBeChecked();
         await page.locator('input[type="checkbox"][id$="-hidden"]').uncheck();
@@ -239,7 +242,10 @@ test('one lost listing goes from the form to a chat and is closed by its owner',
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', { name: 'Амьтан олдлоо', exact: true }).click();
         await expect(page.locator('.detail-status')).toHaveAttribute('data-state', 'resolved');
+        await share.click();
+        await expect(page.getByRole('button', { name: 'Холбоос хуулах', exact: true })).toBeVisible();
         await expect(poster).toHaveCount(0);
+        await page.keyboard.press('Escape');
       });
 
       await test.step('the finder sees it closed and can still read the chat', async () => {
@@ -397,6 +403,7 @@ test('a saved pet becomes a listing that is found by photo, shared by QR and ans
 
       await test.step('the QR on each poster size opens this listing', async () => {
         await page.goto(`/pets/${petId}`);
+        await page.getByRole('button', { name: 'Хуваалцах', exact: true }).click();
         await page.getByRole('button', { name: 'QR кодтой постер хийх', exact: true }).click();
         for (const layout of ['Пост', 'Story', 'A4']) {
           await page.getByRole('button', { name: layout, exact: true }).click();
@@ -411,7 +418,7 @@ test('a saved pet becomes a listing that is found by photo, shared by QR and ans
       await test.step('a guest opens the link and reports a sighting with a photo', async () => {
         await passGuestCheck(visitor);
         await visitor.goto(link);
-        await visitor.locator('.sighting-toggle').click();
+        await visitor.getByRole('button', { name: 'Би харсан', exact: true }).click();
         await visitor.locator('#sighting-message').fill(privateNote);
         await visitor.locator('#sighting-place').fill(privatePlace);
         await visitor.getByRole('button', { name: 'Өөр цаг', exact: true }).click();
@@ -494,7 +501,7 @@ test('a guest on the spot can report a sighting without typing anything', async 
       } });
     });
     await page.goto(`/pets/${petId}`);
-    await page.locator('.sighting-toggle').click();
+    await page.getByRole('button', { name: 'Би харсан', exact: true }).click();
     const form = page.locator('#sighting-form');
     const send = form.getByRole('button', { name: 'Эзэнд илгээх', exact: true });
 

@@ -86,6 +86,7 @@ for (const scenario of scenarios) {
 }
 
 test('every public home action opens an existing destination', async ({ page, request }) => {
+  await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: [] }));
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.goto('/');
   const destinations = [...new Set(await page.locator('.home a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))].sort();
@@ -99,7 +100,7 @@ test('every public home action opens an existing destination', async ({ page, re
 test('"I saw a pet" opens the lost listings and says what to do next', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.goto('/');
-  await page.getByRole('link', { name: /^Амьтан харсан/ }).click();
+  await page.locator('.hero-actions').getByRole('link', { name: /^Амьтан харсан/ }).click();
   await expect(page).toHaveURL('/listings?status=lost&seen=1');
   await expect(page.locator('.seen-hint')).toContainText('«Би харсан»');
   await expect(page.getByRole('combobox', { name: 'Төлвөөр шүүх', includeHidden: true })).toHaveValue('lost');
@@ -107,3 +108,70 @@ test('"I saw a pet" opens the lost listings and says what to do next', async ({ 
   await expect(page.locator('.filters-panel')).toBeVisible();
   await expect(page.locator('.seen-hint')).toHaveCount(0);
 });
+
+test('"I saw this" on a listing card opens the report form in one step', async ({ page }, testInfo) => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  const pet = {
+    id, status: 'lost', name: 'Бамбар', type: 'Нохой', breed: '', color: 'шаргал', place: 'Туршилтын талбай', district: 'Баянзүрх',
+    phone: '', phone_hidden: true, has_reward: true, reward: null, photo_url: null, color_signature: null, lat: null, lng: null,
+    resolved: false, created_by: '00000000-0000-4000-8000-000000000002', created_at: '2026-12-20T00:00:00Z', is_hidden: false, archived_at: null,
+  };
+  await page.route('**/rest/v1/pets?*', route => route.fulfill({
+    json: route.request().headers().accept.includes('object') ? pet : [pet],
+  }));
+  await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  await page.goto('/listings?status=lost&seen=1');
+  const card = page.locator('.pet-card');
+  await expect(card).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath('card.png') });
+  await card.getByRole('link', { name: 'Би харсан: Бамбар' }).click();
+  await expect(page).toHaveURL(new RegExp(`/pets/${id}\\?returnTo=.*#sighting-form$`));
+  const form = page.locator('#sighting-form');
+  await expect(form).toBeFocused();
+  await expect(form).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('form.png') });
+  // A reward is visible beside the status, and a shared link does not reopen the sender's form.
+  await expect(page.locator('.detail-heading .detail-reward')).toHaveText('Шагналтай');
+  await page.locator('.detail-entry-actions').getByRole('button', { name: 'Хуваалцах' }).click();
+  await expect(page.getByRole('dialog').locator('.fb')).toHaveAttribute('href', new RegExp(encodeURIComponent(`/pets/${id}`) + '$'));
+  await page.screenshot({ path: testInfo.outputPath('share.png') });
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await expect(card).toHaveCount(1);
+});
+
+for (const width of [1280, 375]) {
+  test(`the newest listing replaces the example without moving the page at ${width}px`, async ({ page }) => {
+    const id = '00000000-0000-4000-8000-000000000001';
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    let requested = '';
+    await page.route('**/rest/v1/pets?*', async route => {
+      requested = route.request().url();
+      await held;
+      await route.fulfill({ json: [{
+        id, status: 'lost', name: 'Туршилтын маш урт нэртэй нохой Бамбар', type: 'Нохой',
+        color: 'шаргал, цээж цагаан, улаан хүзүүвчтэй, баруун чих нь унжсан', district: 'Сонгинохайрхан', created_at: '2026-12-20T00:00:00Z',
+      }] });
+    });
+    await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+    await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const preview = page.locator('.hero-preview');
+    await expect(preview).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByText('Жишээ зар', { exact: true })).toHaveCount(0);
+    await expect.poll(() => requested).not.toBe('');
+    const before = (await preview.boundingBox())!.height;
+    release();
+    await expect(preview.getByText('Сүүлийн зар', { exact: true })).toBeVisible();
+    await expect(preview.locator('.preview-title a')).toHaveAttribute('href', `/pets/${id}`);
+    const grown = (await preview.boundingBox())!.height - before;
+    expect(Math.abs(grown)).toBeLessThanOrEqual(2);
+    // The public home page must not ask for contact details or the exact place.
+    const columns = new URL(requested).searchParams.get('select')!.split(',');
+    for (const hidden of ['*', 'phone', 'place', 'lat', 'lng', 'created_by']) expect(columns).not.toContain(hidden);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}

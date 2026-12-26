@@ -79,6 +79,56 @@ describe('response-independent worker scheduling', () => {
   });
 });
 
+describe('alerts for one account', () => {
+  const push = () => job('account-push', { notificationId: id });
+  const devices = [{ id: owner, endpoint: 'https://fcm.googleapis.com/fcm/send/one', keys: { p256dh: 'p', auth: 'a' } }];
+  const note = { id, user_id: owner, type: 'sighting', href: `/pets/${petId}`, read_at: null, body: 'Нууц хаяг' };
+  function serve(notification: unknown, subscriptions: unknown = devices) {
+    const tables: Record<string, ReturnType<typeof query>> = { notifications: query(notification), push_subscriptions: query(subscriptions) };
+    from.mockImplementation((table: string) => tables[table]);
+    return tables;
+  }
+  const sent = () => JSON.parse(String(vi.mocked(webpush.sendNotification).mock.calls[0][1]));
+
+  it.each([
+    [{ ...note }, 'sighting:' + id],
+    [{ ...note, href: `/pets/${petId}#guest-sightings` }, 'sighting:' + id],
+    [{ ...note, type: 'message', href: `/messages/${petId}` }, `message:/messages/${petId}`],
+  ])('reaches the recipient chosen by the database without private details', async (notification, tag) => {
+    const tables = serve(notification); queue.push(push());
+    expect(await runBackgroundJobs(admin)).toEqual({ processed: 1, failed: 0 });
+    expect(tables.push_subscriptions.eq).toHaveBeenCalledWith('alerts_user_id', owner);
+    expect(sent()).toMatchObject({ url: notification.href, tag });
+    expect(JSON.stringify(sent())).not.toContain('Нууц');
+    expect(vi.mocked(webpush.sendNotification).mock.calls[0][2]).toMatchObject({ urgency: 'high', TTL: 86_400, topic: id.replaceAll('-', '') });
+  });
+  it.each([[null], [{ ...note, read_at: '2026-12-25T00:00:00Z' }]])('stays quiet when the notification is gone or already read', async notification => {
+    serve(notification); queue.push(push());
+    expect(await runBackgroundJobs(admin)).toEqual({ processed: 1, failed: 0 });
+    expect(webpush.sendNotification).not.toHaveBeenCalled();
+  });
+  it('finishes when the person turned alerts off in the meantime', async () => {
+    serve(note, []); queue.push(push());
+    expect((await runBackgroundJobs(admin)).failed).toBe(0);
+    expect(webpush.sendNotification).not.toHaveBeenCalled();
+  });
+  it('never opens an address outside the listing or the chat', async () => {
+    serve({ ...note, href: 'https://evil.example/' }); queue.push(push());
+    expect((await runBackgroundJobs(admin)).failed).toBe(1);
+    expect(webpush.sendNotification).not.toHaveBeenCalled();
+  });
+  it('drops an expired device but retries a provider failure', async () => {
+    const tables = serve(note); queue.push(push());
+    vi.mocked(webpush.sendNotification).mockRejectedValueOnce({ statusCode: 410 });
+    expect((await runBackgroundJobs(admin)).failed).toBe(0);
+    expect(tables.push_subscriptions.delete).toHaveBeenCalledTimes(1);
+    queue.push(push()); vi.mocked(webpush.sendNotification).mockRejectedValueOnce({ statusCode: 503 });
+    expect((await runBackgroundJobs(admin)).failed).toBe(1);
+    expect(rpc).toHaveBeenLastCalledWith('claim_background_job');
+    expect(rpc).toHaveBeenCalledWith('finish_background_job', expect.objectContaining({ outcome: 'retry' }));
+  });
+});
+
 describe('leased, bounded job processing', () => {
   const notification = () => job('sighting-notification', { ownerId: owner, sightingId: id, petId, place: 'Park' });
   it('uses the persisted idempotency key and waits for its write before acknowledging', async () => {

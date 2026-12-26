@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { AppNotification } from '../../lib/workflowService';
 import type { PageResult } from '../../lib/pagination';
 const mocks = vi.hoisted(() => ({ user: {id:'one'} as {id:string}|null, fetch:vi.fn(), mark:vi.fn(), all:vi.fn(), count:vi.fn(), unread:vi.fn(), push:vi.fn(), toast:vi.fn(), refresh:()=>{} }));
+vi.mock('../../components/AccountAlerts', () => ({ default: () => null }));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:mocks.push})}));
 vi.mock('../../lib/useAuth',()=>({useAuth:()=>({user:mocks.user,loading:false})}));
 vi.mock('../../lib/i18n',()=>({useLanguage:()=>({lang:'en',t:(key:string)=>key})}));

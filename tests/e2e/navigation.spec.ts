@@ -2,11 +2,13 @@ import { test, expect } from './fixtures';
 
 test.describe('Үндсэн навигаци', () => {
   test('нүүр хуудас ачаалагдаж, гарчиг харагдана', async ({ page }) => {
+    // No listing yet: the home page falls back to the labelled example.
+    await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: [] }));
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const actions = page.getByRole('navigation', { name: 'Алдсан, олдсон амьтны үндсэн үйлдлүүд' });
-    for (const [name, href] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан надад байгаа', '/report-found'], ['Амьтан харсан', '/listings?status=lost&seen=1']]) {
+    for (const [name, href] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан олсон', '/report-found'], ['Амьтан харсан', '/listings?status=lost&seen=1']]) {
       const action = actions.getByRole('link', { name: new RegExp('^' + name) });
       await expect(action).toHaveAttribute('href', href);
       await expect(action).toBeInViewport();
@@ -19,13 +21,13 @@ test.describe('Үндсэн навигаци', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('Navbar-аар "Алдсан" хуудас руу шилжинэ', async ({ page, isMobile }) => {
+  test('Navbar-аар "Амьтнаа алдсан" хуудас руу шилжинэ', async ({ page, isMobile }) => {
     await page.goto('/');
     if (isMobile) {
       await page.locator('.mobile-menu-btn').click();
       await page.locator('.mobile-nav').waitFor({ state: 'visible' });
     }
-    await page.getByRole('link', { name: 'Алдсан', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Амьтнаа алдсан', exact: true }).first().click();
     await expect(page).toHaveURL(/report-lost/);
     await expect(page.getByRole('heading', { level: 1, name: 'Алдсан амьтны зар' })).toBeVisible();
     // Guests start filling in the form straight away; sign-in comes at publishing.
@@ -33,13 +35,13 @@ test.describe('Үндсэн навигаци', () => {
     await expect(page.getByRole('radio', { name: 'Нохой' })).toBeVisible();
   });
 
-  test('Navbar-аар "Жагсаалт" хуудас руу шилжинэ', async ({ page, isMobile }) => {
+  test('Navbar-аар "Зар үзэх" хуудас руу шилжинэ', async ({ page, isMobile }) => {
     await page.goto('/');
     if (isMobile) {
       await page.locator('.mobile-menu-btn').click();
       await page.locator('.mobile-nav').waitFor({ state: 'visible' });
     }
-    await page.getByRole('link', { name: 'Жагсаалт', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Зар үзэх', exact: true }).first().click();
     await expect(page).toHaveURL(/listings/);
   });
 

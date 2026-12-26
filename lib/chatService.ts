@@ -161,6 +161,17 @@ export async function fetchMessages(
   return { messages: page.items.map(mapMessageRow).reverse(), hasMore: page.hasMore };
 }
 
+/** The message is already saved, so a failed wake-up must never look like a failed message. */
+async function wakeMessagePush(): Promise<void> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    await fetch('/api/messages/notify', {
+      method: 'POST', keepalive: true, headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+  } catch { /* The queued push waits for the next worker run. */ }
+}
+
 /**
  * Мессеж илгээх. Дахин оролдохдоо ижил `messageId` дамжуулбал давхар мессеж үүсэхгүй.
  */
@@ -191,10 +202,11 @@ export async function sendMessage(
     const { data: stored, error: storedError } = await supabase.from('messages').select('*')
       .eq('id', messageId).eq('conversation_id', conversationId).eq('sender_id', user.id).maybeSingle();
     if (storedError) throw storedError;
-    if (stored) return mapMessageRow(stored as MessageRow);
+    if (stored) { void wakeMessagePush(); return mapMessageRow(stored as MessageRow); }
   }
   if (error?.code === '42501') throw new Error('Хэрэглэгчийн харилцах тохиргооноос шалтгаалан мессеж илгээх боломжгүй.');
   if (error) throw error;
+  void wakeMessagePush();
   return mapMessageRow(data as MessageRow);
 }
 

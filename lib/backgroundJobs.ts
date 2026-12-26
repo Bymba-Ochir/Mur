@@ -11,7 +11,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 type Payload = Record<string, unknown>;
 export interface BackgroundJob {
   id: string;
-  kind: 'nearby-push' | 'sighting-notification' | 'storage-cleanup' | 'avatar-cleanup';
+  kind: 'nearby-push' | 'sighting-notification' | 'storage-cleanup' | 'avatar-cleanup' | 'account-push';
   payload: Payload;
   cursor_id: string | null;
   lease_token: string;
@@ -31,37 +31,24 @@ function text(payload: Payload, key: string): string {
   return value;
 }
 
-async function deliverNearbyPage(admin: AdminClient, job: BackgroundJob): Promise<string | null> {
-  const petId = text(job.payload, 'petId');
-  if (!UUID.test(petId)) throw new Error('Invalid background pet ID');
-  const { data: pet, error: petError } = await admin.from('pets').select('id,resolved').eq('id', petId).maybeSingle();
-  if (petError) throw petError;
-  if (!pet || pet.resolved) return null;
+interface DeviceSubscription { id: string; endpoint: string; keys: { p256dh: string; auth: string }; }
+
+function configurePush(): void {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) throw new Error('Background push configuration is missing');
   webpush.setVapidDetails('mailto:mur-mvp@example.com', publicKey, privateKey);
+}
 
-  let query = admin.from('push_subscriptions')
-    .select('id,endpoint,keys').eq('district', text(job.payload, 'district'))
-    .lte('created_at', job.created_at).order('id', { ascending: true }).limit(PUSH_PAGE_SIZE);
-  if (job.cursor_id) query = query.gt('id', job.cursor_id);
-  const { data, error } = await query;
-  if (error) throw error;
-  const subscriptions = data ?? [];
-  const payload = JSON.stringify({
-    title: `${job.payload.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${text(job.payload, 'type')} — ${text(job.payload, 'district')}`,
-    body: `${text(job.payload, 'place')} орчимд шинэ мэдэгдэл бүртгэгдлээ.`,
-    url: `/pets/${petId}`, tag: `nearby:${petId}`,
-  });
-
+async function sendToDevices(admin: AdminClient, job: BackgroundJob, subscriptions: DeviceSubscription[], payload: string,
+  options: { TTL: number; urgency?: 'high' }): Promise<void> {
   let transientFailure = false;
   for (let offset = 0; offset < subscriptions.length; offset += PUSH_CONCURRENCY) {
     await Promise.all(subscriptions.slice(offset, offset + PUSH_CONCURRENCY).map(async (sub) => {
       if (!isAllowedPushEndpoint(sub.endpoint)) return;
       try {
         await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, {
-          timeout: 3000, TTL: 3600, topic: job.id.replaceAll('-', ''),
+          timeout: 3000, ...options, topic: job.id.replaceAll('-', ''),
         });
       } catch (error) {
         const status = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : null;
@@ -78,11 +65,67 @@ async function deliverNearbyPage(admin: AdminClient, job: BackgroundJob): Promis
   // Retry the page without moving its cursor. Stable push tags collapse repeats;
   // an external push provider cannot participate in our database transaction.
   if (transientFailure) throw new Error('Background push delivery temporarily failed');
+}
+
+const SIGHTING_PATH = /^\/pets\/[0-9a-f-]{36}(#guest-sightings)?$/i;
+const MESSAGE_PATH = /^\/messages\/[0-9a-f-]{36}$/i;
+
+/** A lock screen is public: the push says what happened, never where, who or what was written. */
+async function deliverAccountPush(admin: AdminClient, job: BackgroundJob): Promise<null> {
+  const notificationId = text(job.payload, 'notificationId');
+  if (!UUID.test(notificationId)) throw new Error('Invalid background notification ID');
+  const { data: notification, error } = await admin.from('notifications')
+    .select('id,user_id,type,href,read_at').eq('id', notificationId).maybeSingle();
+  if (error) throw error;
+  // Deleted, or already read in the app before the push went out.
+  if (!notification || notification.read_at) return null;
+  const sighting = notification.type === 'sighting' && SIGHTING_PATH.test(notification.href ?? '');
+  if (!sighting && !(notification.type === 'message' && MESSAGE_PATH.test(notification.href ?? ''))) {
+    throw new Error('Invalid background push target');
+  }
+  const { data: devices, error: deviceError } = await admin.from('push_subscriptions')
+    .select('id,endpoint,keys').eq('alerts_user_id', notification.user_id).order('id', { ascending: true }).limit(PUSH_PAGE_SIZE);
+  if (deviceError) throw deviceError;
+  if (!devices?.length) return null;
+  configurePush();
+  await sendToDevices(admin, job, devices, JSON.stringify({
+    title: sighting ? 'Таны амьтныг харсан мэдээлэл ирлээ' : 'Шинэ мессеж ирлээ',
+    body: sighting ? 'Дарж дэлгэрэнгүйг үзнэ үү.' : 'МӨР-ийн чатаар танд бичсэн байна.',
+    url: notification.href,
+    // Each report is news. Further messages in one unopened chat replace the first quietly.
+    tag: sighting ? `sighting:${notification.id}` : `message:${notification.href}`,
+  }), { TTL: 86_400, urgency: 'high' });
+  return null;
+}
+
+async function deliverNearbyPage(admin: AdminClient, job: BackgroundJob): Promise<string | null> {
+  const petId = text(job.payload, 'petId');
+  if (!UUID.test(petId)) throw new Error('Invalid background pet ID');
+  const { data: pet, error: petError } = await admin.from('pets').select('id,resolved').eq('id', petId).maybeSingle();
+  if (petError) throw petError;
+  if (!pet || pet.resolved) return null;
+  configurePush();
+
+  let query = admin.from('push_subscriptions')
+    .select('id,endpoint,keys').eq('district', text(job.payload, 'district'))
+    .lte('created_at', job.created_at).order('id', { ascending: true }).limit(PUSH_PAGE_SIZE);
+  if (job.cursor_id) query = query.gt('id', job.cursor_id);
+  const { data, error } = await query;
+  if (error) throw error;
+  const subscriptions = data ?? [];
+  const payload = JSON.stringify({
+    title: `${job.payload.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${text(job.payload, 'type')} — ${text(job.payload, 'district')}`,
+    body: `${text(job.payload, 'place')} орчимд шинэ мэдэгдэл бүртгэгдлээ.`,
+    url: `/pets/${petId}`, tag: `nearby:${petId}`,
+  });
+
+  await sendToDevices(admin, job, subscriptions, payload, { TTL: 3600 });
   return subscriptions.length === PUSH_PAGE_SIZE ? subscriptions[subscriptions.length - 1].id : null;
 }
 
 async function executeJob(admin: AdminClient, job: BackgroundJob): Promise<string | null> {
   if (job.kind === 'nearby-push') return deliverNearbyPage(admin, job);
+  if (job.kind === 'account-push') return deliverAccountPush(admin, job);
   if (job.kind === 'sighting-notification') {
     const ownerId = text(job.payload, 'ownerId');
     const sightingId = text(job.payload, 'sightingId');

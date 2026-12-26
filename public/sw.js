@@ -18,7 +18,15 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || '/listings' },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    // Someone already reading this chat does not need an alert about it. Browsers
+    // still require every push to show one, so show it silently and close it.
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const reading = typeof data.tag === 'string' && data.tag.startsWith('message:')
+      && windows.some((client) => client.focused && new URL(client.url).pathname === data.url);
+    await self.registration.showNotification(title, reading ? { ...options, silent: true } : options);
+    if (reading) for (const shown of await self.registration.getNotifications({ tag: data.tag })) shown.close();
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {

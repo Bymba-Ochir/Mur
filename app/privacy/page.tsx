@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const PRIVACY_MN: LegalDoc = {
   title: 'Нууцлалын бодлого',
-  updated: '2026 оны 11-р сарын 8',
+  updated: '2026 оны 12-р сарын 25',
   sections: [
     {
       heading: '1. Танилцуулга',
@@ -24,7 +24,7 @@ const PRIVACY_MN: LegalDoc = {
         'Таны нийтэлсэн мэдээлэл: Зар үүсгэхдээ амьтны тухай мэдээлэл, зураг, байршил болон холбоо барих сонголтоо оруулна. Зарын мэдээлэл олон нийтэд харагдана. Алдсан/олдсон, үрчлүүлэх, асрах бүх төрлийн зарт «Утсаа нуух — зөвхөн чатаар холбогдох» сонголт бий. Утсаа нуусан бол дугаар оруулах шаардлагагүй; өмнө оруулсан дугаарыг нийтэд харуулахгүй, хамгаалагдсан хэсэгт хадгална.',
         'Нэвтрэлтийн мэдээлэл: Google-ээр нэвтрэхэд Supabase Auth нь Google бүртгэлийн таних дугаар, имэйл хаяг, имэйл баталгаажсан эсэх болон Google-ээс өгсөн нэр, профайлын зургийн хаягийг хүлээн авна. Имэйлээр нэвтрэх сонголт идэвхтэй үед таны оруулсан хаягт нэг удаагийн нэвтрэх холбоос илгээнэ.',
         'Байршлын мэдээлэл: Таны зөвшөөрлөөр төхөөрөмжийн байршлыг авч дүүрэг болон газрын зургийн цэгийг бөглөж болно. Зар нийтлэхэд сонгосон газрын тайлбар, дүүрэг, координат зартай хамт хадгалагдаж, олон нийтэд харагдана. Нийтлэхийн өмнө цэгээ шалгаж, гэрийнхээ нарийн байршлыг хуваалцах эсэхээ шийднэ үү.',
-        'Төхөөрөмжийн мэдээлэл: Хэрэв та мэдэгдэл хүлээн авахаар бүртгүүлбэл push subscription мэдээлэл (төхөөрөмжийн түлхүүр) хадгалагдана.',
+        'Төхөөрөмжийн мэдээлэл: Хэрэв та мэдэгдэл хүлээн авахаар бүртгүүлбэл push subscription мэдээлэл (төхөөрөмжийн түлхүүр) хадгалагдана. «Би харсан», чатын мэдэгдлийг зөвхөн таныг асаасан үед хөтчийн мэдэгдлийн үйлчилгээгээр илгээх ба хаяг, зурвасын агуулгыг бичихгүй. Унтраах эсвэл бүртгэлээсээ гарахад зогсоно.',
         'Үйл ажиллагааны мэдээлэл: Үрчлүүлэх хүсэлт, асрах захиалга, үйлчилгээний үнэлгээ болон тэдгээрийн төлөвийг үйлчилгээ үзүүлэх, маргаан шалгах зорилгоор хадгална.',
         'Хадгалсан мэдээлэл: Таны хадгалсан зар, хайлтын шүүлтүүр болон тохирох шинэ зарын мэдэгдлийг зөвхөн таны бүртгэлтэй холбож хадгална.',
         'Хөтчийн хадгалалт: Хэл, харагдах байдал, хэмжилтийн зөвшөөрөл зэрэг сонголтыг энэ хөтөч дотор хадгална. Зар оруулах ноорог, сонгосон зураг, талбар болон байршил төхөөрөмжийн хөтөч дотор хадгалагдаж, ноорог 7 хоногийн хугацаатай байна. Нэвтрэхээс өмнө бөглөсөн ноорог 1 хоногийн хугацаатай; тухайн маягтаас нэвтэрвэл таны бүртгэлийн ноорог болно. Хөтчийн сайтын хадгалалтыг цэвэрлэвэл эдгээр локал мэдээлэл устна.',
@@ -81,7 +81,7 @@ const PRIVACY_MN: LegalDoc = {
 
 const PRIVACY_EN: LegalDoc = {
   title: 'Privacy Policy',
-  updated: 'November 8, 2026',
+  updated: 'December 25, 2026',
   sections: [
     {
       heading: '1. Introduction',
@@ -96,7 +96,7 @@ const PRIVACY_EN: LegalDoc = {
         'Information you post: When creating a listing, you provide pet details, photos, location, and contact preferences. Listing details are public. Lost/found, adoption, and sitting listings all offer Hide phone — contact by chat only. With this option enabled, a phone number is optional; any previously supplied number is kept in protected storage and hidden from the public.',
         'Sign-in information: When you sign in with Google, Supabase Auth receives your Google account identifier, email address, email verification status, and any name and profile picture URL Google provides. When email sign-in is available, we send a one-time sign-in link to the address you enter.',
         'Location information: With your permission, device location can fill the district and map marker. Publishing a listing stores the selected location description, district, and coordinates with the public listing. Check the marker before posting and decide whether to disclose your exact home location.',
-        'Device information: If you subscribe to notifications, we store your push subscription data (device key).',
+        'Device information: If you subscribe to notifications, we store your push subscription data (device key). Alerts about sighting reports and chat messages are sent through your browser’s notification service only after you turn them on, and never contain an address or message text. They stop when you turn them off or sign out.',
         'Activity information: We store adoption applications, sitting bookings, service reviews, and their statuses to provide the service and investigate disputes.',
         'Saved information: Saved listings, search filters, and matching-listing notifications are stored only in connection with your account.',
         'Browser storage: Preferences such as language, appearance, and analytics consent are saved in this browser. Listing drafts, selected photos, fields, and locations are saved locally in the browser with a seven-day draft expiry. A draft filled in before signing in is kept for one day and becomes a draft of your account when you sign in from that form. Clearing site storage removes this local information.',

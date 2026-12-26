@@ -11,3 +11,9 @@ it('requires the existing browser keys to update or claim a guest subscription',
   expect(allowed({ user_id: null, keys }, 'alice', keys)).toBe(true);
   expect(allowed({ user_id: null, keys }, null, keys)).toBe(true);
 });
+it('protects a device that receives one account\'s sighting and chat alerts', () => {
+  const existing = { user_id: null, alerts_user_id: 'alice', keys };
+  expect(allowed(existing, 'bob', keys)).toBe(false);
+  expect(allowed(existing, null, keys)).toBe(false);
+  expect(allowed(existing, 'alice', keys)).toBe(true);
+});

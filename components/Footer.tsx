@@ -8,8 +8,9 @@ import DonateButton, { type BankTransfer } from './DonateButton';
 const footerGroups: { title: TranslationKey; links: { href: string; label: TranslationKey }[] }[] = [
   { title: 'footer_listings_heading', links: [
     { href: '/listings', label: 'nav_listings' },
-    { href: '/report-lost', label: 'nav_lost' },
-    { href: '/report-found', label: 'nav_found' },
+    { href: '/report-lost', label: 'nav_report_lost' },
+    { href: '/report-found', label: 'nav_report_found' },
+    { href: '/listings?status=lost&seen=1', label: 'nav_report_seen' },
   ] },
   { title: 'nav_services', links: [
     { href: '/adoptions', label: 'nav_adoptions' },

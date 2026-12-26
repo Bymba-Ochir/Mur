@@ -73,12 +73,12 @@ test('status proof cannot read or modify a different account subscription', asyn
     for (const headers of viewers) {
       const response = await request.post('/api/push-subscriptions/status', { data: proof, headers });
       expect(response.status()).toBe(200);
-      expect(await response.json()).toEqual({ subscribed: false, vaccine: false });
+      expect(await response.json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
     }
     const owner = await request.post('/api/push-subscriptions/status', { data: proof, headers: { Authorization: `Bearer ${tokens[0]}` } });
-    expect(await owner.json()).toEqual({ subscribed: true, vaccine: true });
+    expect(await owner.json()).toEqual({ subscribed: true, vaccine: true, alerts: false });
     const wrong = await request.post('/api/push-subscriptions/status', { data: { ...proof, keys: { ...keys, auth: 'wrong' } }, headers: { Authorization: `Bearer ${tokens[0]}` } });
-    expect(await wrong.json()).toEqual({ subscribed: false, vaccine: false });
+    expect(await wrong.json()).toEqual({ subscribed: false, vaccine: false, alerts: false });
     const mutation = await request.post('/api/push-subscriptions', { data: { ...proof, district: 'Хан-Уул' } });
     expect(mutation.status()).toBe(403);
     const original = await admin.from('push_subscriptions').select('district,user_id').eq('endpoint', endpoint).single();

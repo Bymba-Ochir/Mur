@@ -69,7 +69,7 @@ test('clinic sidebar fits short desktop screens without an inner scrollbar', asy
 });
 
 test('tablet map opens on demand and becomes a sidebar above 1100px', async ({ page }) => {
-  const toggle = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+  const toggle = page.getByRole('button', { name: 'Газрын зураг', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Эмнэлгийн байршил' });
   const sidebar = page.locator('.map-panel');
 
@@ -104,7 +104,7 @@ test('clinic search leads directly to results and opens the map on request on ph
     const search = page.locator('#clinic-search');
     const results = page.locator('.clinic-results');
     const phone = results.locator('a[href^="tel:"]').first();
-    const openMap = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+    const openMap = page.getByRole('button', { name: 'Газрын зураг', exact: true });
     await expect(openMap).toBeVisible();
     await expect(page.locator('.clinic-map')).toHaveCount(0);
     await expect(phone).toBeVisible();

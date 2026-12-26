@@ -327,8 +327,8 @@ export default function ListingsPage() {
         <h1>{t('listings_title')}</h1>
         <p className="listings-intro">{t('listings_desc')}</p>
         <div className="listings-report-actions">
-          <Button as="link" href="/report-lost" variant="ghost">{t('hero_btn_lost')}</Button>
-          <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
+          <Button as="link" href="/report-lost" variant="ghost">{t('nav_report_lost')}</Button>
+          <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>
         </div>
         <button type="button" className="mobile-photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
           <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
@@ -451,8 +451,8 @@ export default function ListingsPage() {
               <Button variant="primary" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>
             ) : (
               <>
-                <Button as="link" href="/report-lost" variant="primary">{t('hero_btn_lost')}</Button>
-                <Button as="link" href="/report-found" variant="ghost">{t('hero_btn_found')}</Button>
+                <Button as="link" href="/report-lost" variant="primary">{t('nav_report_lost')}</Button>
+                <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>
               </>
             )}
           </div>
@@ -526,13 +526,11 @@ export default function ListingsPage() {
           display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
           flex-wrap: wrap; margin: 16px 0;
         }
-        .saved-link {
-          min-height: var(--touch-target); display: inline-flex; align-items: center; color: var(--text-secondary);
-          font-size: var(--text-xs); font-weight: 650; text-decoration: underline;
-          text-decoration-color: transparent; text-underline-offset: 4px;
-          transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
+        .filter-actions :global(.saved-link) {
+          min-height: var(--touch-target); display: inline-flex; align-items: center; color: var(--field-label);
+          font-size: var(--text-xs); font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
         }
-        .saved-link:hover { color: var(--text-primary); text-decoration-color: currentColor; }
+        .filter-actions :global(.saved-link:hover) { color: var(--text-primary); }
         .district-tools { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;

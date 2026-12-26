@@ -192,10 +192,11 @@ for (const { width, height } of [
     await post.click();
     const reportMenu = page.locator('#nav-report');
     const reportLinks = reportMenu.getByRole('link');
-    await expect(reportLinks).toHaveCount(2);
+    await expect(reportLinks).toHaveCount(3);
     for (const [index, name, href] of [
-      [0, 'Алдсан амьтнаа мэдээлэх', '/report-lost'],
-      [1, 'Олдсон амьтныг мэдээлэх', '/report-found'],
+      [0, 'Амьтнаа алдсан', '/report-lost'],
+      [1, 'Амьтан олсон', '/report-found'],
+      [2, 'Амьтан харсан', '/listings?status=lost&seen=1'],
     ] as const) {
       const option = reportLinks.nth(index);
       await expect(option).toHaveText(name);
@@ -220,6 +221,8 @@ for (const { width, height } of [
       await expect(reportLinks.first()).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(reportLinks.nth(1)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(reportLinks.nth(2)).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.locator('.mobile-menu-btn')).toBeFocused();
       await expect(reportMenu).toBeHidden();
@@ -486,7 +489,7 @@ for (const { width, height } of [
     await page.goto('/clinics');
 
     const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
-    const map = page.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+    const map = page.getByRole('button', { name: 'Газрын зураг', exact: true });
     await expect(search).toBeInViewport({ ratio: 1 });
     await expect(map).toBeInViewport({ ratio: 1 });
     for (const control of [search, map]) {
@@ -522,7 +525,7 @@ test('clinic filters follow visual keyboard order and return focus to search aft
 
   const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
   const filters = page.getByRole('region', { name: 'Тохирох эмнэлэг олох' });
-  const map = filters.getByRole('button', { name: 'Газрын зураг харах', exact: true });
+  const map = filters.getByRole('button', { name: 'Газрын зураг', exact: true });
   const clear = filters.getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
   await search.fill('тохирохгүй эмнэлэг');
   await expect(clear).toBeVisible();
@@ -533,7 +536,8 @@ test('clinic filters follow visual keyboard order and return focus to search aft
   for (const control of [
     filters.getByRole('combobox', { name: 'Хот, дүүрэг, аймаг' }),
     filters.getByRole('combobox', { name: 'Үйлчилгээ' }),
-    filters.getByRole('button', { name: 'Ойролцоох эмнэлэг олох' }),
+    filters.getByRole('button', { name: 'Одоо нээлттэй' }),
+    filters.getByRole('button', { name: 'Надад ойр' }),
     map,
     clear,
   ]) {

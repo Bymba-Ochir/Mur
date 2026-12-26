@@ -388,3 +388,35 @@ test('a browser rejecting native File storage restores the same image bytes afte
   await expect(image).toBeVisible();
   expect(await imageBytes()).toEqual(original);
 });
+
+test('after publishing, the next steps come in order and work from the same screen', async ({ page }, testInfo) => {
+  if (!userId) throw new Error('Missing local test user');
+  const admin = createAdminClient();
+  const color = `Нийтэлсний дараа ${randomUUID()}`;
+  try {
+    await page.goto('/report-lost');
+    await completeReport(page, color);
+    await page.locator('.form-submit').click();
+    const title = page.locator('#report-success-title');
+    await expect(title).toBeVisible();
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    await expect(page.locator('.next-steps h3')).toHaveText(['Facebook группт тавих', 'Постер наах', 'Мэдээллээ шалгаж байх']);
+    await expect(page.locator('.next-steps .account-alerts')).toBeVisible();
+    const path = await page.locator('.view-post').getAttribute('href');
+    await expect(page.locator('.next-steps .fb')).toHaveAttribute('href', new RegExp(encodeURIComponent(path!) + '$'));
+    await expect(page.getByRole('button', { name: 'QR кодтой постер хийх' })).toBeVisible();
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: testInfo.outputPath(`next-steps-${width}.png`), fullPage: true });
+    }
+    await page.getByRole('button', { name: 'QR кодтой постер хийх' }).click();
+    await expect(page.locator('.next-steps canvas')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath('next-steps-poster.png'), fullPage: true });
+  } finally {
+    const cleanup = await admin.from('pets').delete().eq('created_by', userId).eq('color', color);
+    if (cleanup.error) throw cleanup.error;
+  }
+});

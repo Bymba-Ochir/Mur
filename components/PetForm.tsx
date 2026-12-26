@@ -6,7 +6,7 @@ import { DISTRICT_COORDS } from '../lib/districtCoords';
 import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
 import Icon from './ui/icons';
-import ShareButtons from './ShareButtons';
+import ReportSuccess from './ReportSuccess';
 import LocationMap from './LocationMap';
 import PetPreviewCard from './PetPreviewCard';
 import PawTrail from './PawTrail';
@@ -254,29 +254,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
     setFocusRequest({ target: 'heading' });
   }
 
-  if (submit.done && submit.newPetId) {
-    const petPath = `/pets/${submit.newPetId}`;
-    const petUrl = typeof window !== 'undefined' ? new URL(petPath, window.location.origin).href : '';
-    return (
-      <section className="success-box" role="status" aria-labelledby="report-success-title">
-        <span className="success-icon" aria-hidden="true"><Icon name="check" size={28} /></span>
-        <h2 id="report-success-title">{t('report_published')}</h2>
-        <p>{t('success_msg')}</p>
-        <Button as="link" href={petPath} variant="primary" className="view-post">{t('report_view_post')}<Icon name="arrowRight" size={16} /></Button>
-        <ShareButtons url={petUrl} title={status === 'lost' ? t('report_lost_eyebrow') : t('report_found_eyebrow')} />
-        <Button variant="secondary" onClick={addAnother} className="add-another">{t('add_another')}</Button>
-        <style jsx>{`
-          .success-box { max-width: 38rem; margin-inline: auto; padding: var(--sp-7); color: var(--ink); background: var(--success-bg); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); border-radius: var(--r-xl); text-align: center; box-shadow: var(--shadow-sm); }
-          .success-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto var(--sp-3); color: var(--success); background: var(--card); border-radius: 50%; }
-          h2 { margin: 0 0 var(--sp-2); font-family: var(--font-heading); font-size: var(--text-xl); }
-          p { margin: 0 0 var(--sp-5); color: var(--muted); }
-          .success-box :global(.view-post) { margin-bottom: var(--sp-4); }
-          .success-box :global(.add-another) { margin-top: var(--sp-4); }
-          @media (max-width: 640px) { .success-box { padding: var(--sp-5); border-radius: var(--r-lg); } }
-        `}</style>
-      </section>
-    );
-  }
+  if (submit.done && submit.newPetId) return <ReportSuccess petId={submit.newPetId} status={status} onAddAnother={addAnother} />;
 
   if (draft.phase === 'loading') return <div className="state-panel" role="status">{t('form_draft_loading')}</div>;
   if (draft.guest) return (
@@ -410,8 +388,8 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
             <input id="pet-place" name="place" value={form.place} onChange={handleChange} placeholder={t('place_placeholder')} required maxLength={300} aria-invalid={Boolean(fieldErrors.place)} aria-describedby={fieldErrors.place ? 'pet-place-hint pet-place-error' : 'pet-place-hint'} />
             {fieldErrors.place && <p id="pet-place-error" className="field-error" role="alert"><Icon name="alert" size={16} />{fieldErrors.place}</p>}
 
-            {!coords && <Button id="map-toggle" variant="ghost" aria-expanded={showMap} aria-controls="report-map" onClick={() => setShowMap(value => !value)}>
-              <Icon name="pin" size={16} />{t('map_label')} <span className="optional-label">{t('map_optional')}</span>
+            {!coords && <Button id="map-toggle" variant="secondary" aria-expanded={showMap} aria-controls="report-map" onClick={() => setShowMap(value => !value)}>
+              <Icon name="pin" size={18} /><span>{t('map_toggle')} <small>{t('map_optional')}</small></span>
             </Button>}
             <div id="report-map" className="map-wrap" hidden={!showMap && !coords}>{(showMap || coords) && <LocationMap lat={location.coords?.lat} lng={location.coords?.lng} districtCenter={districtView ? DISTRICT_COORDS[districtView] : null} editable onPick={location.pickPoint} label={t('map_label')} />}</div>
             {location.coords && <p className="coordinates" aria-live="polite"><Icon name="pin" size={15} />{t('location_coords')}: {location.coords.lat.toFixed(4)}, {location.coords.lng.toFixed(4)}
@@ -531,8 +509,8 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .report-summary { margin-block: var(--sp-3) var(--sp-2); }
         .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
         .similar-report a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; font-weight: 600; color: var(--ink); }
-        .pet-form :global(#map-toggle) { margin-top: var(--sp-4); white-space: normal; height: auto; }
-        .optional-label { color: var(--muted); font-weight: 500; }
+        .pet-form :global(#map-toggle) { align-self: flex-start; margin: var(--sp-4) 0 var(--sp-3); height: auto; white-space: normal; text-align: left; }
+        .pet-form :global(#map-toggle) small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }
         .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-sm); }
         .district-hint span { flex:1 1 170px; }
@@ -542,7 +520,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }
         .reward-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); margin-top: 0; cursor: pointer; }
         .reward-check input { width: 1.25rem; min-height: 1.25rem; margin: 0; accent-color: var(--primary-dark); }
-        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); padding: var(--sp-2) var(--sp-4); color: var(--primary); background: transparent; border: 1px solid var(--border-subtle); border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--primary); background: transparent; border: 1px solid var(--border-subtle); border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
         .locate-btn:hover { background: var(--eyebrow-bg); }
         .locate-btn:disabled { opacity: 0.6; cursor: wait; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -552,7 +530,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .nav-row :global(.btn-base) { flex: 1; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 38rem); gap: 0; } .preview-col { display: none; } }
-        @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: 1rem; } .locate-btn { width: 100%; } }
+        @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: 1rem; } .locate-btn { width: 100%; } .pet-form :global(#map-toggle) { width: 100%; } .pet-form :global(#map-toggle) small { display: block; } }
         @media (max-width: 640px) {
           .upload-zone { min-height: 4.5rem; padding: var(--sp-2); }
           .upload-message { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center; text-align: left; }

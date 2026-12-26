@@ -3,18 +3,24 @@ import { useListingFilters } from '../lib/useListingFilters';
 import { useState } from 'react';
 import PetCardView from './PetCardView';
 import { useLanguage } from '../lib/i18n';
+import { SIGHTING_FORM_HASH } from '../lib/sightingPresentation';
+import { useAuth } from '../lib/useAuth';
 import type { Pet } from '../lib/types';
 import { getBreedLabel } from '../lib/petBreeds';
 import PetImageGallery from './PetImageGallery';
 
 export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatchLabel?: string }) {
   const { t, lang } = useLanguage();
+  const { user } = useAuth();
   const { query } = useListingFilters();
   const [revealed, setRevealed] = useState(false);
 
   const typeLabel = pet.type === 'Нохой' ? t('type_dog') : pet.type === 'Муур' ? t('type_cat') : t('type_other');
 
   const detailHref = `/pets/${pet.id}${query ? "?returnTo=" + encodeURIComponent("/listings" + query) : ""}`;
+
+  // Same rule as the listing page: a report needs an open listing with an owner to receive it.
+  const canReportSighting = pet.status === 'lost' && !pet.resolved && Boolean(pet.createdBy) && pet.createdBy !== user?.id;
 
   return (
     <PetCardView
@@ -35,6 +41,8 @@ export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatch
       showPhoneLabel={t('listings_card_show_phone')}
       callPhoneLabel={t('listings_card_call')}
       detailHref={detailHref}
+      sightingHref={canReportSighting ? detailHref + SIGHTING_FORM_HASH : undefined}
+      sightingLabel={t('sightings_title')}
       detailLabel={t('listings_card_detail')}
       language={lang}
       revealed={revealed}

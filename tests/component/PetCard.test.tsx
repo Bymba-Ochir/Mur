@@ -8,6 +8,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
+vi.mock('../../lib/useAuth', () => ({ useAuth: () => auth }));
+
 const { default: PetCard } = await import('../../components/PetCard');
 const { LanguageProvider } = await import('../../lib/i18n');
 
@@ -79,5 +82,28 @@ describe('PetCard — утасны дугаар нуух/харуулах', () =
     renderCard();
     expect(screen.getByRole('button', { name: 'Дугаар харах' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Дэлгэрэнгүй үзэх/ })).toHaveAttribute('href', '/pets/test-id');
+  });
+});
+
+describe('PetCard — «Би харсан»', () => {
+  const link = () => screen.queryByRole('link', { name: 'Би харсан: Богино' });
+  const show = (change: Partial<Pet>, userId?: string) => {
+    auth.user = userId ? { id: userId } : null;
+    render(<LanguageProvider><PetCard pet={{ ...pet, createdBy: 'owner', ...change }} /></LanguageProvider>);
+  };
+
+  it.each([[undefined], ['someone']])('алдсан амьтны маягтыг шууд нээнэ (хэрэглэгч: %s)', userId => {
+    show({}, userId);
+    expect(link()).toHaveAttribute('href', '/pets/test-id#sighting-form');
+  });
+
+  it.each([
+    ['олдсон зар', { status: 'found' as const }, undefined],
+    ['хаагдсан зар', { resolved: true }, undefined],
+    ['эзэнгүй хуучин зар', { createdBy: null }, undefined],
+    ['өөрийн зар', {}, 'owner'],
+  ])('%s дээр харагдахгүй', (_, change, userId) => {
+    show(change, userId);
+    expect(link()).toBeNull();
   });
 });

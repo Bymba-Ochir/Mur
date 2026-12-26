@@ -10,11 +10,11 @@ import { relativeTime } from '../../../lib/relativeTime';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ListingPoster from '../../../components/poster/ListingPoster';
-import ShareButtons from '../../../components/ShareButtons';
+import ShareMenu from '../../../components/ShareMenu';
 import PetSightingsMap from '../../../components/PetSightingsMap';
 import type { LocationMapFocus } from '../../../components/LocationMap';
 import { useSightingFeed } from '../../../lib/useSightingFeed';
-import { guestSightingMapPinId, sightingMapPinId } from '../../../lib/sightingPresentation';
+import { guestSightingMapPinId, SIGHTING_FORM_HASH, sightingMapPinId } from '../../../lib/sightingPresentation';
 import ReportButton from '../../../components/ReportButton';
 import SightingsList, { type SightingsFormHandle } from '../../../components/SightingsList';
 import GuestSightingInbox from '../../../components/GuestSightingInbox';
@@ -48,13 +48,14 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     prepareListingReturn(returnPath, id);
   }
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const showToast = useToast();
   const { t, lang } = useLanguage();
   const [pet, setPet] = useState<Pet | null>(null);
   const feed = useSightingFeed(pet?.id);
   const sightingsForm = useRef<SightingsFormHandle>(null);
+  const openedFromLink = useRef(false);
   const [mapFocus, setMapFocus] = useState<LocationMapFocus | null>(null);
   const [privateSighting, setPrivateSighting] = useState<GuestSightingDetails | null>(null);
   const [error, setError] = useState<'missing' | 'load' | null>(null);
@@ -71,6 +72,13 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // «Би харсан» on a listing card links straight to the form.
+  useEffect(() => {
+    if (!pet || pet.resolved || authLoading || openedFromLink.current || window.location.hash !== SIGHTING_FORM_HASH) return;
+    openedFromLink.current = true;
+    sightingsForm.current?.open();
+  }, [pet, authLoading]);
 
   async function load() {
     setError(null);
@@ -164,6 +172,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
             <span className="detail-status" role="status" data-state={pet.resolved ? 'resolved' : pet.status}>
               {pet.resolved ? resolvedText : t(foundListing ? 'report_found_eyebrow' : 'report_lost_eyebrow')}
             </span>
+            {pet.hasReward && !pet.resolved && <span className="detail-reward"><Icon name="sparkles" size={15} aria-hidden="true" /> {t('reward_prefix')}</span>}
             {pet.createdAt && <time dateTime={pet.createdAt}><Icon name="calendar" size={15} aria-hidden="true" /> {relativeTime(pet.createdAt, lang)}</time>}
           </div>
           <h1>{pet.name || typeLabel}</h1>
@@ -186,11 +195,14 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         <div className="detail-entry-actions">
           {!pet.resolved && (user || guestReportKey) && <Button variant="primary" aria-controls="sighting-form"
             onClick={() => sightingsForm.current?.open()}>
-            <Icon name="pin" size={18} aria-hidden="true" /> {t('sightings_title')}
+            <Icon name="eye" size={18} aria-hidden="true" /> {t('sightings_title')}
           </Button>}
           {!editing && <a className="contact-shortcut" href="#listing-contact">
             <Icon name="message" size={18} aria-hidden="true" /> {t('detail_contact_heading')}
           </a>}
+          <ShareMenu url={url} title={title}>
+            <ListingPoster pet={pet} english={lang === 'en'} />
+          </ShareMenu>
           {!user && guestReportKey && <p>{t('sightings_guest_hint')}</p>}
         </div>
 
@@ -204,7 +216,6 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
                 {pet.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(pet.breed, lang)}</dd></div>}
                 <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{pet.district}</dd></div>
                 <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>
-                {pet.hasReward && <div className="reward-row"><dt>{t('reward_prefix')}</dt><dd><Icon name="check" size={18} aria-label={t('reward_prefix')} /></dd></div>}
               </dl>
 
               <div className="contact-block" id="listing-contact" tabIndex={-1}>
@@ -258,12 +269,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
             setMapFocus({ pinId: guestSightingMapPinId(report.id) });
           }} /> : undefined} />
 
-      <section className="detail-section share-section" aria-labelledby="pet-share-heading">
-        <div className="section-heading"><div><h2 id="pet-share-heading">{t('detail_share_heading')}</h2><p>{t('detail_share_hint')}</p></div></div>
-        <ShareButtons url={url} title={title} />
-        <ListingPoster pet={pet} english={lang === 'en'} />
-        <ReportButton petId={pet.id} />
-      </section>
+      <ReportButton petId={pet.id} />
 
       <style jsx>{`
         .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -286,6 +292,11 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
           --tone: var(--accent); display:inline-flex; align-items:center; gap:7px; border-radius:var(--r-pill);
           padding: 6px 12px; font-size: 13px; font-weight: 700;
           color:var(--text-primary); background:color-mix(in srgb, var(--tone) 16%, var(--surface-2));
+        }
+        .detail-reward {
+          display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r-pill);
+          font-size:13px; font-weight:700; color:var(--text-primary);
+          background:color-mix(in srgb, var(--warning) 30%, var(--surface-2));
         }
         .detail-status::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--tone); }
         .detail-status[data-state="found"] { --tone:var(--found-deep); }
@@ -331,26 +342,18 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         }
         .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 650; }
         .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
-        .reward-row dd { display: flex; align-items: center; gap: var(--sp-1); color: var(--accent); font-weight: 650; }
         .contact-block { padding-top: var(--sp-4); scroll-margin-top:calc(var(--nav-h) + 24px); }
         .contact-block h3 { margin-bottom: var(--sp-2); font-size: var(--text-base); }
-        .contact-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); margin-top: var(--sp-2); }
-        .owner-link {
-          min-height: 40px; display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2);
-          color: var(--field-label); font-size: var(--text-xs); font-weight: 650; text-decoration: underline;
-          text-decoration-color: transparent; text-underline-offset: 4px;
+        .contact-actions { display: grid; margin-top: var(--sp-2); }
+        .contact-block :global(.owner-link) {
+          min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2);
+          color: var(--field-label); font-size: var(--text-xs); font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
         }
-        .owner-link:hover { text-decoration-color: currentColor; }
+        .contact-block :global(.owner-link:hover) { color: var(--text-primary); }
         .owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }
         .map-section { padding-bottom: var(--sp-4); }
-        .share-section :global(.share-btn) {
-          border: 1px solid var(--border-subtle); border-radius: 10px;
-          background: var(--surface-2); color: var(--text-primary);
-          transition: background-color var(--dur-fast) var(--ease-out);
-        }
-        .share-section :global(.share-btn:hover) { background: var(--surface-3); transform: none; box-shadow: none; filter: none; }
         .detail-skeleton { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--sp-6); align-items: start; }
         .skeleton-media { aspect-ratio: 4 / 3; border-radius: var(--r-xl); }
         .skeleton-copy { display: grid; gap: var(--sp-3); }
@@ -373,13 +376,11 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
           .placeholder-icon { width: 96px; height: 96px; }
           .info-card, .owner-panel, .detail-section { padding: var(--sp-3); border-radius: var(--r-md); }
           .pet-facts > div { grid-template-columns: minmax(76px, .75fr) minmax(0, 1.25fr); gap: 8px; }
-          .contact-actions { grid-template-columns: 1fr; }
           .owner-actions { grid-template-columns: 1fr; }
           .owner-actions :global(.btn-base) { width: 100%; }
           .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: auto; }
           .detail-section { margin-top: var(--sp-4); }
         }
-        @media (prefers-reduced-motion: reduce) { .share-section :global(.share-btn) { transition: none; } }
       `}</style>
     </div>
   );

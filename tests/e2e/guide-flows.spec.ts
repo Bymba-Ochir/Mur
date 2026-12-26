@@ -38,7 +38,7 @@ for (const scenario of [
   });
 }
 
-for (const [choice, route] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан надад байгаа', '/report-found']]) {
+for (const [choice, route] of [['Амьтнаа алдсан', '/report-lost'], ['Амьтан олсон', '/report-found']]) {
   test(`guide opens ${route} without unrelated setup steps`, async ({ page }) => {
     await page.goto('/');
     await page.locator('.how-guide').click();

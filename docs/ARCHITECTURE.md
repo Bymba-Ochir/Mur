@@ -50,6 +50,8 @@ Browser service-үүд Supabase Auth session ба RLS-ээр ажиллана. P
 - `/api/health`
 - `/api/notify`
 - `/api/push-subscriptions`
+- `/api/push-subscriptions/alerts`
+- `/api/messages/notify`
 - `/api/qpay/callback`
 - `/api/reports`
 - `/api/sightings`

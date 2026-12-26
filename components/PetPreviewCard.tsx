@@ -32,7 +32,7 @@ export default function PetPreviewCard({
       <PetCardView
         status={status}
         badgeLabel={status === 'lost' ? t('nav_lost').toUpperCase() : t('nav_found').toUpperCase()}
-        name={name}
+        name={name || (type ? '' : t('preview_pick_type'))}
         type={type || 'Бусад'}
         typeLabel={typeLabel}
         breed={breed ? getBreedLabel(breed, lang) : undefined}

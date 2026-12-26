@@ -782,6 +782,10 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   .navbar-wrap > .navbar { gap: 8px; }
   .navbar-wrap .nav-link { padding-inline: 9px; }
 }
+/* The home page and the footer keep this link where the header has no room for it. */
+@media (max-width: 1239px) {
+  .navbar-wrap .nav-link--wide { display: none; }
+}
 @media (max-width: 1040px) {
   .navbar-wrap :is(.nav-links, .nav-tools, .nav-feedback) { display: none; }
   .navbar-wrap .nav-report { display: block; margin-inline-start: auto; }
@@ -1100,6 +1104,6 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .listing-card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
 .listing-card-link:focus-visible { outline: none; }
 .listing-card--linked:has(.listing-card-link:focus-visible) { outline: 3px solid var(--border-focus); outline-offset: 3px; }
-.listing-card--linked .phone { position: relative; z-index: 5; }
+.listing-card--linked :is(.phone, .card-sighting) { position: relative; z-index: 5; }
 .listing-card--linked .thumb .badge, .listing-card--linked .thumb .similarity { z-index: 4; pointer-events: none; }
 .listing-card--linked.pet-card .thumb::after, .listing-card--linked.sitting-card .thumb::after { z-index: 3; }

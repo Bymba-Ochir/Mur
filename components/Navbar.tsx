@@ -177,14 +177,18 @@ export default function Navbar() {
 
   interface UserMenuItem { href?: string; label: string; isLink: boolean; danger?: boolean; onClick?: () => void; icon?: IconName; }
 
+  // The same path as the third button on the home page.
+  const seenLink: NavLinkItem = { href: '/listings?status=lost&seen=1', label: t('nav_report_seen'), icon: 'eye' };
   const primaryLinks: NavLinkItem[] = [
-    { href: '/report-lost', label: t('nav_lost'), icon: 'alert' },
-    { href: '/report-found', label: t('nav_found'), icon: 'eye' },
+    { href: '/report-lost', label: t('nav_report_lost'), icon: 'pin' },
+    { href: '/report-found', label: t('nav_report_found'), icon: 'paw' },
+    seenLink,
     { href: '/listings', label: t('nav_listings'), icon: 'search' },
   ];
   const reportLinks: NavLinkItem[] = [
-    { href: '/report-lost', label: t('hero_btn_lost'), icon: 'alert' },
-    { href: '/report-found', label: t('hero_btn_found'), icon: 'eye' },
+    { href: '/report-lost', label: t('nav_report_lost'), icon: 'pin' },
+    { href: '/report-found', label: t('nav_report_found'), icon: 'paw' },
+    seenLink,
   ];
   const serviceLinks: NavLinkItem[] = [
     { href: '/adoptions', label: t('nav_adoptions'), icon: 'heart' },
@@ -192,7 +196,7 @@ export default function Navbar() {
     { href: '/clinics', label: t('health_tab_clinics'), icon: 'cross' },
   ];
   const messagesLink = { href: '/messages', label: t('messages_hub_nav'), icon: 'message' } as const;
-  const myPetsLink = { href: '/my-pets', label: t('nav_mypets'), icon: 'paw' } as const;
+  const myPetsLink = { href: '/my-pets', label: t('nav_mypets'), icon: 'pulse' } as const;
   const mobileLinks: NavLinkItem[] = [...primaryLinks, ...serviceLinks, messagesLink, ...(!user ? [myPetsLink] : [])];
 
   const userMenuItems: UserMenuItem[] = [
@@ -220,7 +224,7 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`nav-link${isActiveRoute(link.href) ? ' active' : ''}`}
+              className={`nav-link${link === seenLink ? ' nav-link--wide' : ''}${isActiveRoute(link.href) ? ' active' : ''}`}
               aria-current={isActiveRoute(link.href) ? 'page' : undefined}
             >
               {link.label}

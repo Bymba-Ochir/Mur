@@ -1,5 +1,6 @@
 'use client';
 import type { HTMLAttributes, ReactNode } from 'react';
+import Link from 'next/link';
 import ListingCardLink from './ListingCardLink';
 import PetIcon from './PetIcon';
 import { relativeTime } from '../lib/relativeTime';
@@ -35,6 +36,9 @@ export interface PetCardViewProps extends HTMLAttributes<HTMLDivElement> {
   callPhoneLabel?: string;
   detailHref?: string;
   detailLabel?: string;
+  /** «Би харсан» маягтыг шууд нээх холбоос */
+  sightingHref?: string;
+  sightingLabel?: string;
   language?: 'mn' | 'en';
   /** false + onRevealPhone = утас далд (masked) эхэлнэ */
   revealed?: boolean;
@@ -47,12 +51,17 @@ export default function PetCardView({
   status, badgeLabel, name, type, typeLabel, breed, color, district, place, phone,
   imageNode, createdAt, photoMatchLabel, hasReward, rewardLabel = 'Шагналтай',
   showPhoneLabel = 'Дугаар харах', callPhoneLabel = 'Утсаар холбогдох',
-  detailHref, detailLabel = 'Дэлгэрэнгүй үзэх', language = 'mn',
+  detailHref, detailLabel = 'Дэлгэрэнгүй үзэх', sightingHref, sightingLabel = 'Би харсан', language = 'mn',
   revealed = true, onRevealPhone, interactive = true,
   ...containerProps
 }: PetCardViewProps) {
   const showMasked = !!phone && !revealed && !!onRevealPhone;
   const staticClass = interactive ? '' : ' static';
+  const label = typeLabel ?? type;
+  const title = name || label;
+  // The type is not repeated when it already stands in for a missing name.
+  const summary = [name ? label : '', breed, color].filter(Boolean).join(', ');
+  const location = [district, place].filter(Boolean).join(' — ');
 
   return (
     <div className={`pet-card${staticClass}${interactive && detailHref ? ' listing-card--linked' : ''}`} {...containerProps}>
@@ -64,14 +73,19 @@ export default function PetCardView({
         {photoMatchLabel && <span className="similarity">{photoMatchLabel}</span>}
       </div>
       <div className="info">
-        <h3><ListingCardLink href={interactive ? detailHref : undefined} label={detailLabel}>{name || typeLabel || type}</ListingCardLink></h3>
-        <p>{typeLabel || type}{breed ? `, ${breed}` : ''}{color ? `, ${color}` : ''}</p>
-        <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {district} — {place}</p>
+        <h3><ListingCardLink href={interactive ? detailHref : undefined} label={detailLabel}>{title}</ListingCardLink></h3>
+        {summary && <p>{summary}</p>}
+        {location && <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {location}</p>}
         {(hasReward || createdAt) && <div className="card-meta">
           {hasReward ? <p className="reward"><Icon name="sparkles" size={14} aria-hidden="true" /> {rewardLabel}</p> : null}
           {createdAt && <p className="time"><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(createdAt, language)}</p>}
         </div>}
-        {phone && <div className="card-actions">
+        {(phone || (interactive && sightingHref)) && <div className="card-actions">
+        {interactive && sightingHref && (
+          <Link href={sightingHref} prefetch={false} className="card-sighting" aria-label={`${sightingLabel}: ${title}`}>
+            <Icon name="eye" size={16} aria-hidden="true" /> {sightingLabel}
+          </Link>
+        )}
         {showMasked ? (
           <button
             type="button"
@@ -156,21 +170,26 @@ export default function PetCardView({
           p { font-size: 13.5px; margin: 4px 0; line-height: 1.5; }
         }
         h3, p { overflow-wrap: anywhere; }
-        .card-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
         .card-meta p { margin: 0; }
         .place,.reward,.time { display:flex; align-items:center; gap:6px; }
         .place :global(svg),.reward :global(svg),.time :global(svg) { flex:0 0 auto; }
-        .reward { margin-top: 6px; font-size: 12.5px; color: var(--accent); font-weight: 600; }
-        @media (max-width: 480px) {
-          .reward { margin-top: 8px; font-size: 13px; }
-        }
-        @media (min-width: 1025px) {
-          .reward { margin-top: 8px; font-size: 13.5px; }
+        .card-meta .reward {
+          padding: 4px 10px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; color: var(--text-primary);
+          background: color-mix(in srgb, var(--warning) 30%, var(--surface-2));
         }
         .card-actions {
           display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2);
           margin-top: var(--sp-3);
         }
+        .card-actions :global(.card-sighting) {
+          display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
+          padding: 6px 12px; color: var(--text-primary); background: var(--surface-2);
+          border: 1px solid var(--field-border); border-radius: 10px;
+          font-size: 14px; font-weight: 650; text-decoration: none;
+        }
+        .card-actions :global(.card-sighting:hover) { background: var(--surface-3); }
+        .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
           display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--touch-target);
           color: var(--primary); font-size: 13px; font-weight: 650; text-decoration: none;

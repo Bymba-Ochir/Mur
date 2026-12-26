@@ -54,7 +54,7 @@ describe('report district and map', () => {
     click(mn.form_next_plain);
     expect(screen.getByText(mn.form_district_required)).toBeVisible();
     expect(screen.queryByTestId('map')).not.toBeInTheDocument();
-    click(mn.map_label + ' ' + mn.map_optional);
+    click(mn.map_toggle + ' ' + mn.map_optional);
     click('Pick Baganuur');
     expect(district).toHaveValue('Багануур');
     expect(screen.queryByText(mn.form_district_required)).toBeNull();
@@ -68,7 +68,7 @@ describe('report district and map', () => {
     const district = mount();
     fireEvent.change(district, { target: { value: 'Багануур' } });
     expect(screen.queryByTestId('map')).not.toBeInTheDocument();
-    click(mn.map_label + ' ' + mn.map_optional);
+    click(mn.map_toggle + ' ' + mn.map_optional);
     expect(screen.getByTestId('map')).toHaveAttribute('data-center', '47.82,108.3');
     expect(screen.queryByText(mn.form_remove_pin)).toBeNull();
     click('Pick Khan-Uul');

@@ -83,6 +83,10 @@ Production migration-ийн өмнө managed backup/restore боломж бол�
 
 `Get-Content ... | Set-Clipboard` нь SQL текстийг хуулна. Ажиллуулахдаа Supabase Dashboard → SQL Editor → Run ашиглана.
 
+## Утасны мэдэгдэл (2026-12-25)
+
+`20261225153347_account_push_alerts.sql` нь **pre-deploy**, production дээр 2026-12-26-нд ажилласан, дахин ажиллуулахгүй. Шинэ код `push_subscriptions.alerts_user_id` баганыг уншдаг тул SQL-ээс өмнө нийтэлбэл push бүртгэл, түүний төлөв ажиллахгүй. Хуучин код энэ SQL-ийн дараа хэвийн ажиллана: шинэ төрлийн ажил зөвхөн хүн мэдэгдлээ асаасны дараа үүснэ. Кодыг буцаахад багана, trigger-ийг үлдээж болно.
+
 ## Push status болон volunteer COUNT rollout (2026-11-07)
 
 Шинэ migration: `supabase/migrations/20261106155501_volunteer_district_counts.sql`.

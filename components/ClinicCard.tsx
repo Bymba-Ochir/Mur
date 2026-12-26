@@ -4,6 +4,7 @@ import { useLanguage } from '../lib/i18n';
 import Button from './ui/Button';
 import Icon from './ui/icons';
 import { clinicMapSearchUrl, distanceLabel } from '../lib/clinicService';
+import { clinicOpening } from '../lib/clinicHours';
 import type { VetClinic, VetService } from '../lib/types';
 import type { TranslationKey } from '../lib/i18n';
 
@@ -13,13 +14,18 @@ const SERVICE_I18N: Record<VetService, TranslationKey> = {
   'Микрочип': 'service_microchip', 'Туулгалт': 'service_deworming', 'Арчилгаа': 'service_grooming',
 };
 
-export default function ClinicCard({ clinic, distanceKm, selected, onSelect, onBook }: { clinic: VetClinic; distanceKm?: number; selected?: boolean; onSelect?: () => void; onBook?: () => void; }) {
+export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect, onBook }: { clinic: VetClinic; now?: number | null; distanceKm?: number; selected?: boolean; onSelect?: () => void; onBook?: () => void; }) {
   const { t, lang } = useLanguage();
   const bookingNoteId = useId();
+  const opening = now == null ? null : clinicOpening(clinic.hoursEn, now);
+  const openingText = opening && (opening.state === 'open'
+    ? t('clinics_open_until').replace('{time}', opening.closes)
+    : t(opening.inDays === 0 ? 'clinics_opens_today' : opening.inDays === 1 ? 'clinics_opens_tomorrow' : 'clinics_opens_day')
+      .replace('{day}', t('clinics_weekdays').split(',')[opening.day]).replace('{time}', opening.opens));
   const mapLabel = t(clinic.location ? 'clinics_open_maps' : 'clinics_search_maps');
   return (
     <article className={`clinic-card${selected ? ' selected' : ''}`} aria-label={clinic.name}>
-      <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p></div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
+      <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p>{opening && <p className={`opening ${opening.state}`}>{openingText}</p>}</div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
       <dl className="clinic-facts">
         <div><dt>{t('clinics_address').replace(':', '')}</dt><dd>{clinic.address}</dd></div>
         <div><dt>{t('clinics_hours').replace(':', '')}</dt><dd>{lang === 'en' ? (clinic.hoursEn || 'Please call to confirm opening hours') : clinic.hours}</dd></div>
@@ -58,6 +64,10 @@ export default function ClinicCard({ clinic, distanceKm, selected, onSelect, onB
         .clinic-icon { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; color: var(--clinic); background: color-mix(in srgb, var(--clinic) 14%, var(--card)); border-radius: var(--r-md); }
         h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--lh-tight); }
         .district { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
+        .opening { display: flex; align-items: center; gap: 6px; margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
+        .opening::before { width: 8px; height: 8px; flex: 0 0 auto; border: 2px solid currentColor; border-radius: 50%; content: ''; }
+        .opening.open { color: var(--success-text); font-weight: 700; }
+        .opening.open::before { background: currentColor; }
         .distance { padding: 5px 9px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 800; white-space: nowrap; }
         .clinic-facts { display: grid; gap: var(--sp-2); margin: 0; }
         .clinic-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-2); font-size: var(--text-sm); line-height: 1.5; }

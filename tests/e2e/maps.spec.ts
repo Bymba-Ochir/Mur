@@ -104,7 +104,7 @@ test('optional sighting photo, pin and time can be published and read after relo
   const popup = map.locator('.leaflet-popup-content');
   const date = form.getByLabel('Огноо', { exact: true });
   const time = form.getByLabel('Цаг', { exact: true });
-  const openForm = () => section.getByRole('button', { name: '+ Би харсан', exact: true }).click();
+  const openForm = () => page.getByRole('button', { name: 'Би харсан', exact: true }).click();
   const publish = async () => {
     const posted = page.waitForResponse(res => new URL(res.url()).pathname === '/api/sightings' && res.request().method() === 'POST');
     await form.getByRole('button', { name: 'Нийтлэх', exact: true }).click();

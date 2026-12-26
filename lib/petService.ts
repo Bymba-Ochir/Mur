@@ -161,6 +161,28 @@ export async function fetchPetById(id: string): Promise<Pet> {
   return mapPetRow(row);
 }
 
+export type LatestPet = Pick<Pet, 'id' | 'status' | 'name' | 'type' | 'color' | 'district' | 'photoURL'> & { createdAt: string };
+
+/** Нүүр хуудсанд харуулах хамгийн сүүлийн нээлттэй зар. Утас, нарийн хаягийг татахгүй. */
+export async function fetchLatestPet(): Promise<LatestPet | null> {
+  const { data, error } = await supabase.from(TABLE).select('id,status,name,type,color,district,created_at')
+    .eq('is_hidden', false).is('archived_at', null).eq('resolved', false)
+    .order('created_at', { ascending: false }).limit(1);
+  if (error) throw error;
+  if (!data?.length) return null;
+  const [row] = await hydrateListingPhotos('pet', data);
+  return {
+    id: row.id,
+    status: row.status as Pet['status'],
+    name: row.name ?? '',
+    type: row.type as Pet['type'],
+    color: row.color ?? '',
+    district: row.district as Pet['district'],
+    photoURL: row.photo_url,
+    createdAt: row.created_at,
+  };
+}
+
 /**
  * Жагсаалт татах — статус, дүүргээр шүүх, текстээр хайх боломжтой.
  * Анхдагчаар "Олдлоо" гэж хаагдсан (resolved=true) бичлэгийг харуулахгүй.

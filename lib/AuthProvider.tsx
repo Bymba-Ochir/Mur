@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { supabase } from './supabase';
 import { rememberGoogleReturnPath, rememberGuestReportClaim, rememberEmailReturnPath } from './authReturnPath';
+import { stopAccountAlertsOnSignOut } from './push';
 import type { User } from '@supabase/supabase-js';
 
 interface AuthContextValue {
@@ -66,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async (): Promise<void> => {
+    // The next person on this device must not receive this account's alerts.
+    await stopAccountAlertsOnSignOut();
     await supabase.auth.signOut();
   };
 
