@@ -163,6 +163,8 @@
   --container-full: 100%;
 }
 @media (max-width: 640px) { :root { --page-title: clamp(1.4rem, 5vw, 1.8rem); } }
+/* The smallest phones: longer titles stay on one line even where fonts draw a little wider. */
+@media (max-width: 340px) { :root { --page-title: 1.2rem; } }
 
 /* ═══════════════════════════════════════
    Dark Theme Override

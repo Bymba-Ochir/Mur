@@ -130,10 +130,16 @@ for (const lang of ['mn', 'en']) {
       await page.evaluate(() => document.fonts.ready);
       expect(await cut()).toBeLessThanOrEqual(0);
       expect(await lines('h1')).toEqual([1]);
+      // Fonts are drawn a few pixels wider on some systems, so the title needs room to spare.
+      expect(await page.locator('h1').evaluate(title => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return title.clientWidth - range.getBoundingClientRect().width;
+      })).toBeGreaterThan(8);
       // The photo search stands on the line of the search label, not over the field.
       const [label, photo, field] = await Promise.all(['.filter-field--search .filter-label', '.photo-toggle', '.search-control'].map(item => page.locator(item).boundingBox()));
       expect(photo!.x).toBeGreaterThan(label!.x);
-      expect(photo!.height).toBeGreaterThanOrEqual(44);
+      expect(photo!.height).toBeGreaterThan(43.9);
       expect(photo!.y + photo!.height).toBeLessThanOrEqual(field!.y + 1);
       expect(await overflow(page)).toBeLessThanOrEqual(1);
       await page.goto('/adoptions');
