@@ -243,7 +243,7 @@ export default function PetProfileLayout({
           .avatar-placeholder :global(svg){width:54px;height:54px}
           .profile-name{font-size:20px}
           .chips{gap:5px}
-          .chip{padding:4px 9px;font-size:11px}
+          .chip{padding:4px 9px;font-size:var(--text-2xs)}
           .vax-status{max-width:100%;align-items:flex-start;flex-wrap:wrap;justify-content:center;line-height:1.45}
           .tab-bar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:8;margin-inline:calc(var(--sp-3) * -1);padding:4px var(--sp-3);overflow-x:auto;border-radius:0;background:var(--surface-1);scrollbar-width:none}
           .tab{min-width:max-content;min-height:var(--touch-target);padding-inline:var(--sp-3)}

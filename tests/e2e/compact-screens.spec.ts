@@ -51,13 +51,21 @@ test('a phone keeps the written hours when open or closed cannot be worked out',
   }
 });
 
-test('a computer shows the whole clinic card without a button', async ({ page }) => {
+test('a computer keeps the address and hours and opens the rest in place', async ({ page }) => {
   await prepare(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/clinics');
   const card = page.locator('.clinic-card').first();
+  for (const fact of await card.locator('.clinic-facts > div').all()) await expect(fact).toBeVisible();
+  for (const hidden of ['.services', '.clinic-source']) await expect(card.locator(hidden)).toBeHidden();
+  expect((await card.boundingBox())!.height).toBeLessThan(340);
+  await page.evaluate(() => Promise.all(document.getAnimations().map(item => item.finished.catch(() => null))));
+  const more = card.locator('.clinic-more');
+  const before = (await more.boundingBox())!.y;
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
   await expect(card.locator('.services')).toBeVisible();
-  await expect(card.getByRole('button', { name: 'Дэлгэрэнгүй' })).toBeHidden();
+  expect((await more.boundingBox())!.y).toBeCloseTo(before, 0);
 });
 
 test('clinics start in the upper half of a computer screen', async ({ page }) => {
@@ -79,7 +87,7 @@ test('phone clinic buttons fit on one line and calling stands out', async ({ pag
   for (const button of await card.locator('.clinic-actions .btn-base').all()) expect((await button.boundingBox())!.height).toBeLessThan(50);
   const background = (selector: string) => card.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await background('.phone-list a')).toBe('rgb(74, 61, 224)');
-  expect(await background('.clinic-actions .btn-base:last-child')).toBe('rgba(0, 0, 0, 0)');
+  expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('page labels share one look and the report form lines up with its title', async ({ page }) => {
@@ -209,4 +217,33 @@ test('the assistant shows whole example questions and lines up with other pages'
   expect(await log.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
   await expect(page.locator('#assistant-input-hint')).toBeVisible({ visible: !isMobile });
   expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test('every page that needs an account offers the same sign-in panel', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const looks = new Set<string>();
+  for (const path of ['/profile', '/profile/edit', '/saved', '/notifications', '/my-pets', '/settings', '/activity', '/messages']) {
+    await page.goto(path);
+    const panel = page.getByRole('main').locator('.state-panel');
+    const login = panel.getByRole('button', { name: 'Нэвтрэх', exact: true });
+    await expect(login, path).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 }), path).toHaveCount(1);
+    looks.add(await panel.locator('h1, h2').evaluate(element => { const { fontSize, fontWeight } = getComputedStyle(element); return [fontSize, fontWeight].join('|'); }));
+    expect(await overflow(page), path).toBeLessThanOrEqual(1);
+    if (path === '/profile') {
+      await login.click();
+      await expect(page.getByRole('dialog', { name: 'Нэвтрэх' })).toContainText('Танилцуулгаа харахын тулд нэвтэрнэ үү');
+    }
+  }
+  expect([...looks]).toHaveLength(1);
+});
+
+test('the adviser has one name on the home page and in messages', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/');
+  await expect(page.getByRole('main').getByRole('link', { name: /AI зөвлөх/ })).toBeVisible();
+  await expect(page.getByText('AI туслах')).toHaveCount(0);
+  await page.goto('/messages');
+  await expect(page.getByRole('tab', { name: 'AI зөвлөх' })).toBeVisible();
 });

@@ -27,21 +27,21 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
     <article className={`clinic-card${selected ? ' selected' : ''}${expanded ? ' expanded' : ''}`} aria-label={clinic.name}>
       <div className="clinic-heading"><span className="clinic-icon" aria-hidden="true"><Icon name="cross" size={22} /></span><div><h3>{clinic.name}</h3><p className="district"><Icon name="pin" size={14} aria-hidden="true" />{clinic.district}</p>{opening && <p className={`opening ${opening.state}`}>{openingText}</p>}</div>{distanceKm != null && <span className="distance">{distanceLabel(distanceKm, lang)}</span>}</div>
       <dl className="clinic-facts">
-        <div className="extra"><dt>{t('clinics_address').replace(':', '')}</dt><dd>{clinic.address}</dd></div>
+        <div className="phone-extra"><dt>{t('clinics_address').replace(':', '')}</dt><dd>{clinic.address}</dd></div>
         {/* Without an open/closed line the written hours are the only answer, so they stay visible. */}
-        <div className={now != null && !opening ? undefined : 'extra'}><dt>{t('clinics_hours').replace(':', '')}</dt><dd>{lang === 'en' ? (clinic.hoursEn || 'Please call to confirm opening hours') : clinic.hours}</dd></div>
+        <div className={now != null && !opening ? undefined : 'phone-extra'}><dt>{t('clinics_hours').replace(':', '')}</dt><dd>{lang === 'en' ? (clinic.hoursEn || 'Please call to confirm opening hours') : clinic.hours}</dd></div>
         <div className="phone-fact"><dt>{t('clinics_phone').replace(':', '')}</dt><dd className="phone-list">{(clinic.phones || [clinic.phone]).map((phone) => <a key={phone} href={`tel:${phone}`}><Icon name="phone" size={14} />{phone}</a>)}</dd></div>
       </dl>
-      {clinic.note && <p className="clinic-note extra"><Icon name="info" size={15} aria-hidden="true" />{lang === 'en' ? (clinic.noteEn || 'Please call the clinic for service details.') : clinic.note}</p>}
-      {clinic.services.length > 0 && <ul className="services extra" aria-label={t('clinics_services').replace(':', '')}>{clinic.services.map((service) => <li key={service}>{t(SERVICE_I18N[service])}</li>)}</ul>}
       <div className="clinic-actions">
         {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected} aria-label={selected ? undefined : `${t('clinics_show_map')}: ${clinic.name}`}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
         {onBook && <Button variant="ghost" onClick={onBook} aria-describedby="clinic-call-first"><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
+        <button type="button" className="clinic-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {t(expanded ? 'clinics_less' : 'clinics_more')}
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
       </div>
-      <button type="button" className="clinic-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t(expanded ? 'clinics_less' : 'clinics_more')}
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-      </button>
+      {clinic.note && <p className="clinic-note extra"><Icon name="info" size={15} aria-hidden="true" />{lang === 'en' ? (clinic.noteEn || 'Please call the clinic for service details.') : clinic.note}</p>}
+      {clinic.services.length > 0 && <ul className="services extra" aria-label={t('clinics_services').replace(':', '')}>{clinic.services.map((service) => <li key={service}>{t(SERVICE_I18N[service])}</li>)}</ul>}
       <details className="clinic-source extra">
         <summary>{t('clinics_source_details')}</summary>
         <ul>
@@ -89,7 +89,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         ul { margin: 0; padding: 0; list-style: none; }
         .services { display: flex; flex-wrap: wrap; gap: 6px; }
         .services li { padding: 4px 10px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 600; }
-        .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: auto; }
+        .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         .clinic-actions :global(.btn-base[data-variant='ghost']) { color: var(--field-label); }
         .clinic-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); font-size: var(--text-sm); }
         .clinic-source { border-top: 1px solid var(--line); font-size: var(--text-xs); }
@@ -98,21 +98,23 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .clinic-source li, .clinic-source li > a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .clinic-source li { min-height: 32px; color: var(--text-secondary); }
         .clinic-source .verified { color: var(--success-text); }
-        .clinic-more { display: none; }
+        /* The note, services and sources wait behind one button that stays where it is. */
+        .clinic-card:not(.expanded) .extra { display: none; }
+        .clinic-more {
+          display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
+          margin-inline-start: auto; padding: 0 var(--sp-2); cursor: pointer;
+          color: var(--field-label); background: none; border: 0; font: inherit; font-size: var(--text-sm); font-weight: 650;
+        }
+        .clinic-more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--r-sm); }
+        .clinic-more[aria-expanded='true'] svg { transform: rotate(180deg); }
         @media (max-width: 700px) {
           .clinic-card { gap: var(--sp-2) var(--sp-3); padding: var(--sp-3); border-radius: var(--r-md); }
-          /* Name, open now, phone and map come first; the rest waits behind one button below them. */
+          /* Name, open now, phone and map come first; the address and hours wait too. */
           .clinic-facts { display: contents; }
-          .clinic-card:not(.expanded) .extra { display: none; }
+          .clinic-card:not(.expanded) .phone-extra { display: none; }
+          .phone-extra { order: 1; }
           .extra { order: 2; }
-          .clinic-more {
-            order: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-            min-height: var(--touch-target); margin-bottom: calc(-1 * var(--sp-2)); padding: 0; cursor: pointer;
-            color: var(--field-label); background: none; border: 0; border-top: 1px solid var(--line);
-            font: inherit; font-size: var(--text-sm); font-weight: 650;
-          }
-          .clinic-more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--r-sm); }
-          .clinic-more[aria-expanded='true'] svg { transform: rotate(180deg); }
+          .clinic-more { flex: 1 0 100%; margin: 0 0 calc(-1 * var(--sp-2)); padding: 0; border-top: 1px solid var(--line); }
           .expanded .clinic-more { margin-bottom: 0; }
           .clinic-facts > div { grid-template-columns: 4.75rem minmax(0, 1fr); }
           .clinic-actions :global(.btn-base) { flex: 1 1 8rem; padding-inline: var(--sp-2); }

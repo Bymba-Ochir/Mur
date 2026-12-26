@@ -115,15 +115,15 @@ export default function AdoptionCardView({
         }
         @media (min-width: 1025px) { .emoji { width: 96px; height: 96px; } }
         .badge {
-          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-family: var(--font-mono); font-size: 9.5px;
+          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-family: var(--font-mono); font-size:var(--text-2xs);
           padding: 5px 10px; border-radius: var(--r-pill); font-weight: 700; letter-spacing: 0.03em;
           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
           background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
           box-shadow: var(--shadow-xs);
         }
-        @media (max-width: 480px) { .badge { font-size: 10px; padding: 5px 11px; bottom: 12px; left: 12px; } }
-        @media (min-width: 1025px) { .badge { font-size: 10.5px; padding: 6px 12px; bottom: 14px; left: 14px; } }
+        @media (max-width: 480px) { .badge { font-size:var(--text-2xs); padding: 5px 11px; bottom: 12px; left: 12px; } }
+        @media (min-width: 1025px) { .badge { font-size:var(--text-2xs); padding: 6px 12px; bottom: 14px; left: 14px; } }
         .badge.adopt { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
         .info { padding: 14px 15px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
         @media (max-width: 480px) { .info { padding: 12px 14px; } }

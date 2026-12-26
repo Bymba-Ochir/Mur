@@ -549,7 +549,8 @@ select.filter:focus-visible, input.filter:focus-visible {
   color:var(--text-secondary); background:var(--surface-2);
   border:1px solid var(--border-subtle); border-radius:var(--r-lg); box-shadow:var(--shadow-xs);
 }
-.state-panel h2 { font-size:var(--text-lg); color:var(--text-primary); }
+.state-panel h1, .state-panel h2 { font-size:var(--text-lg); font-weight:700; line-height:var(--lh-tight); color:var(--text-primary); text-wrap:balance; }
+.state-panel__actions { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2); margin-top:var(--sp-3); }
 .state-panel p { max-width:52ch; line-height:var(--lh-relaxed); }
 .state-panel__icon {
   display:grid; place-items:center; width:64px; height:64px; margin-bottom:var(--sp-1);
@@ -827,7 +828,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .user-chevron.open { transform: rotate(180deg); }
 .navbar-wrap .notification-badge {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 4px;
-  color: #fff; background: var(--alert-deep); border-radius: var(--r-pill); font-size: 10px; font-weight: 750;
+  color: #fff; background: var(--alert-deep); border-radius: var(--r-pill); font-size:var(--text-2xs); font-weight: 750;
 }
 .navbar-wrap .user-dropdown {
   position: absolute;

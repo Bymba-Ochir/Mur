@@ -1,12 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { LogIn } from 'lucide-react';
 import { useAuth } from '../lib/useAuth';
 import { useLanguage } from '../lib/i18n';
-import Button from './ui/Button';
-import LoginModal from './LoginModal';
+import LoginPanel from './ui/LoginPanel';
 
 type AuthRequiredProps = {
   children: ReactNode;
@@ -38,11 +35,8 @@ export default function AuthRequired({
 }: AuthRequiredProps) {
   const { user, loading } = useAuth();
   const { lang, t } = useLanguage();
-  const [showLogin, setShowLogin] = useState(false);
 
   const resolvedTitle = title ?? (lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a listing');
-  const resolvedDescription = description ?? null;
-  const resolvedLoginLabel = loginLabel ?? t('nav_login');
   const resolvedLoadingLabel = loadingLabel ?? t('detail_loading');
 
   if (loading) {
@@ -55,18 +49,5 @@ export default function AuthRequired({
 
   if (user) return children;
 
-  return (
-    <>
-      <section className="state-panel">
-        <span className="state-panel__icon" aria-hidden="true">
-          {icon ?? <LogIn size={26} />}
-        </span>
-        <h2>{resolvedTitle}</h2>
-        {resolvedDescription ? <p>{resolvedDescription}</p> : null}
-        {details}
-        <Button onClick={() => setShowLogin(true)}>{resolvedLoginLabel}</Button>
-      </section>
-      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
-    </>
-  );
+  return <LoginPanel heading="h2" title={resolvedTitle} description={description} icon={icon} details={details} loginLabel={loginLabel} />;
 }

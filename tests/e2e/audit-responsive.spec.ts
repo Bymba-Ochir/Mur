@@ -706,8 +706,8 @@ for (const { path, table, empty } of [
 }
 
 for (const { path, heading, description } of [
-  { path: '/saved', heading: 'Хадгалсан мэдээлэл', description: 'Хадгалсан зар, хайлтаа харахын тулд нэвтэрнэ үү.' },
-  { path: '/my-pets', heading: 'Амьтдынхаа мэдээллийг харах', description: 'Амьтдынхаа мэдээллийг харахын тулд нэвтэрнэ үү.' },
+  { path: '/saved', heading: 'Хадгалснаа харахын тулд нэвтэрнэ үү', description: 'Хадгалсан зар, хайлт зөвхөн танд харагдана.' },
+  { path: '/my-pets', heading: 'Амьтдаа харахын тулд нэвтэрнэ үү', description: 'Эрүүл мэндийн бүртгэл, вакцины сануулга зөвхөн танд харагдана.' },
 ]) {
   test(`${path} explains its sign-in purpose`, async ({ page }) => {
     await page.addInitScript(() => {
@@ -720,6 +720,6 @@ for (const { path, heading, description } of [
     await expect(gate).toContainText(description);
 
     await gate.getByRole('button', { name: 'Нэвтрэх', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Нэвтрэх' })).toContainText(description);
+    await expect(page.getByRole('dialog', { name: 'Нэвтрэх' })).toContainText(heading);
   });
 }

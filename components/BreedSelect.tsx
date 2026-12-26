@@ -151,8 +151,8 @@ export default function BreedSelect({
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
         }
         .placeholder { color: var(--muted); }
-        .chevron { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
-        .chevron.open { transform: rotate(180deg); }
+        :global(.chevron) { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
+        :global(.chevron.open) { transform: rotate(180deg); }
         .breed-popover {
           position: absolute; top: calc(100% + 6px); left: 0; right: 0; scroll-margin-block: 80px;
           padding: 6px; background: var(--surface-2); border: 1px solid var(--border-strong);

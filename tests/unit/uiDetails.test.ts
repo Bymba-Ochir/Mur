@@ -139,7 +139,7 @@ describe('page detail safeguards', () => {
   it('message detail does not redirect while rendering', () => {
     const message = source('app/messages/[id]/MessageThreadClient.tsx');
     expect(message).not.toContain("router.push('/');");
-    expect(message).toContain('Icon name="lock"');
+    expect(message).toContain('<LoginPanel');
   });
 
   it('lost and found report forms use semantic steps and inline validation', () => {
@@ -343,7 +343,7 @@ describe('page detail safeguards', () => {
     expect(saved).toContain('className="saved-skeleton"');
     expect(saved).toContain('grid-template-columns:repeat(3,minmax(0,1fr))');
     expect(saved).toContain('@media(max-width:960px)');
-    expect(saved).toContain('<LoginModal');
+    expect(saved).toContain('<LoginPanel');
     expect(saved).not.toContain('style={{');
   });
 
@@ -354,7 +354,7 @@ describe('page detail safeguards', () => {
     expect(notifications).toContain('aria-pressed={filter ===');
     expect(notifications).toContain('notifications_load_error');
     expect(notifications).toContain('aria-busy={markingAll}');
-    expect(notifications).toContain('<LoginModal');
+    expect(notifications).toContain('<LoginPanel');
     expect(notifications).not.toContain('style={{');
   });
 

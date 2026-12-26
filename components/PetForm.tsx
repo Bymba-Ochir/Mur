@@ -73,7 +73,6 @@ export default function PetForm({ status }: { status: PetStatus }) {
         description={t('report_login_desc')}
         details={<ol className="report-needs">{needs.map(({ step, text }) => <li key={step}><strong>{step}</strong><span>{text}</span></li>)}</ol>}
         loginLabel={googleLoginEnabled ? t('login_google_continue') : undefined}
-        icon={<Icon name="lock" size={28} />}
       >
         {reportForm}
       </AuthRequired>}

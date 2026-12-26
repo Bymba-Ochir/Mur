@@ -191,7 +191,7 @@ export default function DonateModal({ onClose }: { onClose: () => void }) {
         .amount-btn { padding: 10px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-weight: 600; cursor: pointer; font-family: var(--font-body); transition: all 0.15s ease; }
         .amount-btn:hover {border-color:var(--primary-light)}
         .amount-btn.active {background:var(--eyebrow-bg);border-color:var(--primary);color:var(--text-primary)}
-        label { font-size: 12.5px; font-weight: 600; color: var(--primary); display: block; margin-top: 10px; margin-bottom: 4px; }
+        label { font-size: 12.5px; font-weight: 600; color:var(--field-label); display: block; margin-top: 10px; margin-bottom: 4px; }
         input, textarea { width: 100%; padding: var(--sp-2) var(--sp-3); border: 1.5px solid var(--line); border-radius: var(--r-sm); font-size: var(--text-base); background: var(--card); color: var(--ink); font-family: inherit; }
         .checkbox-row { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--ink); }
         .checkbox-row input { width: auto; }
@@ -205,7 +205,7 @@ export default function DonateModal({ onClose }: { onClose: () => void }) {
         .donation-error { display:grid; gap:var(--sp-2); color:var(--alert); }
         .qr-img { width: 200px; height: 200px; margin: 10px auto; border-radius: var(--r-sm); border: 1px solid var(--line); }
         .deep-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
-        .deep-link { display: flex; align-items: center; gap: 4px; font-size: 11.5px; background: var(--eyebrow-bg); color: var(--primary); padding: 5px 10px; border-radius: var(--r-sm); text-decoration: none; }
+        .deep-link { display: flex; align-items: center; gap: 4px; font-size:var(--text-2xs); background: var(--eyebrow-bg); color:var(--field-label); padding: 5px 10px; border-radius: var(--r-sm); text-decoration: none; }
         .deep-link img { width: 16px; height: 16px; border-radius: var(--r-sm); }
         @media (max-width: 480px) {
           input, textarea { font-size: 16px; }

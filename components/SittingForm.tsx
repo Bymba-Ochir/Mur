@@ -334,7 +334,7 @@ function AuthenticatedSittingForm() {
         .error { color: var(--alert); font-size: 13px; margin-top: var(--sp-2); }
         .success-box { padding: var(--sp-6); background: var(--success-bg); border-radius: var(--r-lg); text-align: center; border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
         .success-action{display:flex;justify-content:center;margin-top:var(--sp-4)}
-        .progress-text { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); text-align: center; }
+        .progress-text { font-family: var(--font-mono); font-size:var(--text-2xs); color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); text-align: center; }
         .nav-row { display: flex; gap: 10px; margin-top: var(--sp-5); }
         .nav-row :global(.btn-base) { flex: 1; justify-content: center; }
       `}</style>

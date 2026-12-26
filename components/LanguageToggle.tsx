@@ -13,7 +13,7 @@ export default function LanguageToggle() {
       <style jsx>{`
         .lang-btn {
           background: none; border: 1px solid var(--line); color: var(--ink);
-          cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 6px 10px;
+          cursor: pointer; font-size:var(--text-2xs); font-weight: 700; padding: 6px 10px;
           min-height: var(--touch-target-sm); border-radius: var(--r-sm); line-height: 1;
           transition: border-color 0.15s ease, background 0.15s ease;
         }
