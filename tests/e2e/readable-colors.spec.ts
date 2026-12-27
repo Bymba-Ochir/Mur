@@ -83,6 +83,10 @@ test('fields and outlined buttons have an edge that can be seen, and every contr
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept.includes('object') ? listing : [listing] }));
   await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+  // One listing each, because an empty section has no filters to check.
+  await page.route('**/rest/v1/adoptions?*', route => route.fulfill({ json: [listing] }));
+  await page.route('**/rest/v1/adoption_photos?*', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/sitting_listings?*', route => route.fulfill({ json: [{ ...listing, pet_type: 'Нохой', description: 'Жишээ зар' }] }));
   for (const theme of ['light', 'dark']) {
     await page.addInitScript(value => localStorage.setItem('mur-theme', value), theme);
     for (const { path, ready } of [
@@ -176,7 +180,8 @@ test('the first listing starts in the upper part of a phone screen', async ({ pa
     created_at: '2026-11-07T00:00:00Z',
   }] }));
   await page.goto('/listings');
-  const card = page.locator('.pet-card').first();
+  // The server's own rows show first, so wait for the example.
+  const card = page.locator('.pet-card').filter({ hasText: 'Ердийн зарын жишээ' });
   await expect(card).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toBeVisible();
   expect((await card.boundingBox())!.y).toBeLessThan(340);

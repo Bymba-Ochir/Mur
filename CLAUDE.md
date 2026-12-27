@@ -43,7 +43,7 @@
 | Нэвтрэлт ба буцах зам | `components/LoginModal.tsx`, `lib/authReturnPath.ts`, `app/auth/complete/page.tsx` |
 | Алдсан, олсон зар | `components/PetForm.tsx`, `lib/usePetForm.ts`, `lib/usePetDraft.ts`, `lib/petService.ts` |
 | Газрын зураг, дүүрэг | `lib/districtCoords.ts`, `components/LocationMap.tsx`, `components/ClinicMap.tsx` |
-| Хайлт ба зургаар тааруулах | `app/listings/page.tsx`, `lib/listingPhotoMatch.ts`, `lib/listingPosition.ts`, `lib/petImageJobs.ts` |
+| Хайлт ба зургаар тааруулах | `app/listings/ListingsPage.tsx`, `lib/firstListings.ts`, `lib/listingPhotoMatch.ts`, `lib/listingPosition.ts`, `lib/petImageJobs.ts` |
 | Зар, постер, «Би харсан» | `app/pets/[id]/PetDetailClient.tsx`, `components/poster/`, `lib/useSightingFeed.ts`, `app/api/sightings/guest/` |
 | Зочны баталгаажуулалт | `components/GuestSightingChallenge.tsx`, `components/SightingsList.tsx`, `lib/turnstile.ts`, `tests/component/GuestSightingChallenge.test.tsx` |
 | Чат, дахин холболт | `components/MessageButton.tsx`, `app/messages/[id]/MessageThreadClient.tsx`, `lib/chatService.ts`, `tests/e2e/chat.spec.ts` |

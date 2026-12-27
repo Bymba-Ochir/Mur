@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import ListingsPage from '../../app/listings/page';
+import ListingsPage from '../../app/listings/ListingsPage';
 import { rememberListingPosition } from '../../lib/listingPosition';
 
 const mocks = vi.hoisted(() => ({

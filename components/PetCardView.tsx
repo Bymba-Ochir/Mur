@@ -77,7 +77,7 @@ export default function PetCardView({
         {district && <p className="place"><Icon name="pin" size={14} aria-hidden="true" /> {district}</p>}
         {(hasReward || createdAt) && <div className="card-meta">
           {hasReward ? <p className="reward"><Icon name="sparkles" size={14} aria-hidden="true" /> {rewardLabel}</p> : null}
-          {createdAt && <p className="time"><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(createdAt, language)}</p>}
+          {createdAt && <p className="time" suppressHydrationWarning><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(createdAt, language)}</p>}
         </div>}
         {(phone || (interactive && sightingHref)) && <div className="card-actions">
         {interactive && sightingHref && (

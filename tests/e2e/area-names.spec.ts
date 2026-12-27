@@ -17,7 +17,7 @@ test('English shows Latin district names and still filters by the stored name', 
   await page.addInitScript(() => { localStorage.setItem('mur-lang', 'en'); localStorage.setItem('mur-analytics-consent', 'declined'); });
 
   await page.goto('/listings?district=' + encodeURIComponent('Хан-Уул'));
-  await expect(page.locator('.pet-card .place')).toHaveText('Khan-Uul');
+  await expect(page.locator('.pet-card').filter({ hasText: 'Бамбар' }).locator('.place').first()).toHaveText('Khan-Uul');
   const filter = page.locator('#listing-district');
   await expect(filter).toHaveValue('Хан-Уул');
   await expect(filter.locator('option:checked')).toHaveText('Khan-Uul');

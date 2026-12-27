@@ -177,7 +177,8 @@ test('photo search on a computer waits behind one button', async ({ page }) => {
     place: 'Туршилтын гудамж 101 тоот', created_at: '2026-11-07T00:00:00Z',
   }] }));
   await page.goto('/listings');
-  const card = page.locator('.pet-card').first();
+  // The server's own rows show first, so wait for the example.
+  const card = page.locator('.pet-card').filter({ hasText: 'Ердийн зарын жишээ' });
   await expect(card).toBeVisible();
   await expect(card).toContainText('Баянзүрх');
   await expect(card).not.toContainText('101');

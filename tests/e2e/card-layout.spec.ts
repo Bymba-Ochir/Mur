@@ -36,6 +36,8 @@ test('listing photos are larger and actions follow content without a stretched b
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/listings');
     const cards = page.locator('.pet-card');
+    // The server's own rows show first, so wait for the examples.
+    await expect(cards.first().locator('.listing-card-link')).toHaveText('Lucky Boy');
     await expect(cards).toHaveCount(3);
     const first = cards.first();
     const frame = await first.locator('.thumb').boundingBox();

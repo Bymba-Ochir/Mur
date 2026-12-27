@@ -1,29 +1,17 @@
 'use client';
 import { useSyncExternalStore } from 'react';
-import { DISTRICTS } from './districts';
-import type { District } from './districts';
-import type { AdoptionGender, PetStatus, PetType } from './types';
+import { listingFilterPath, parseListingFilters } from './listingFilters';
+
+export { listingFilterPath, parseListingFilters };
 const EVENT = 'mur:listing-filters';
 function subscribe(callback: () => void) {
   window.addEventListener('popstate', callback);
   window.addEventListener(EVENT, callback);
   return () => { window.removeEventListener('popstate', callback); window.removeEventListener(EVENT, callback); };
 }
-export function parseListingFilters(query: string) {
-  const params = new URLSearchParams(query);
-  const status = params.get('status') ?? '';
-  const type = params.get('type') ?? '';
-  const district = params.get('district') ?? '';
-  return {
-    status: (['lost', 'found'].includes(status) ? status : '') as PetStatus | '',
-    type: (['Нохой', 'Муур', 'Бусад'].includes(type) ? type : '') as PetType | '',
-    district: (DISTRICTS.includes(district as District) ? district : '') as District | '',
-    gender: (['Эрэгтэй', 'Эмэгтэй', 'Тодорхойгүй'].includes(params.get('gender') ?? '') ? params.get('gender') : '') as AdoptionGender | '',
-    search: (params.get('q') ?? '').slice(0, 100),
-  };
-}
-export function useListingFilters() {
-  const query = useSyncExternalStore(subscribe, () => window.location.search, () => '');
+/** `serverQuery` is the address the server drew the page for, so the first render matches its HTML. */
+export function useListingFilters(serverQuery = '') {
+  const query = useSyncExternalStore(subscribe, () => window.location.search, () => serverQuery);
   function update(values: Record<string, string>) {
     const params = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
@@ -42,17 +30,6 @@ export function useListingFilters() {
     clearPetFilters: () => update({ status: '', type: '', district: '', q: '' }),
     clearAdoptionFilters: () => update({ type: '', gender: '', district: '', q: '' }),
   };
-}
-
-export function listingFilterPath(route: '/listings' | '/adoptions', query: string) {
-  const parsed = parseListingFilters(query);
-  const params = new URLSearchParams();
-  if (parsed.status && route === '/listings') params.set('status', parsed.status);
-  if (parsed.type) params.set('type', parsed.type);
-  if (parsed.district) params.set('district', parsed.district);
-  if (parsed.gender && route === '/adoptions') params.set('gender', parsed.gender);
-  if (parsed.search) params.set('q', parsed.search);
-  return route + (params.size ? '?' + params.toString() : '');
 }
 
 export function listingReturnPath(query: string, route: '/listings' | '/adoptions') {

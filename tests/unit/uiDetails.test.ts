@@ -87,7 +87,7 @@ describe('page detail safeguards', () => {
   });
 
   it('listings keeps explicit filter labels and stable responsive grids', () => {
-    const listings = source('app/listings/page.tsx');
+    const listings = source('app/listings/ListingsPage.tsx');
     expect(listings).toContain('listings_search_label');
     expect(listings).toContain('aria-labelledby="listings-filters-heading"');
     expect(listings).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
@@ -168,7 +168,7 @@ describe('page detail safeguards', () => {
   });
 
   it('adoption listing has labeled filters and stable responsive grids', () => {
-    const listing = source('app/adoptions/page.tsx');
+    const listing = source('app/adoptions/AdoptionsPage.tsx');
     const card = source('components/AdoptionCard.tsx');
     expect(listing).toContain('aria-labelledby="adoption-filters-title"');
     expect(listing).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
@@ -196,7 +196,7 @@ describe('page detail safeguards', () => {
   });
 
   it('sitting listing has labeled filters, separate actions and stable responsive grids', () => {
-    const listing = source('app/sitting/page.tsx');
+    const listing = source('app/sitting/SittingPage.tsx');
     const card = source('components/SittingCard.tsx');
     const cardView = source('components/SittingCardView.tsx');
     expect(listing).toContain('aria-labelledby="sitting-filters-title"');

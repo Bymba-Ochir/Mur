@@ -27,6 +27,7 @@ export function formatPhone(phone: string | null | undefined): string {
  */
 export function maskPhone(phone: string | null | undefined): string {
   if (!phone) return '';
+  if (phone.includes('*')) return phone;
   const normalized = normalizePhone(phone);
   if (normalized.length <= 4) return normalized;
   const first = normalized.slice(0, 2);

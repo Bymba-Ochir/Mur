@@ -135,7 +135,7 @@ test('"I saw this" on a listing card opens the report form in one step', async (
   await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.goto('/listings?status=lost&seen=1');
-  const card = page.locator('.pet-card');
+  const card = page.locator('.pet-card').filter({ hasText: 'Бамбар' });
   await expect(card).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('card.png') });
   await card.getByRole('link', { name: 'Би харсан: Бамбар' }).click();

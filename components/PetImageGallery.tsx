@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 import { useLanguage } from '../lib/i18n';
 import { GALLERY_PHOTO_SIZES, isLocalPhoto } from '../lib/listingPhotoImage';
 
-export default function PetImageGallery({ images, alt, href, linkLabel, expandable = false }: { expandable?: boolean; images: string[]; alt: string; href?: string; linkLabel?: string }) {
+export default function PetImageGallery({ images, alt, href, linkLabel, expandable = false, priority = expandable }: { expandable?: boolean; priority?: boolean; images: string[]; alt: string; href?: string; linkLabel?: string }) {
   const { t } = useLanguage();
   const viewer = useRef<HTMLDialogElement>(null);
   const [enlarged, setEnlarged] = useState(false);
@@ -18,7 +18,7 @@ export default function PetImageGallery({ images, alt, href, linkLabel, expandab
   const suppressClickUntil = useRef(0);
   if (!photos.length) return null;
 
-  const imageNodes = photos.map((src, index) => <Image key={src} src={src} alt={`${alt} — ${index + 1} ${t('detail_gallery_image')}`} aria-hidden={index !== active} unoptimized={isLocalPhoto(src)} loading={expandable && index === 0 ? 'eager' : 'lazy'} fetchPriority={expandable && index === 0 ? 'high' : undefined} fill sizes={GALLERY_PHOTO_SIZES} className={index === active ? 'active' : ''} />);
+  const imageNodes = photos.map((src, index) => <Image key={src} src={src} alt={`${alt} — ${index + 1} ${t('detail_gallery_image')}`} aria-hidden={index !== active} unoptimized={isLocalPhoto(src)} loading={priority && index === 0 ? 'eager' : 'lazy'} fetchPriority={priority && index === 0 ? 'high' : undefined} fill sizes={GALLERY_PHOTO_SIZES} className={index === active ? 'active' : ''} />);
 
   const move = (direction: -1 | 1) => setSelectedPhoto(photos[(active + direction + photos.length) % photos.length]);
 

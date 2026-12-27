@@ -10,7 +10,7 @@ import type { Pet } from '../lib/types';
 import { getBreedLabel } from '../lib/petBreeds';
 import PetImageGallery from './PetImageGallery';
 
-export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatchLabel?: string }) {
+export default function PetCard({ pet, photoMatchLabel, priority }: { pet: Pet; photoMatchLabel?: string; priority?: boolean }) {
   const { t, lang } = useLanguage();
   const { user } = useAuth();
   const { query } = useListingFilters();
@@ -45,11 +45,12 @@ export default function PetCard({ pet, photoMatchLabel }: { pet: Pet; photoMatch
       sightingLabel={t('sightings_title')}
       detailLabel={t('listings_card_detail')}
       language={lang}
-      revealed={revealed}
+      // The server sends a masked number; the full one shows as soon as the browser has it.
+      revealed={revealed && !pet.phone?.includes('*')}
       onRevealPhone={() => setRevealed(true)}
       imageNode={
         pet.photoURLs.length ? (
-          <PetImageGallery href={detailHref} linkLabel={`${t('listings_card_detail')}: ${pet.name || typeLabel}`} images={pet.photoURLs} alt={`${typeLabel}${pet.name ? ' — ' + pet.name : ''}, ${pet.color || ''}`} />
+          <PetImageGallery priority={priority} href={detailHref} linkLabel={`${t('listings_card_detail')}: ${pet.name || typeLabel}`} images={pet.photoURLs} alt={`${typeLabel}${pet.name ? ' — ' + pet.name : ''}, ${pet.color || ''}`} />
         ) : undefined
       }
     />
