@@ -188,6 +188,8 @@ export default function AssistantClient({ embedded = false }: { embedded?: boole
         /* As tall as its text at first, but the field always stays on the screen. */
         .assistant-page.embedded.starting { height: auto; max-height: max(22rem, var(--room)); }
         .starting .conversation { flex: 0 1 auto; }
+        /* The question field fits above the fold here, so the examples are never cut. */
+        @media (min-width: 701px) and (min-height: 660px) { .assistant-page.embedded.starting { max-height: none; } }
         .assistant-page.embedded.context-open { height: auto; max-height: none; }
         .context-open .conversation { flex: 0 0 auto; max-height: 20rem; }
         /* A touch keyboard has no Shift + Enter. */

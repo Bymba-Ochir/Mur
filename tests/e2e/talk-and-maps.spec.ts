@@ -16,7 +16,7 @@ async function prepare(page: Page, theme = 'light') {
   }, theme);
 }
 
-for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 700 }, { width: 1280, height: 720 }]) {
   test(`the question field stays under the talk at ${size.width}×${size.height}`, async ({ page }) => {
     await prepare(page);
     await page.setViewportSize(size);
@@ -32,6 +32,12 @@ for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { 
     };
     await expect(field).toBeVisible();
     await fieldIsBelow();
+    if (size.width > 700) {
+      // The examples stay whole even when the notice takes one more line.
+      await page.locator('.disclaimer').evaluate(element => { element.style.minHeight = '60px'; });
+      expect(await log.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+      await fieldIsBelow();
+    }
 
     await field.fill('Нохой хоол идэхгүй байвал яах вэ?');
     await field.press('Enter');
