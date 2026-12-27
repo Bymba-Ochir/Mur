@@ -71,12 +71,12 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .clinic-icon { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; color: var(--clinic); background: color-mix(in srgb, var(--clinic) 14%, var(--card)); border-radius: var(--r-md); }
         h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--lh-tight); }
         .district { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
-        .opening { display: flex; align-items: center; gap: 6px; margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
+        .opening { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-1) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
         .opening::before { width: 8px; height: 8px; flex: 0 0 auto; border: 2px solid currentColor; border-radius: 50%; content: ''; }
         .opening.open { color: var(--success-text); font-weight: 700; }
         .opening.open::before { background: currentColor; }
         .opening.unknown::before { content: none; }
-        .distance { padding: 5px 9px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+        .distance { padding: var(--sp-1) var(--sp-2); color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
         .clinic-facts { display: grid; gap: var(--sp-2); margin: 0; }
         .clinic-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-2); font-size: var(--text-base); line-height: 1.5; }
         dt { color: var(--text-secondary); }
@@ -85,27 +85,27 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .phone-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         a { color: var(--field-label); font-weight: 600; text-decoration: none; }
         a:hover { color: var(--ink); }
-        .phone-list a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); padding: 6px 12px; background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-md); font-weight: 700; }
+        .phone-list a { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch-target); padding: var(--sp-1) var(--sp-3); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-md); font-weight: 700; }
         /* The clinic confirms every visit by phone, so calling is the main action. */
         .phone-list a:first-child { color: var(--text-on-accent); background: var(--primary-dark); }
         .clinic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1.5; }
         .clinic-note :global(svg) { flex: 0 0 auto; margin-top: 2px; }
         ul { margin: 0; padding: 0; list-style: none; }
-        .services { display: flex; flex-wrap: wrap; gap: 6px; }
-        .services li { padding: 4px 10px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 600; }
+        .services { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+        .services li { padding: var(--sp-1) var(--sp-3); color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 600; }
         .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         .clinic-actions :global(.btn-base[data-variant='ghost']) { color: var(--field-label); }
-        .clinic-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch-target); font-size: var(--text-base); }
+        .clinic-actions > a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); font-size: var(--text-base); }
         .clinic-source { border-top: 1px solid var(--line); font-size: var(--text-xs); }
         .clinic-source summary { padding-top: var(--sp-3); color: var(--text-secondary); font-weight: 600; cursor: pointer; }
         .clinic-source ul { padding-top: var(--sp-2); }
-        .clinic-source li, .clinic-source li > a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .clinic-source li, .clinic-source li > a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
         .clinic-source li { min-height: 32px; color: var(--text-secondary); }
         .clinic-source .verified { color: var(--success-text); }
         /* The note, services and sources wait behind one button that stays where it is. */
         .clinic-card:not(.expanded) .extra { display: none; }
         .clinic-more {
-          display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
+          display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--touch-target);
           margin-inline-start: auto; padding: 0 var(--sp-2); cursor: pointer;
           color: var(--field-label); background: none; border: 0; font: inherit; font-size: var(--text-base); font-weight: 600;
         }

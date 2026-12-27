@@ -18,10 +18,12 @@ import { getQPayDonationConfig } from '../lib/qpay';
 import { SITE_URL, siteBrandMetadata, websiteStructuredData } from '../lib/siteMetadata';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-body', display: 'swap' });
+// «Ө», «Ү» are in cyrillic-ext. These two parts load first, so Mongolian text never changes shape after it appears;
+// Latin letters and digits follow as soon as the page needs them.
+const inter = Inter({ subsets: ['cyrillic', 'cyrillic-ext'], variable: '--font-body', display: 'swap' });
 // Unbounded-ийн Ө/Ү кирилл glyph хэт өвөрмөц харагддаг тул гарчигт
 // кирилл бүрэн дэмждэг, уншигдахуйц Montserrat ашиглана.
-const montserrat = Montserrat({ subsets: ['latin', 'cyrillic'], variable: '--font-display', display: 'swap' });
+const montserrat = Montserrat({ subsets: ['cyrillic', 'cyrillic-ext'], variable: '--font-display', display: 'swap' });
 // Only small counters use this font, so it waits until one is on the page.
 const jetBrainsMono = JetBrains_Mono({ subsets: ['latin', 'cyrillic'], variable: '--font-mono', display: 'swap', preload: false });
 

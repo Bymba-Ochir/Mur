@@ -151,7 +151,7 @@ test('an offline draft survives and retrying a lost reply reuses the committed r
   });
   try {
     await page.goto('/report-found');
-    await expect(page.locator('#pet-color')).toBeVisible();
+    await expect(page.locator('#pet-color')).toBeEnabled();
     await context.setOffline(true);
     await completeReport(page, color);
     await expect(page.locator('.connection-warning')).toBeVisible();
@@ -261,6 +261,7 @@ test('separate photo picks survive resume, respect the limit and allow keyboard 
     buffer: await sharp({ create: { width: 64, height: 48, channels: 3, background: color } }).jpeg().toBuffer(),
   })));
   await page.goto('/report-lost');
+  await expect(page.locator('form.pet-form:not([inert])')).toBeVisible();
   const input = page.locator('#photo-input');
   const previews = page.locator('.selected-photo img');
   await input.setInputFiles(files[0]);
@@ -360,8 +361,8 @@ test('a stalled location request expires and a late response cannot replace manu
 test('a browser rejecting native File storage restores the same image bytes after reload', async ({ page }) => {
   await mockPhotoCheck(page);
   await page.goto('/report-found');
+  await expect(page.locator('form.pet-form:not([inert])')).toBeVisible();
   const input = page.locator('#photo-input');
-  await expect(input).toBeAttached();
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, key) {

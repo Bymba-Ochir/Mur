@@ -34,7 +34,7 @@ export default function PawTrail({ labels, current, ariaLabel }: { labels: strin
 
       <style jsx>{`
         .paw-trail { display: flex; align-items: flex-start; width: 100%; }
-        .trail-step { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 6px; min-width: 0; }
+        .trail-step { display: flex; flex-direction: column; align-items: center; flex: 1; gap: var(--sp-2); min-width: 0; }
         .trail-node-row { position: relative; display: flex; justify-content: center; width: 100%; }
         .trail-line {
           position: absolute; inset-inline-end: 50%; top: 50%; transform: translateY(-50%);

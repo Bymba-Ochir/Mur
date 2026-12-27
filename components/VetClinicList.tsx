@@ -39,13 +39,12 @@ function subscribeToMinute(onChange: () => void) {
   return () => window.clearInterval(timer);
 }
 
-export default function VetClinicList({ embedded = false }: { embedded?: boolean }) {
+export default function VetClinicList({ embedded = false, serverMinute = null }: { embedded?: boolean; serverMinute?: number | null }) {
   const { user } = useAuth(); const { t, lang } = useLanguage(); const showToast = useToast();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const searchInput = useRef<HTMLInputElement>(null);
   const { district, service, query, openNow } = filters;
-  // Unknown on the server, so opening times appear only once the page runs in the browser.
-  const now = useSyncExternalStore<number | null>(subscribeToMinute, () => Math.floor(Date.now() / 60_000), () => null);
+  const now = useSyncExternalStore<number | null>(subscribeToMinute, () => Math.floor(Date.now() / 60_000), () => serverMinute);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const compact = useSyncExternalStore(subscribeToClinicViewport, () => window.matchMedia(SINGLE_COLUMN_CLINICS).matches, () => false);
   const [showMap, setShowMap] = useState(false);

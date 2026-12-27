@@ -9,6 +9,8 @@ type Phase = 'loading' | 'prompt' | 'editing' | 'complete';
 
 export function usePetDraft(
   userId: string, status: PetStatus, snapshot: PetDraftSnapshot, onClaimed?: (draft: PetDraft) => void,
+  /** False while it is not yet known whose draft to open. */
+  ready = true,
 ) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [pending, setPending] = useState<PetDraft | null>(null);
@@ -34,6 +36,7 @@ export function usePetDraft(
   const announceClaim = useEffectEvent((draft: PetDraft) => onClaimed?.(draft));
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     mounted.current = true;
     openPetDraft(userId, status).then(({ draft, guest: signedOutDraft, claimed }) => {
@@ -56,7 +59,7 @@ export function usePetDraft(
       setPhase('editing');
     });
     return () => { active = false; mounted.current = false; };
-  }, [userId, status, failure]);
+  }, [userId, status, failure, ready]);
 
   const save = useCallback((value: PetDraftSnapshot | null, currentAttempt: IdempotencyAttempt | null) => {
     const operation = writes.current.then(async () => {

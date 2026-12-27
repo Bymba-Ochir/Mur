@@ -106,7 +106,7 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
           z-index: 3;
           top: 12px;
           left: 12px;
-          padding: 4px 10px;
+          padding: 4px 12px;
           border-radius: var(--r-sm);
           background: var(--home-action);
           color: #fff;
@@ -175,7 +175,7 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
         .preview-main { min-width: 0; }
         .preview-title, .preview-breed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .preview-title { font-size: var(--text-base); font-weight: 600; }
-        .preview-title :global(a) { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; color: inherit; }
+        .preview-title :global(a) { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; color: inherit; }
         .preview-title :global(a span) { overflow: hidden; text-overflow: ellipsis; }
         .preview-title :global(a:hover) { color: var(--home-link); }
         .preview-title :global(svg) { flex: none; color: var(--home-link); }

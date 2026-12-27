@@ -164,7 +164,7 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
         }
         .home-faq details { border:1px solid var(--border-subtle); border-radius:var(--r-md); background:var(--surface-2); }
         .home-faq details + details { margin-top:8px; }
-        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:14px 16px; min-height:52px; border-radius:var(--r-md); cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
+        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); min-height:52px; border-radius:var(--r-md); cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
         .home-faq details > :global(.text-link) { margin:0 16px 8px; }
         .home-faq p { max-width:70ch; margin:0; padding:0 16px; color:var(--text-secondary); font-size:var(--text-base); line-height:1.7; }
         .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }

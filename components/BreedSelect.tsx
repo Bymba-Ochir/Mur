@@ -139,7 +139,7 @@ export default function BreedSelect({
       <style jsx>{`
         .breed-select { position: relative; width: 100%; z-index: ${open ? 35 : 1}; }
         .breed-trigger {
-          width: 100%; min-height: var(--touch-target); padding: 11px 14px;
+          width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3);
           display: flex; align-items: center; justify-content: space-between; gap: 12px;
           color: var(--ink); background: var(--card); border: 1px solid var(--field-border);
           border-radius: var(--r-sm); font: inherit; font-size: var(--text-lg); text-align: left;
@@ -161,7 +161,7 @@ export default function BreedSelect({
         }
         @keyframes popover-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         .search-wrap {
-          min-height: 42px; padding: 0 11px; display: flex; align-items: center; gap: 9px;
+          min-height: 42px; padding: 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);
           color: var(--muted); background: var(--surface-3); border: 1px solid var(--border-subtle);
           border-radius: var(--r-sm);
         }
@@ -172,8 +172,8 @@ export default function BreedSelect({
         }
         .breed-list { max-height: min(270px, 42vh); overflow-y: auto; padding: 6px 2px 1px; overscroll-behavior: contain; }
         .breed-option {
-          width: 100%; min-height: 40px; padding: 9px 11px; display: flex;
-          align-items: center; justify-content: space-between; gap: 10px; color: var(--text-secondary);
+          width: 100%; min-height: 40px; padding: var(--sp-2) var(--sp-3); display: flex;
+          align-items: center; justify-content: space-between; gap: var(--sp-3); color: var(--text-secondary);
           background: transparent; border: 0; border-radius: var(--r-sm); font: inherit;
           font-size: var(--text-base); font-weight: 400; text-align: left; cursor: pointer;
         }

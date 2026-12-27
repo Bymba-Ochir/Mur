@@ -1,6 +1,6 @@
-'use client';
 import PetForm from '../../components/PetForm';
+import { reportStartsWithSignIn } from '../../lib/reportStart';
 
-export default function ReportFoundPage() {
-  return <PetForm status="found" />;
+export default async function ReportFoundPage({ searchParams }: { searchParams: Promise<Record<string, unknown>> }) {
+  return <PetForm status="found" startsWithSignIn={await reportStartsWithSignIn(searchParams)} />;
 }

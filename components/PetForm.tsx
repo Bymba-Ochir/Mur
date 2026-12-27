@@ -52,24 +52,24 @@ function signInComesFirst() {
   return isInAppBrowser(navigator.userAgent) || new URLSearchParams(window.location.search).has('myPetId');
 }
 
-export default function PetForm({ status }: { status: PetStatus }) {
+export default function PetForm({ status, startsWithSignIn = false }: { status: PetStatus; startsWithSignIn?: boolean }) {
   const { lang, t } = useLanguage();
   const { user, loading } = useAuth();
-  const signInFirst = useSyncExternalStore(neverChanges, signInComesFirst, () => false);
+  const signInFirst = useSyncExternalStore(neverChanges, signInComesFirst, () => startsWithSignIn);
   const lost = status === 'lost';
   const needs = [
     { step: t('form_step_info'), text: t('report_need_info') },
     { step: t('form_step_location'), text: t(lost ? 'report_need_lost_place' : 'report_need_found_place') },
     { step: t('form_step_contact'), text: t('report_need_contact') },
   ];
-  const reportForm = <ReportForm key={`${user?.id ?? GUEST_DRAFT_ID}:${status}`} status={status} userId={user?.id ?? null} />;
+  const reportForm = <ReportForm key={`${user?.id ?? GUEST_DRAFT_ID}:${status}`} status={status} userId={user?.id ?? null} sessionKnown={!loading} />;
   return (
     <div className="page-shell">
       <header className="report-header">
         <h1>{t(lost ? 'report_lost_title' : 'report_found_title')}</h1>
         <p className="report-intro">{t(lost ? 'report_lost_desc' : 'report_found_desc')}</p>
       </header>
-      {!user && !loading && !signInFirst ? reportForm : <AuthRequired
+      {!user && !signInFirst ? reportForm : <AuthRequired
         title={lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a report'}
         description={t('report_login_desc')}
         details={<ol className="report-needs">{needs.map(({ step, text }) => <li key={step}><strong>{step}</strong><span>{text}</span></li>)}</ol>}
@@ -92,8 +92,12 @@ export default function PetForm({ status }: { status: PetStatus }) {
   );
 }
 
-/** `userId` is null until the person signs in; everything except publishing works without it. */
-function ReportForm({ status, userId }: { status: PetStatus; userId: string | null }) {
+/**
+ * `userId` is null until the person signs in; everything except publishing works without it.
+ * The server draws the form too. It stays locked until the session and any saved draft are known,
+ * because nothing typed before that could be kept.
+ */
+function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userId: string | null; sessionKnown: boolean }) {
   const { t, lang } = useLanguage();
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine, () => true);
   const [showMap, setShowMap] = useState(false);
@@ -160,7 +164,8 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
   const draft = usePetDraft(userId ?? GUEST_DRAFT_ID, status, snapshot, claimed => {
     restoreDraft(claimed);
     setSignedInWithReport(true);
-  });
+  }, sessionKnown);
+  const locked = draft.phase === 'loading';
   const submit = usePetSubmit({
     userId: userId ?? '', status, form, checking: userId !== null && step === 2 && online && !draft.pending, photoFiles: photo.photoFiles, coords: location.coords,
     onAttempt: draft.saveAttempt,
@@ -256,7 +261,6 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
 
   if (submit.done && submit.newPetId) return <ReportSuccess petId={submit.newPetId} status={status} onAddAnother={addAnother} />;
 
-  if (draft.phase === 'loading') return <div className="state-panel" role="status">{t('form_draft_loading')}</div>;
   if (draft.guest) return (
     <section className="state-panel" aria-labelledby="draft-heading">
       <h2 id="draft-heading">{t('form_draft_two_title')}</h2>
@@ -283,7 +287,8 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
 
   return (
     <div className="form-layout">
-      <form ref={formRef} onSubmit={handleSubmit} className="pet-form" aria-label={status === 'lost' ? t('form_lost_aria') : t('form_found_aria')}>
+      {locked && <p className="sr-only" role="status">{t('form_draft_loading')}</p>}
+      <form inert={locked} ref={formRef} onSubmit={handleSubmit} className="pet-form" aria-label={status === 'lost' ? t('form_lost_aria') : t('form_found_aria')}>
         {!online && <p className="connection-warning" role="alert">{t('form_offline')}</p>}
         {step === 0 && !userId && <p className="guest-note"><Icon name="info" size={18} aria-hidden="true" /><span>{t('report_guest_note')}</span></p>}
         {userId && step === 0 && status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
@@ -292,7 +297,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         <h2 id="pet-step-heading" className="progress-text sr-only" tabIndex={-1}>{step + 1}/{steps.length}: {steps[step]}</h2>
 
         {step === 0 && (
-          <fieldset className="form-step">
+          <fieldset className="form-step" disabled={locked}>
             <legend className="sr-only">{steps[0]}</legend>
             <div className="species" role="radiogroup" aria-labelledby="pet-type-label" aria-describedby={fieldErrors.type ? 'pet-type-error' : undefined}>
               <span id="pet-type-label" className="species-label">{t('form_type_question')} *</span>
@@ -464,7 +469,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .species { margin: var(--sp-4) 0; }
         .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .species-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 4px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
+        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 12px 4px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
         .species-option input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
         .species-option:hover { background: var(--surface-3); }
         .species-option:has(input:checked) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
@@ -512,7 +517,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .pet-form :global(#map-toggle) { align-self: flex-start; margin: var(--sp-4) 0 var(--sp-3); height: auto; white-space: normal; text-align: left; }
         .pet-form :global(#map-toggle) small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 400; white-space: nowrap; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }
-        .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-base); }
+        .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); padding:var(--sp-3); margin-top:var(--sp-2); border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-base); }
         .district-hint span { flex:1 1 170px; }
         .coordinates { flex-wrap:wrap; }
         .coordinates, .ai-wait { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--text-xs); }
@@ -533,10 +538,10 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: var(--text-lg); } .locate-btn { width: 100%; } .pet-form :global(#map-toggle) { width: 100%; } .pet-form :global(#map-toggle) small { display: block; } }
         @media (max-width: 640px) {
           .upload-zone { min-height: 4.5rem; padding: var(--sp-2); }
-          .upload-message { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center; text-align: left; }
+          .upload-message { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); align-items: center; text-align: left; }
           .upload-message :global(svg) { grid-row: 1 / 3; }
           .upload-message small { grid-column: 2; }
-          .selected-photos .upload-message { display: flex; gap: 2px; text-align: center; font-size: var(--text-base); }
+          .selected-photos .upload-message { display: flex; gap: var(--sp-1); text-align: center; font-size: var(--text-base); }
           .photo-quality { margin: 0; }
           .pq-title { padding-block: var(--sp-3); min-height: var(--touch-target); }
           .form-step > label { margin-top: var(--sp-3); }

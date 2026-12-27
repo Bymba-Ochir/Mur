@@ -13,6 +13,8 @@ function subscribeSystem(callback: () => void) {
   return () => media.removeEventListener('change', callback);
 }
 
+const neverChanges = () => () => {};
+
 export default function ThemeToggle() {
   const { lang } = useLanguage();
   // localStorage-тэй синхрончлогдсон theme — useSyncExternalStore (SSR-аюулгүй)
@@ -22,12 +24,15 @@ export default function ThemeToggle() {
   const system = useSyncExternalStore(subscribeSystem, () => window.matchMedia(SYSTEM_DARK).matches, () => false) ? 'dark' : 'light';
   const theme = (saved === 'dark' || saved === 'light') ? saved : system;
 
+  // Эхний render-д сонголт хараахан мэдэгдээгүй. Тэр үед бичвэл бараан хуудас агшин зуур цайвар болно.
+  const known = useSyncExternalStore(neverChanges, () => true, () => false);
+
   // localStorage/системийн утга өөрчлөгдөхөд <html data-theme> DOM-д бичих
   // (setState биш тул effect дотор зөвшөөрөгдөнө; FOUC-аас layout.tsx-ийн
   // inline script сэргийлдэг)
   useLayoutEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    if (known) document.documentElement.setAttribute('data-theme', theme);
+  }, [known, theme]);
 
   function toggle() {
     const next = theme === 'dark' ? 'light' : 'dark';

@@ -150,6 +150,7 @@ test('one lost listing goes from the form to a chat and is closed by its owner',
 
       await test.step('the owner fills the form without location access', async () => {
         await page.goto('/report-lost');
+        await expect(page.locator('form.pet-form:not([inert])')).toBeVisible();
         await page.locator('#photo-input').setInputFiles({
           name: 'pet.jpg', mimeType: 'image/jpeg',
           buffer: await sharp({ create: { width: 320, height: 240, channels: 3, background: '#8b5a2b' } }).jpeg().toBuffer(),

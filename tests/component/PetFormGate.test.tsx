@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 const draft = vi.hoisted(() => ({ phase: 'editing', saveNow: vi.fn() }));
-vi.mock('../../lib/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
-vi.mock('../../lib/usePetDraft', () => ({ usePetDraft: () => draft }));
+const auth = vi.hoisted(() => ({ user: null, loading: false }));
+const usePetDraft = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/useAuth', () => ({ useAuth: () => auth }));
+vi.mock('../../lib/usePetDraft', () => ({ usePetDraft: (...values: unknown[]) => { usePetDraft(...values); return draft; } }));
 vi.mock('../../components/Toast', () => ({ useToast: () => vi.fn() }));
 vi.mock('../../components/LocationMap', () => ({ default: () => null }));
 vi.mock('../../components/PetPreviewCard', () => ({ default: () => null }));
@@ -45,6 +47,21 @@ describe.each(['lost', 'found'] as const)('%s report while signed out', status =
     expect(await screen.findByRole('dialog')).toHaveTextContent(message);
     expect(findSimilarOwnReport).not.toHaveBeenCalled();
     expect(createPetReport).not.toHaveBeenCalled();
+  });
+
+  it('shows the form at once but locks it, and opens no draft, until the session is known', () => {
+    auth.loading = true;
+    draft.phase = 'loading';
+    try {
+      mount(status);
+      expect(document.querySelector('form')).toHaveAttribute('inert');
+      expect(document.querySelector('#pet-color')).toBeDisabled();
+      expect(screen.getByText(mn.form_draft_loading)).toBeInTheDocument();
+      expect(usePetDraft.mock.lastCall?.at(-1)).toBe(false);
+    } finally {
+      auth.loading = false;
+      draft.phase = 'editing';
+    }
   });
 
   it.each(['a Facebook browser, where a draft cannot be carried to Chrome', 'a link to one of my pets'])('asks to sign in first in %s', reason => {

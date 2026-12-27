@@ -32,6 +32,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 async function fill(page: Page, color: string) {
+  await expect(page.locator('form.pet-form:not([inert])')).toBeVisible();
   await page.locator('#photo-input').setInputFiles({
     name: 'pet.jpg', mimeType: 'image/jpeg',
     buffer: await sharp({ create: { width: 64, height: 48, channels: 3, background: '#8b5a2b' } }).jpeg().toBuffer(),

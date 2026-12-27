@@ -154,8 +154,8 @@ describe('page detail safeguards', () => {
     expect(form).toContain('@media (max-width: 900px)');
     expect(form).not.toContain('style={{');
     expect(form).not.toMatch(/⏳|📍|🎁/);
-    expect(lost).toContain('<PetForm status="lost" />');
-    expect(found).toContain('<PetForm status="found" />');
+    expect(lost).toContain('<PetForm status="lost"');
+    expect(found).toContain('<PetForm status="found"');
     expect(form).toContain('<header className="report-header">');
   });
 
