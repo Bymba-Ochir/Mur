@@ -70,12 +70,12 @@ function DeviceAlerts({ action }: { action: TranslationKey }) {
       {state === 'on' ? (
         <div className="alerts-on">
           <p role="status"><Icon name="check" size={16} aria-hidden="true" /> {t('alerts_on').replace('{device}', device)}</p>
-          <button type="button" onClick={() => void change(false)} disabled={saving}>{t('alerts_turn_off')}</button>
+          <button type="button" className="text-link" onClick={() => void change(false)} disabled={saving}>{t('alerts_turn_off')}</button>
         </div>
       ) : state === 'error' ? (
         <div className="alerts-on">
           <p role="alert">{t('listings_notify_status_error')}</p>
-          <button type="button" onClick={() => { setState('checking'); void check(); }}>{t('err_retry')}</button>
+          <button type="button" className="text-link" onClick={() => { setState('checking'); void check(); }}>{t('err_retry')}</button>
         </div>
       ) : state === 'off' || state === 'checking' ? (
         <Button variant="secondary" onClick={() => void change(true)} disabled={saving || state === 'checking'}>
@@ -91,7 +91,6 @@ function DeviceAlerts({ action }: { action: TranslationKey }) {
         .alerts-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); }
         .alerts-on p { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); color: var(--text-primary); }
         .alerts-on p :global(svg) { flex: none; color: var(--success); }
-        .alerts-on button { min-height: var(--touch-target); padding: 0 var(--sp-1); border: 0; background: transparent; color: var(--field-label); font: 600 var(--text-sm) var(--font-body); text-decoration: underline; cursor: pointer; }
         .alerts-on button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
         .alerts-blocked { display: flex; gap: var(--sp-2); padding: var(--sp-3); color: var(--text-secondary); background: var(--surface-3); border-radius: var(--r-md); }
         .alerts-blocked :global(svg) { flex: none; margin-top: 3px; }

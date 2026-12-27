@@ -39,9 +39,9 @@ export default function Home() {
             </Button>
           </nav>
           <div className="guide-row">
-            <Link href="/listings">{t('hero_all_listings')}</Link>
-            <button type="button" className="how-guide" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('mur:open-onboarding'))}>
-              {t('how_open_guide')}
+            <Link href="/listings" className="text-link">{t('hero_all_listings')}<Icon name="arrowRight" size={16} /></Link>
+            <button type="button" className="text-link how-guide" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('mur:open-onboarding'))}>
+              {t('how_open_guide')}<Icon name="arrowRight" size={16} />
             </button>
           </div>
         </div>
@@ -58,7 +58,8 @@ export default function Home() {
         ] as const).map(({ question, answer, link, href }) => (
           <details key={question}>
             <summary>{t(question)}</summary>
-            <p>{t(answer)} <Link href={href}>{t(link)}</Link></p>
+            <p>{t(answer)}</p>
+            <Link href={href} className="text-link">{t(link)}<Icon name="arrowRight" size={16} /></Link>
           </details>
         ))}
       </section>
@@ -144,19 +145,6 @@ export default function Home() {
         }
         .hero-actions :global([data-variant="primary"]) small { color: #fff; }
         .guide-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
-        .guide-row :global(a), .how-guide {
-          display: inline-flex;
-          align-items: center;
-          min-height: var(--touch-target);
-          padding: 0;
-          color: var(--home-link);
-          background: none;
-          border: 0;
-          font: 650 var(--text-sm) var(--font-body);
-          text-decoration: underline;
-          text-underline-offset: 3px;
-          cursor: pointer;
-        }
         .guide-row :global(a:focus-visible), .how-guide:focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; }
         .hero-actions :global(svg) { flex: none; }
 
@@ -173,10 +161,11 @@ export default function Home() {
           display: grid;
           gap: 12px;
         }
-        .home-faq details { max-width:56rem; border-bottom:1px solid var(--border-subtle); }
-        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:16px 0; min-height:48px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
-        .home-faq p { margin:0 0 18px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.7; }
-        .home-faq :global(a) { color:var(--home-link); text-decoration:underline; text-underline-offset:3px; }
+        .home-faq details { border:1px solid var(--border-subtle); border-radius:14px; background:var(--surface-2); }
+        .home-faq details + details { margin-top:8px; }
+        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:14px 16px; min-height:52px; border-radius:13px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
+        .home-faq details > :global(.text-link) { margin:0 16px 8px; }
+        .home-faq p { max-width:70ch; margin:0; padding:0 16px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.7; }
         .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }
         .service-desc { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
 
@@ -203,6 +192,7 @@ export default function Home() {
 
         @media (hover: hover) and (pointer: fine) {
           .hero-actions :global(.btn-base:hover), .services-grid :global(.service-card:hover) { background: var(--surface-3); box-shadow: none; }
+          .home-faq summary:hover { background: var(--surface-3); }
           .hero-actions :global([data-variant="primary"]:hover) { background: var(--home-action-hover); }
         }
         @media (max-width: 1100px) {

@@ -425,7 +425,7 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
             {submit.similarId && (
               <div className="similar-report" role="alert">
                 <p>{t('form_duplicate')}</p>
-                <a href={`/pets/${submit.similarId}`} target="_blank" rel="noopener noreferrer">{t('form_previous')} ↗</a>
+                <a href={`/pets/${submit.similarId}`} target="_blank" rel="noopener noreferrer" className="text-link">{t('form_previous')}&nbsp;<Icon name="externalLink" size={16} /></a>
               </div>
             )}
             {submit.error && online && <p className="submit-error" role="alert"><Icon name="alert" size={17} />{submit.error}</p>}
@@ -509,7 +509,6 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .form-step > .guest-note:not(:first-of-type) { margin: var(--sp-5) 0 var(--sp-3); }
         .report-summary { margin-block: var(--sp-3) var(--sp-2); }
         .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
-        .similar-report a { display: inline-flex; align-items: center; min-height: var(--touch-target); text-decoration: underline; font-weight: 600; color: var(--ink); }
         .pet-form :global(#map-toggle) { align-self: flex-start; margin: var(--sp-4) 0 var(--sp-3); height: auto; white-space: normal; text-align: left; }
         .pet-form :global(#map-toggle) small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }

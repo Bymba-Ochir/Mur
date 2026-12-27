@@ -81,7 +81,7 @@ export default function Footer({ donationsEnabled = false, bankTransfer }: { don
           line-height: 1.4;
           text-decoration: none;
         }
-        .footer-links :global(a:hover) { color: var(--text-primary); text-decoration: underline; }
+        .footer-links :global(a:hover) { color: var(--text-primary); }
         .footer-links :global(a[aria-current='page']) { color: var(--primary); font-weight: 650; }
         .footer :global(a:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
         .footer-rights {

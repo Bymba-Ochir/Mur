@@ -31,7 +31,7 @@
 .preview p{max-width:380px;font-size:13px}
 .preview p:empty{display:none}
 .editor [role=alert]{color:#9c2535}
-.editor a{display:inline-flex;align-items:center;color:#4627ae;text-decoration:underline;font-weight:600}
+.editor a{display:inline-flex;align-items:center;color:#4627ae;font-weight:650}
 .actions{width:100%;max-width:395px}
 .actions button{flex:1;min-height:50px;padding:9px 4px}
 .editor .primary,.editor .primary:not(:disabled):hover{color:white;background:var(--brand-color);border-color:#593bd8}

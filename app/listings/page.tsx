@@ -477,7 +477,7 @@ export default function ListingsPage() {
           <Icon name="heart" size={16} aria-hidden="true" />
           {savingSearch ? t('listings_saving_search') : t('listings_save_search')}
         </Button>
-        <Link href="/saved" className="saved-link">{t('listings_saved_link')}</Link>
+        <Link href="/saved" className="text-link saved-link">{t('listings_saved_link')}<Icon name="arrowRight" size={16} /></Link>
       </div>
       {district && (
         <div className="district-tools">
@@ -528,11 +528,6 @@ export default function ListingsPage() {
           display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
           flex-wrap: wrap; margin: 16px 0;
         }
-        .filter-actions :global(.saved-link) {
-          min-height: var(--touch-target); display: inline-flex; align-items: center; color: var(--field-label);
-          font-size: var(--text-xs); font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
-        }
-        .filter-actions :global(.saved-link:hover) { color: var(--text-primary); }
         .district-tools { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;

@@ -72,11 +72,32 @@ for (const theme of ['light', 'dark']) {
         expect(size, `${path} ${selector} text size`).toBeGreaterThanOrEqual(13);
       }
       for (const link of ['.saved-link', '.owner-link'].filter(selector => selectors.includes(selector))) {
-        await expect(page.locator(link), `${path} ${link} looks like a link`).toHaveCSS('text-decoration-line', 'underline');
+        await expect(page.locator(`${link} svg`), `${path} ${link} looks like a link`).toBeVisible();
       }
     }
   });
 }
+
+test('no link or small action is underlined, and the lone ones keep an arrow', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept.includes('object') ? listing : [listing] }));
+  await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+  for (const path of ['/', '/listings', `/pets/${listing.id}`, '/clinics', '/privacy', '/assistant', '/report-lost', '/no-such-page']) {
+    await page.goto(path);
+    await expect(page.locator('main, [role="main"]').first()).toBeVisible();
+    if (path === '/') await page.locator('.home-faq summary').first().click();
+    const underlined = await page.locator('a, button').evaluateAll(items => items
+      .filter(item => [item, ...item.querySelectorAll('*')].some(part => getComputedStyle(part).textDecorationLine.includes('underline')))
+      .map(item => item.textContent));
+    expect(underlined, path).toEqual([]);
+    for (const link of await page.locator('.text-link:visible').all()) {
+      await expect(link.locator('svg')).toBeVisible();
+      expect((await link.boundingBox())!.height).toBeGreaterThan(43.9);
+    }
+  }
+  await page.goto('/');
+  await expect(page.locator('.text-link:visible')).toHaveCount(2);
+});
 
 test('the chosen tab stands out in both themes', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));

@@ -22,7 +22,7 @@ export default function AnalyticsNotice() {
   return (
     <div className="analytics-notice" data-floating-notice="analytics" role="region" aria-label={t('consent_text')}>
       <span className="notice-icon" aria-hidden="true"><Icon name="info" size={19} /></span>
-      <p>{t('consent_text')} <a href="/privacy">{t('footer_privacy')}</a></p>
+      <p>{t('consent_text')} <a href="/privacy">{t('footer_privacy')}<Icon name="arrowRight" size={14} /></a></p>
       <div className="analytics-actions">
         <button type="button" onClick={() => choose('accepted')} className="accept">{t('consent_accept')}</button>
         <button type="button" onClick={() => choose('declined')} className="decline">{t('consent_decline')}</button>
@@ -41,7 +41,8 @@ export default function AnalyticsNotice() {
         }
         .notice-icon{display:grid;place-items:center;width:36px;height:36px;color:var(--field-label);background:var(--eyebrow-bg);border-radius:var(--r-sm)}
         .analytics-notice p { margin: 0; line-height: 1.4; }
-        .analytics-notice a { color: var(--field-label); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+        .analytics-notice a { color: var(--field-label); font-weight: 650; white-space: nowrap; }
+        .analytics-notice a :global(svg) { display: inline; vertical-align: -2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
           min-height:var(--touch-target-sm); border: none; border-radius: var(--r-md); padding: 8px 14px;

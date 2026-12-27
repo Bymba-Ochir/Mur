@@ -95,7 +95,7 @@
   color: var(--text-primary, #171a2b);
   text-decoration: none;
 }
-.paths a:hover { text-decoration: underline; }
+.paths a:hover { color: var(--field-label, #4536c9); }
 .paths li + li { border-top: 1px solid var(--border-subtle, #e3e5ef); }
 
 .standalone {

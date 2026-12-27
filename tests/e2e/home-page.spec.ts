@@ -83,6 +83,12 @@ for (const scenario of scenarios) {
     }
 
     const questions = page.locator('.home-faq summary');
+    // Each question is its own card, like the services below, with no line under it.
+    const looks = await page.locator('.home-faq details, .service-card').evaluateAll(items => items.map(item => {
+      const style = getComputedStyle(item);
+      return [style.borderTopWidth, style.borderBottomWidth, style.borderRadius, style.backgroundColor].join(' ');
+    }));
+    expect(new Set(looks).size).toBe(1);
     await expect(questions).toHaveCount(3);
     await questions.first().click();
     await expect(page.locator('.home-faq details').first().locator('a')).toBeVisible();

@@ -45,7 +45,7 @@ export default function HomePreview() {
         </div>
         <div className="preview-details">
           <div className="preview-main">
-            <p className="preview-title"><Link href={href} prefetch={false}>{name}</Link></p>
+            <p className="preview-title"><Link href={href} prefetch={false}><span>{name}</span><Icon name="arrowRight" size={16} /></Link></p>
             <p className="preview-breed">{t(pet.status === 'lost' ? 'nav_lost' : 'nav_found')} · {typeLabel}{pet.color && `, ${pet.color}`}</p>
           </div>
           <p className="preview-location"><Icon name="pin" size={16} />{areaName(pet.district, lang)} · {relativeTime(pet.createdAt, lang)}</p>
@@ -174,7 +174,10 @@ export default function HomePreview() {
         .preview-main { min-width: 0; }
         .preview-title, .preview-breed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .preview-title { font-size: var(--text-base); font-weight: 600; }
-        .preview-title :global(a) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+        .preview-title :global(a) { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; color: inherit; }
+        .preview-title :global(a span) { overflow: hidden; text-overflow: ellipsis; }
+        .preview-title :global(a:hover) { color: var(--home-link); }
+        .preview-title :global(svg) { flex: none; color: var(--home-link); }
         .preview-title :global(a:focus-visible) { outline: 2px solid var(--home-link); outline-offset: -2px; }
         .preview-breed, .preview-location { font-size: var(--text-xs); color: var(--text-secondary); }
         .preview-location { display: flex; align-items: center; gap: 8px; }

@@ -223,7 +223,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
                 <h3>{t('detail_contact_heading')}</h3>
                 <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
                 <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>
-                {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="owner-link">{t('detail_owner_profile')} <span aria-hidden="true">→</span></Link>}
+                {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link owner-link">{t('detail_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
               </div>
             </section>
           ) : (
@@ -346,11 +346,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         .contact-block { padding-top: var(--sp-4); scroll-margin-top:calc(var(--nav-h) + 24px); }
         .contact-block h3 { margin-bottom: var(--sp-2); font-size: var(--text-base); }
         .contact-actions { display: grid; margin-top: var(--sp-2); }
-        .contact-block :global(.owner-link) {
-          min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2);
-          color: var(--field-label); font-size: var(--text-xs); font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
-        }
-        .contact-block :global(.owner-link:hover) { color: var(--text-primary); }
+        .contact-block :global(.owner-link) { margin-top: var(--sp-2); }
         .owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }

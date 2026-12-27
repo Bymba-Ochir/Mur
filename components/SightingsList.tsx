@@ -376,7 +376,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-toggle:hover, .sighting-views :global([aria-pressed="true"]) { background: var(--surface-3); border-color: var(--border-strong); }
         .sighting-error { display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-3); padding:var(--sp-2) var(--sp-3); color:var(--alert); background:color-mix(in srgb,var(--alert) 8%,var(--surface-2)); border-radius:var(--r-md); font-size:var(--text-xs); }
         .sighting-error span { flex:1; }
-        .sighting-error button { color:var(--alert); background:none; border:0; font:650 inherit; text-decoration:underline; cursor:pointer; }
+        .sighting-error button { min-height:var(--touch-target); padding:0 var(--sp-3); color:var(--alert); background:none; border:1px solid currentColor; border-radius:var(--r-md); font:650 var(--text-xs) var(--font-body); cursor:pointer; }
         .sighting-photo-consent { display:flex; align-items:flex-start; gap:var(--sp-2); cursor:pointer; }
         .sighting-photo-consent input { flex:none; margin-top:3px; }
         .sighting-form { grid-template-columns: minmax(0, 1fr); scroll-margin-top:calc(var(--nav-h) + 24px); display:grid; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
