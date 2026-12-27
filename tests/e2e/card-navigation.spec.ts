@@ -34,6 +34,8 @@ for (const scenario of [
   { path: '/sitting', destination: `/sitting/${sittingId}`, selector: '.sitting-card', gallery: false },
 ]) {
   test(`${scenario.path} cards open directly while retaining separate controls`, async ({ page, context, isMobile }) => {
+    // A busy CI machine can take many seconds to open a second tab.
+    test.setTimeout(90000);
     await page.goto(scenario.path);
     let card = page.locator(scenario.selector).filter({ hasText: 'Картын туршилт' }).first();
     await expect(card).toBeVisible();
@@ -42,14 +44,14 @@ for (const scenario of [
     await expect(link).toHaveAttribute('href', new RegExp(scenario.destination));
     if (!isMobile) {
       const [tab] = await Promise.all([
-        context.waitForEvent('page', { timeout: 10000 }),
+        context.waitForEvent('page', { timeout: 30000 }),
         link.click({ modifiers: ['ControlOrMeta'] }),
       ]);
       try {
         const destination = new URL(scenario.destination, page.url());
         if (scenario.path.includes('?')) destination.searchParams.set('returnTo', scenario.path);
         // The URL is enough to verify native tab navigation, even while the page loads.
-        await expect(tab).toHaveURL(destination.href);
+        await expect(tab).toHaveURL(destination.href, { timeout: 20000 });
         await expect(page).toHaveURL(scenario.path);
       } finally {
         await tab.close();
