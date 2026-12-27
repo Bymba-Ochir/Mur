@@ -18,9 +18,9 @@ import { getErrorMessage } from '../../lib/utils';
 
 const TYPE_VALUES: PetType[] = ['Нохой', 'Муур', 'Бусад'];
 
-export default function AdoptionsPage({ startsEmpty = false }: { startsEmpty?: boolean }) {
+export default function AdoptionsPage({ startsEmpty = false, startQuery = '' }: { startsEmpty?: boolean; startQuery?: string }) {
   const { t, lang } = useLanguage();
-  const { type, setType, gender, setGender, district, setDistrict, search, setSearch, query, clearAdoptionFilters } = useListingFilters();
+  const { type, setType, gender, setGender, district, setDistrict, search, setSearch, query, clearAdoptionFilters } = useListingFilters(startQuery);
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -32,7 +32,10 @@ export default function AdoptionsPage({ startsEmpty = false }: { startsEmpty?: b
   const requestVersion = useRef(0);
   const restoreScroll = useRef<number | null>(null);
   const filtersKey = JSON.stringify([type, gender, district, search]);
-  const pending = loading || loadedFilters !== filtersKey;
+  // The server already asked for these filters and found nothing.
+  const [startKey] = useState(filtersKey);
+  const knownEmpty = startsEmpty && loadedFilters === null && filtersKey === startKey;
+  const pending = !knownEmpty && (loading || loadedFilters !== filtersKey);
   useEffect(() => {
     if (pending || loadError || restoreScroll.current == null) return;
     const y = restoreScroll.current;
@@ -48,7 +51,7 @@ export default function AdoptionsPage({ startsEmpty = false }: { startsEmpty?: b
   const [filtersUsed, setFiltersUsed] = useState(hasFilters);
   if (hasFilters && !filtersUsed) setFiltersUsed(true);
   // Nothing to filter yet, so the panel would only push the message below the fold.
-  const nothingPosted = !loadError && !filtersUsed && (pending ? startsEmpty : adoptions.length === 0);
+  const nothingPosted = !loadError && !filtersUsed && !pending && adoptions.length === 0;
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'adoptions_empty_title');
   const resultStatus = pending ? t('adoptions_loading_label')
     : loadError ? t('adoptions_load_error_title')

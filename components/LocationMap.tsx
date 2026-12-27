@@ -271,9 +271,6 @@ export default function LocationMap({ lat, lng, initialCenter, districtCenter, e
         width: 100%; height: clamp(220px, 42vw, 320px); min-height: clamp(220px, 42vw, 320px);
         overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--r-md);
       }
-      .location-map :global(.leaflet-popup-content-wrapper),
-      .location-map :global(.leaflet-popup-tip) { background:var(--card); color:var(--ink); }
-      .location-map :global(.leaflet-popup-close-button) { color:var(--muted); }
       .location-map :global(.sighting-time-label) {
         background:#fff3e6; color:#783b0d; border:1px solid #e9c39b;
         border-radius:var(--r-sm); padding:5px 9px; box-shadow:0 2px 7px #24170b12;
@@ -292,8 +289,6 @@ export default function LocationMap({ lat, lng, initialCenter, districtCenter, e
       @media (prefers-reduced-motion: reduce) {
         .location-map :global(.sighting-marker-arrival) { animation:none; }
       }
-      .location-map :global(.leaflet-bar a),
-      .location-map :global(.leaflet-control-attribution) { background:var(--card); color:var(--ink); }
       .location-map :global(.location-pin-popup) { overflow-wrap: anywhere; }
       .location-map :global(.location-pin-popup article) { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
       .location-map :global(.location-pin-popup p) { margin: 0 0 5px; white-space: pre-wrap; }

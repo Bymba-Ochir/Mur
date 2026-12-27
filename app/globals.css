@@ -1105,6 +1105,8 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   .quick-actions { display:flex; flex-wrap:wrap; gap:var(--sp-3); margin:var(--sp-4) 0; }
   .contact-shortcut { display:inline-flex; align-items:center; min-height:44px; padding:var(--sp-2) var(--sp-4); margin-bottom:var(--sp-4); border:1px solid var(--field-border); border-radius:var(--r-md); color:var(--primary); background:var(--card); font-weight:700; text-decoration:none; }
   .contact-shortcut:focus-visible { outline:2px solid var(--border-focus); outline-offset:3px; }
+  /* On wide screens the contact card is already beside the photo. */
+  @media(min-width:901px) { .contact-shortcut { display:none; } }
   #listing-contact { scroll-margin-top:calc(var(--nav-h) + 24px); }
   #listing-contact:target { outline:2px solid var(--border-focus); outline-offset:6px; border-radius:var(--r-sm); }
   @media(max-width:560px) { .quick-actions > * { flex:1 1 9rem; justify-content:center; } }
@@ -1192,3 +1194,15 @@ summary::after {
   mask: var(--select-arrow) center / contain no-repeat;
 }
 details[open] > summary::after { transform: rotate(180deg); }
+
+/* ---------- Maps: every map shares these colours ---------- */
+.leaflet-container { background: var(--surface-3); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--ink); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.leaflet-bar a, .leaflet-bar a.leaflet-disabled { color: var(--ink); background: var(--card); border-bottom-color: var(--line); }
+.leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--surface-3); }
+.leaflet-bar a.leaflet-disabled { color: var(--text-tertiary); }
+.leaflet-container .leaflet-control-attribution { background: var(--card); color: var(--ink); }
+.leaflet-control-attribution a { color: var(--field-label); }
+/* The tiles exist only in light colours. Turning them over keeps roads and names readable without the glare. */
+[data-theme="dark"] .leaflet-tile-pane { filter: invert(.92) hue-rotate(180deg) brightness(1.1) saturate(.7); }

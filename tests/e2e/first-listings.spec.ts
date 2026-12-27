@@ -45,7 +45,7 @@ test('one or two listings leave no empty row on a wide screen', async ({ page })
   }
 });
 
-for (const path of ['/listings', '/listings?q=zzzzqq', '/adoptions', '/sitting']) {
+for (const path of ['/listings', '/listings?q=zzzzqq', '/adoptions', '/adoptions?q=zzzzqq', '/sitting']) {
   test(`${path} does not move while it loads`, async ({ page }) => {
     await prepare(page);
     await page.addInitScript(() => {

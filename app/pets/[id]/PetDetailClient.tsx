@@ -219,13 +219,6 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
                 <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(pet.district, lang)}</dd></div>
                 {pet.place && <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>}
               </dl>
-
-              <div className="contact-block" id="listing-contact" tabIndex={-1}>
-                <h3>{t('detail_contact_heading')}</h3>
-                <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
-                <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>
-                {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link owner-link">{t('detail_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
-              </div>
             </section>
           ) : (
             editForm && (
@@ -249,6 +242,15 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
             </section>
           )}
         </div>
+
+        {!editing && (
+          <section className="info-card contact-block" id="listing-contact" aria-labelledby="pet-contact-heading" tabIndex={-1}>
+            <h2 id="pet-contact-heading">{t('detail_contact_heading')}</h2>
+            <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
+            <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>
+            {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link owner-link">{t('detail_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
+          </section>
+        )}
       </div>
 
       {((pet.lat != null && pet.lng != null) || feed.sightings.some(sightingMapPinId) || (isOwner && privateSighting)) && (
@@ -280,8 +282,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         .page-shell--detail { width: min(100%, var(--container-xl)); }
         .detail-grid {
           display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(365px, 1fr);
-          grid-template-areas: "photo title" "photo actions" "photo facts";
-          grid-template-rows: auto auto 1fr;
+          grid-template-areas: "photo title" "photo actions" "photo contact" "photo facts";
+          grid-template-rows: auto auto auto 1fr;
           gap: 18px clamp(20px, 3vw, 36px); align-items: start; margin-bottom: var(--sp-5);
         }
         .detail-heading { grid-area: title; min-width: 0; }
@@ -344,17 +346,18 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         }
         .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
-        .contact-block { padding-top: var(--sp-4); scroll-margin-top:calc(var(--nav-h) + 24px); }
-        .contact-block h3 { margin-bottom: var(--sp-2); font-size: var(--text-base); }
+        .contact-block { grid-area:contact; min-width:0; scroll-margin-top:calc(var(--nav-h) + 24px); }
         .contact-actions { display: grid; margin-top: var(--sp-2); }
         .contact-block :global(.owner-link) { margin-top: var(--sp-2); }
         .owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }
         .map-section { padding-bottom: var(--sp-4); }
+        /* The contact card is right below, so a jump to it would only repeat it. */
+        @media (min-width: 901px) { .detail-entry-actions .contact-shortcut { display:none; } }
         @media (max-width: 900px) {
           .detail-grid { grid-template-columns:minmax(0, 1fr); gap:var(--sp-4); }
-          .detail-grid { grid-template-areas:"title" "photo" "actions" "facts"; grid-template-rows:auto; }
+          .detail-grid { grid-template-areas:"title" "photo" "actions" "facts" "contact"; grid-template-rows:auto; }
           .media-frame { aspect-ratio: 3 / 2; }
           .detail-heading { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
           .detail-meta { width:100%; }

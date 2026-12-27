@@ -100,7 +100,7 @@ describe('page detail safeguards', () => {
   it('lost and found detail uses semantic sections and a stable mobile breakpoint', () => {
     const detail = source('app/pets/[id]/PetDetailClient.tsx');
     expect(detail).toContain('className="pet-facts"');
-    expect(detail).toContain('className="contact-block"');
+    expect(detail).toContain('className="info-card contact-block"');
     expect(detail).toContain('className="owner-panel"');
     expect(detail).toContain('@media (max-width: 900px)');
     expect(detail).not.toContain('style={{');
