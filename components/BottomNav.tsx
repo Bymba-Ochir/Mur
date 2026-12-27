@@ -96,12 +96,12 @@ export default function BottomNav() {
             gap: 1px;
           }
         }
-        .bn-item span { font-size: 10px; font-weight: 600; }
+        .bn-item span { font-size: var(--text-xs); font-weight: 600; }
         @media (max-width: 400px) {
-          .bn-item span { font-size: 9px; }
+          .bn-item span { font-size: var(--text-xs); }
         }
         @media (min-width: 401px) and (max-width: 640px) {
-          .bn-item span { font-size: 10.5px; }
+          .bn-item span { font-size: var(--text-xs); }
         }
         .bn-item.active { color: var(--accent); }
         .bn-item.active span { font-weight: 700; }

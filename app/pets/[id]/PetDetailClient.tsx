@@ -1,7 +1,7 @@
 'use client';
 import { useListingReturnPath } from '../../../lib/useListingFilters';
 import { prepareListingReturn } from '../../../lib/listingPosition';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useCurrentLocation } from '../../../lib/useCurrentLocation';
 import { fetchPetById, markResolved, updatePet, deletePet } from '../../../lib/petService';
@@ -31,19 +31,20 @@ import type { Pet } from '../../../lib/types';
 import { getErrorMessage } from '../../../lib/utils';
 import { getBreedLabel } from '../../../lib/petBreeds';
 import PetImageGallery from '../../../components/PetImageGallery';
+import PetDetailSkeleton from './PetDetailSkeleton';
 import FavoriteButton from '../../../components/FavoriteButton';
 import Icon from '../../../components/ui/icons';
 import ListingContact from '../../../components/ListingContact';
 import { getOwnListingPhone } from '../../../lib/listingContact';
 
-type PetDetailProps = { id: string; guestSightingSiteKey?: string };
+type PetDetailProps = { id: string; guestSightingSiteKey?: string; firstPhoto?: ReactNode };
 
 export default function PetDetailClient(props: PetDetailProps) {
   const { user } = useAuth();
   return <PetDetailClientContent key={`${props.id}:${user?.id ?? 'guest'}`} {...props} />;
 }
 
-function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
+function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDetailProps) {
   const returnPath = useListingReturnPath("/listings");
   function handleReturnToListings(event: MouseEvent<HTMLElement>) {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -156,7 +157,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
       </div>
     </div>
   );
-  if (!pet) return <div className="page-shell page-shell--detail"><div className="detail-skeleton" role="status" aria-live="polite"><span className="sr-only">{t('detail_loading')}</span><div className="skeleton-media skel-row" /><div className="skeleton-copy"><div className="skeleton-line skeleton-line--short skel-row" /><div className="skeleton-line skeleton-line--title skel-row" /><div className="skeleton-line skel-row" /><div className="skeleton-card skel-row" /></div></div></div>;
+  if (!pet) return <PetDetailSkeleton photo={firstPhoto} />;
 
   const typeLabel = pet.type === 'Нохой' ? t('type_dog') : pet.type === 'Муур' ? t('type_cat') : t('type_other');
   const title = `${pet.status === 'lost' ? t('nav_lost') : t('nav_found')} ${typeLabel}${pet.name ? ' — ' + pet.name : ''}`;
@@ -194,7 +195,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         </figure>
 
         <div className="detail-entry-actions">
-          {!pet.resolved && (user || guestReportKey) && <Button variant="primary" aria-controls="sighting-form"
+          {!pet.resolved && (user || guestReportKey) && <Button variant="primary"
             onClick={() => sightingsForm.current?.open()}>
             <Icon name="eye" size={18} aria-hidden="true" /> {t('sightings_title')}
           </Button>}
@@ -284,19 +285,19 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
           gap: 18px clamp(20px, 3vw, 36px); align-items: start; margin-bottom: var(--sp-5);
         }
         .detail-heading { grid-area: title; min-width: 0; }
-        .detail-heading h1 { margin: 10px 0 0; font-size: clamp(1.8rem, 3.4vw, 2.625rem); line-height: 1.13; letter-spacing: -.035em; font-weight: 750; overflow-wrap:anywhere; }
+        .detail-heading h1 { margin: 10px 0 0; font-size: var(--page-title); line-height: 1.13; letter-spacing: -.035em; font-weight: 700; overflow-wrap:anywhere; }
         .detail-meta, .detail-meta time, .location-summary {
-          display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--text-sm);
+          display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--text-base);
         }
         .detail-meta { flex-wrap:wrap; gap:12px; }
         .detail-status {
           --tone: var(--accent); display:inline-flex; align-items:center; gap:7px; border-radius:var(--r-pill);
-          padding: 6px 12px; font-size: 13px; font-weight: 700;
+          padding: 6px 12px; font-size: var(--text-xs); font-weight: 700;
           color:var(--text-primary); background:color-mix(in srgb, var(--tone) 16%, var(--surface-2));
         }
         .detail-reward {
           display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r-pill);
-          font-size:13px; font-weight:700; color:var(--text-primary);
+          font-size:var(--text-xs); font-weight:700; color:var(--text-primary);
           background:color-mix(in srgb, var(--warning) 30%, var(--surface-2));
         }
         .detail-status::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--tone); }
@@ -307,9 +308,9 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
           grid-area:actions; display: flex; flex-wrap: wrap; gap: 9px; min-width:0;
         }
         .detail-entry-actions :global(.btn-base), .detail-entry-actions .contact-shortcut {
-          display:inline-flex; flex:1 1 130px; gap:7px; min-height:50px; padding:10px 8px;
+          display:inline-flex; flex:1 1 auto; gap:7px; white-space:nowrap; min-height:50px; padding:10px 8px;
           justify-content:center; align-items:center; border-radius: var(--r-md); margin:0;
-          font-size:var(--text-sm); font-weight:700; text-align:center;
+          font-size:var(--text-base); font-weight:700; text-align:center;
         }
         .detail-entry-actions .contact-shortcut {
           border:1px solid color-mix(in srgb,var(--primary) 40%,var(--border-subtle));
@@ -322,10 +323,10 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         .media-frame {
           position: relative; width: 100%; aspect-ratio: 1.12; display: grid; place-items: center;
           overflow: hidden; background: var(--thumb-bg); border: 1px solid var(--border-subtle);
-          border-radius: 22px;
+          border-radius: var(--r-lg);
         }
         .detail-media.is-resolved .media-frame { opacity: .72; filter: saturate(.75); }
-        .media-placeholder { display: grid; justify-items: center; gap: var(--sp-3); color: var(--text-secondary); font-size: var(--text-sm); }
+        .media-placeholder { display: grid; justify-items: center; gap: var(--sp-3); color: var(--text-secondary); font-size: var(--text-base); }
         .placeholder-icon {
           width: 124px; height: 124px; display: grid; place-items: center; color: var(--primary);
           background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 50%;
@@ -333,7 +334,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         .detail-info { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
         .info-card, .owner-panel, .detail-section {
           padding: var(--sp-4); background: var(--surface-2); border: 1px solid var(--border-subtle);
-          border-radius: 16px;
+          border-radius: var(--r-md);
         }
         .info-card > h2, .owner-panel h2 { margin-bottom: 8px; font-size: var(--text-lg); font-weight: 600; }
         .pet-facts { display: grid; margin: 0; }
@@ -341,8 +342,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
           display: grid; grid-template-columns: minmax(96px, .7fr) minmax(0, 1.3fr); gap: var(--sp-3);
           padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-subtle);
         }
-        .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 650; }
-        .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+        .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
+        .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
         .contact-block { padding-top: var(--sp-4); scroll-margin-top:calc(var(--nav-h) + 24px); }
         .contact-block h3 { margin-bottom: var(--sp-2); font-size: var(--text-base); }
         .contact-actions { display: grid; margin-top: var(--sp-2); }
@@ -351,25 +352,17 @@ function PetDetailClientContent({ id, guestSightingSiteKey }: PetDetailProps) {
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }
         .map-section { padding-bottom: var(--sp-4); }
-        .detail-skeleton { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--sp-6); align-items: start; }
-        .skeleton-media { aspect-ratio: 4 / 3; border-radius: var(--r-xl); }
-        .skeleton-copy { display: grid; gap: var(--sp-3); }
-        .skeleton-line { height: 14px; border-radius: var(--r-sm); }
-        .skeleton-line--short { width: 34%; }
-        .skeleton-line--title { width: 76%; height: 30px; }
-        .skeleton-card { height: 280px; border-radius: var(--r-lg); }
         @media (max-width: 900px) {
-          .detail-grid, .detail-skeleton { grid-template-columns:minmax(0, 1fr); gap:var(--sp-4); }
+          .detail-grid { grid-template-columns:minmax(0, 1fr); gap:var(--sp-4); }
           .detail-grid { grid-template-areas:"title" "photo" "actions" "facts"; grid-template-rows:auto; }
           .media-frame { aspect-ratio: 3 / 2; }
           .detail-heading { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
           .detail-meta { width:100%; }
           .detail-heading h1, .location-summary { margin:0; }
-          .skeleton-media { aspect-ratio: 16 / 10; }
         }
         @media (max-width: 640px) {
           .detail-grid { gap: var(--sp-3); margin-bottom: var(--sp-4); }
-          .media-frame { aspect-ratio: 1.08; border-radius: 18px; }
+          .media-frame { aspect-ratio: 1.08; border-radius: var(--r-lg); }
           .placeholder-icon { width: 96px; height: 96px; }
           .info-card, .owner-panel, .detail-section { padding: var(--sp-3); border-radius: var(--r-md); }
           .pet-facts > div { grid-template-columns: minmax(76px, .75fr) minmax(0, 1.25fr); gap: 8px; }

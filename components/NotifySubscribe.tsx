@@ -75,23 +75,23 @@ function DistrictSubscription({ district }: { district: District }) {
 
 
       <style jsx>{`
-        .notify-pending { color: var(--muted); min-height: var(--touch-target); display: flex; align-items: center; font-size: 13px; }
+        .notify-pending { color: var(--muted); min-height: var(--touch-target); display: flex; align-items: center; font-size: var(--text-xs); }
         .notify-box { min-height: 48px; }
         .notify-btn {
           min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--sp-2);
           padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1.5px solid var(--primary);
-          background: var(--card); color: var(--primary); font-family: inherit; font-weight: 650; font-size: 13px;
+          background: var(--card); color: var(--primary); font-family: inherit; font-weight: 600; font-size: var(--text-xs);
           cursor: pointer; transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
         }
         .notify-btn :global(svg), .notify-copy :global(svg) { flex: none; }
         .notify-btn:hover { background: var(--primary); color: var(--text-on-accent); }
         .notify-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .notify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .notify-error { color: var(--alert); font-size: 12px; margin-top: 6px; }
+        .notify-error { color: var(--alert); font-size: var(--text-xs); margin-top: 6px; }
         .notify-copy {
           min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--sp-2);
           padding: var(--sp-2) var(--sp-3); color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--surface-2));
-          border: 1px solid color-mix(in srgb, var(--success) 28%, var(--border-subtle)); border-radius: var(--r-md); font-size: 13px;
+          border: 1px solid color-mix(in srgb, var(--success) 28%, var(--border-subtle)); border-radius: var(--r-md); font-size: var(--text-xs);
         }
         @media (max-width: 560px) {
           .notify-btn, .notify-copy { width: 100%; justify-content: center; text-align: center; }

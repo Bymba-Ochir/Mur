@@ -1,13 +1,18 @@
 // app/pets/[id]/page.tsx
 // Server component — Facebook/Messenger share хийхэд зурган preview (og:image)
 // зөв харагдахын тулд metadata-г серверт нь тооцоолно.
+import { cache, Suspense } from 'react';
 import type { Metadata } from 'next';
 import { supabase } from '../../../lib/supabase';
 import PetDetailClient from './PetDetailClient';
+import FirstPhoto from './FirstPhoto';
 import { getTurnstileConfig } from '../../../lib/turnstile';
 import { fetchServerListingPhotoUrls } from '../../../lib/serverPhotoRepository';
 import { pageMetadata, SITE_NAME, SITE_PREVIEW_IMAGE, SITE_URL } from '../../../lib/siteMetadata';
 import { publicPlace } from '../../../lib/placePrivacy';
+
+// One request reads the photos once for the share preview and the photo shown while the page loads.
+const listingPhotos = cache((id: string) => fetchServerListingPhotoUrls(supabase, 'pet', id));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -22,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: 'Зар олдсонгүй | МӨР', robots: { index: false, follow: false } };
   }
 
-  const photos = await fetchServerListingPhotoUrls(supabase, 'pet', id);
+  const photos = await listingPhotos(id);
   const primaryPhoto = photos[0] ?? null;
   const title = `${pet.status === 'lost' ? 'Алдсан' : 'Олдсон'} ${pet.type}${pet.name ? ' — ' + pet.name : ''}`;
   const location = [pet.district, publicPlace(pet.place ?? '')].filter(Boolean).join(' — ');
@@ -51,5 +56,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PetDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PetDetailClient id={id} guestSightingSiteKey={getTurnstileConfig()?.siteKey} />;
+  return <PetDetailClient id={id} guestSightingSiteKey={getTurnstileConfig()?.siteKey}
+    firstPhoto={<Suspense fallback={null}><FirstPhoto photos={listingPhotos(id).catch(() => [])} /></Suspense>} />;
 }

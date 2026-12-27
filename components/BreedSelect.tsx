@@ -141,8 +141,8 @@ export default function BreedSelect({
         .breed-trigger {
           width: 100%; min-height: var(--touch-target); padding: 11px 14px;
           display: flex; align-items: center; justify-content: space-between; gap: 12px;
-          color: var(--ink); background: var(--card); border: 1.5px solid var(--line);
-          border-radius: var(--r-sm); font: inherit; font-size: 16px; text-align: left;
+          color: var(--ink); background: var(--card); border: 1px solid var(--field-border);
+          border-radius: var(--r-sm); font: inherit; font-size: var(--text-lg); text-align: left;
           cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease;
         }
         .breed-trigger:hover { border-color: var(--muted); }
@@ -168,20 +168,20 @@ export default function BreedSelect({
         .search-wrap input {
           min-width: 0; width: 100%; min-height: 40px; padding: 0; margin: 0;
           color: var(--ink); background: transparent; border: 0; border-radius: 0;
-          box-shadow: none; outline: none; font: inherit; font-size: 16px;
+          box-shadow: none; outline: none; font: inherit; font-size: var(--text-lg);
         }
         .breed-list { max-height: min(270px, 42vh); overflow-y: auto; padding: 6px 2px 1px; overscroll-behavior: contain; }
         .breed-option {
           width: 100%; min-height: 40px; padding: 9px 11px; display: flex;
           align-items: center; justify-content: space-between; gap: 10px; color: var(--text-secondary);
           background: transparent; border: 0; border-radius: var(--r-sm); font: inherit;
-          font-size: var(--text-sm); font-weight: 500; text-align: left; cursor: pointer;
+          font-size: var(--text-base); font-weight: 400; text-align: left; cursor: pointer;
         }
         .breed-option:hover, .breed-option:focus-visible { color: var(--ink); background: var(--surface-3); outline: none; }
-        .breed-option[aria-selected='true'] { color: var(--field-label); font-weight: 650; }
-        .empty { padding: 18px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+        .breed-option[aria-selected='true'] { color: var(--field-label); font-weight: 600; }
+        .empty { padding: 18px 12px; color: var(--muted); font-size: var(--text-xs); text-align: center; }
         @media (max-width: 480px) {
-          .breed-option { min-height: 44px; font-size: 15px; }
+          .breed-option { min-height: 44px; font-size: var(--text-base); }
         }
       `}</style>
     </div>

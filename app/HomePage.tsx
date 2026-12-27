@@ -102,11 +102,11 @@ export default function Home() {
           gap: 8px;
           margin-bottom: 16px;
           color: var(--text-secondary);
-          font-size: var(--text-sm);
+          font-size: var(--text-base);
         }
         .hero-title {
           margin-bottom: 16px;
-          font-size: clamp(2.125rem, 4.3vw, 3.75rem);
+          font-size: var(--text-display);
           line-height: 1.08;
           font-weight: 700;
           letter-spacing: -0.025em;
@@ -116,7 +116,7 @@ export default function Home() {
           max-width: 34rem;
           margin-bottom: 24px;
           color: var(--text-secondary);
-          font-size: clamp(1rem, 1.5vw, 1.125rem);
+          font-size: var(--text-lg);
           line-height: 1.6;
         }
         .hero-actions { display: grid; gap: 8px; max-width: 26rem; }
@@ -136,8 +136,8 @@ export default function Home() {
           transition: background-color var(--dur-fast) var(--ease-out);
         }
         .hero-actions span, .hero-actions small { display: grid; line-height: 1.35; }
-        .hero-actions strong { font-size: var(--text-lg); font-weight: 650; }
-        .hero-actions small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; }
+        .hero-actions strong { font-size: var(--text-lg); font-weight: 600; }
+        .hero-actions small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 400; }
         .hero-actions :global([data-variant="primary"]) {
           background: var(--home-action);
           color: #fff;
@@ -154,20 +154,20 @@ export default function Home() {
         }
         .services-title, .home-faq h2 {
           margin-bottom: 20px;
-          font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+          font-size: var(--text-2xl);
           font-weight: 600;
         }
         .services-grid {
           display: grid;
           gap: 12px;
         }
-        .home-faq details { border:1px solid var(--border-subtle); border-radius:14px; background:var(--surface-2); }
+        .home-faq details { border:1px solid var(--border-subtle); border-radius:var(--r-md); background:var(--surface-2); }
         .home-faq details + details { margin-top:8px; }
-        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:14px 16px; min-height:52px; border-radius:13px; cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
+        .home-faq summary { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:14px 16px; min-height:52px; border-radius:var(--r-md); cursor:pointer; color:var(--text-primary); font-size:var(--text-base); font-weight:600; line-height:1.5; }
         .home-faq details > :global(.text-link) { margin:0 16px 8px; }
-        .home-faq p { max-width:70ch; margin:0; padding:0 16px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.7; }
+        .home-faq p { max-width:70ch; margin:0; padding:0 16px; color:var(--text-secondary); font-size:var(--text-base); line-height:1.7; }
         .service-heading h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }
-        .service-desc { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
+        .service-desc { margin: 0; color: var(--text-secondary); font-size: var(--text-base); line-height: 1.5; }
 
         .services-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .services-grid :global(.service-card) {
@@ -177,7 +177,7 @@ export default function Home() {
           min-width: 0;
           padding: 16px;
           border: 1px solid var(--border-subtle);
-          border-radius: 14px;
+          border-radius: var(--r-md);
           background: var(--surface-2);
           color: var(--text-primary);
           transition: background-color var(--dur-fast) var(--ease-out);

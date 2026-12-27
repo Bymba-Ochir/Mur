@@ -79,10 +79,10 @@ export default function PetForm({ status }: { status: PetStatus }) {
       </AuthRequired>}
       <style jsx>{`
         .report-header { padding-bottom:16px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
-        .report-header h1 { margin:4px 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:800; }
-        .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-sm); }
+        .report-header h1 { margin:4px 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:700; }
+        .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-base); }
         .report-needs { display:grid; gap:var(--sp-3); width:min(100%, 26rem); margin:var(--sp-2) 0; padding:0; list-style:none; counter-reset:need; text-align:start; }
-        .report-needs li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:var(--sp-3); counter-increment:need; font-size:var(--text-sm); line-height:1.45; }
+        .report-needs li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:var(--sp-3); counter-increment:need; font-size:var(--text-base); line-height:1.45; }
         .report-needs li::before { content:counter(need); grid-row:span 2; display:grid; place-items:center; width:28px; height:28px; color:var(--field-label); background:color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius:50%; font-weight:700; }
         .report-needs strong { color:var(--text-primary); }
         .report-needs span { grid-column:2; }
@@ -454,17 +454,17 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
 
       <style jsx>{`
         .form-layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(17rem, 20rem); justify-content: space-between; align-items: start; gap: var(--sp-6); width: 100%; }
-        .pet-form { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+        .pet-form { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
         .draft-status { margin: var(--sp-3) 0 0; text-align: center; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
         .draft-status[role="alert"] { color: var(--alert); }
         .form-step { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
         .location-review { display: grid; gap: var(--sp-2); margin-block: var(--sp-4); }
-        .location-review h2 { font-size: var(--text-base); font-weight: 650; }
+        .location-review h2 { font-size: var(--text-base); font-weight: 600; }
         .preview-col { position: sticky; top: 6.5rem; width: 100%; min-width: 0; }
         .species { margin: var(--sp-4) 0; }
-        .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 650; }
+        .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .species-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 4px; border: 1.5px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
+        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 10px 4px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
         .species-option input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
         .species-option:hover { background: var(--surface-3); }
         .species-option:has(input:checked) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
@@ -475,9 +475,9 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .pet-form :global(.paw.active) { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
         .pet-form :global(.trail-line.filled) { background: var(--primary-dark); }
         .pet-form :global(.trail-label) { font-size: var(--text-xs); }
-        label { display: block; margin-top: var(--sp-5); color: var(--text-primary); font-size: var(--text-sm); font-weight: 600; }
+        label { display: block; margin-top: var(--sp-5); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .form-step > label:first-of-type { margin-top: 0; }
-        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-3) var(--sp-4); color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-3) var(--sp-4); color: var(--ink); background: var(--card); border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
         input:hover, select:hover { border-color: var(--muted); }
         input:focus-visible, select:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
         input[aria-invalid='true'] { border-color: var(--alert); }
@@ -486,11 +486,11 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         button.upload-zone:hover { border-color: var(--border-strong); background: var(--surface-3); }
         .upload-zone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
         .upload-message { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); font-weight: 700; }
-        .upload-message small { color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
+        .upload-message small { color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
         .selected-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; }
         .selected-photo { position: relative; min-height: 7.5rem; overflow: hidden; background: var(--surface-3); border-radius: var(--r-sm); }
         .selected-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .photo-number { position: absolute; left: var(--sp-2); bottom: var(--sp-2); min-width: 1.6rem; padding: var(--sp-1) var(--sp-2); color: var(--text-on-accent); background: color-mix(in srgb, var(--ink) 76%, transparent); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 800; }
+        .photo-number { position: absolute; left: var(--sp-2); bottom: var(--sp-2); min-width: 1.6rem; padding: var(--sp-1) var(--sp-2); color: var(--text-on-accent); background: color-mix(in srgb, var(--ink) 76%, transparent); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; }
         .photo-remove { position: absolute; top: var(--sp-2); right: var(--sp-2); display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); padding: 0; color: var(--text-on-accent); background: color-mix(in srgb, var(--ink) 78%, transparent); border: 0; border-radius: 50%; cursor: pointer; }
         .photo-remove:hover { background: var(--alert); }
         .photo-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -502,25 +502,25 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .pq-match { margin: var(--sp-2) 0 0; }
         .extra-details { margin-top: var(--sp-3); border-top: 1px solid var(--line); }
         .extra-details label { margin: var(--sp-3) 0 var(--sp-1); }
-        .extra-details summary { font-size: var(--text-sm); min-height: var(--touch-target); }
-        .report-summary, .similar-report, .connection-warning { padding: var(--sp-3); background: var(--surface-3); border-radius: var(--r-md); color: var(--ink); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
-        .guest-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-md); font-size: var(--text-sm); line-height: 1.45; }
+        .extra-details summary { font-size: var(--text-base); min-height: var(--touch-target); }
+        .report-summary, .similar-report, .connection-warning { padding: var(--sp-3); background: var(--surface-3); border-radius: var(--r-md); color: var(--ink); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
+        .guest-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-md); font-size: var(--text-base); line-height: 1.45; }
         .guest-note :global(svg) { flex: 0 0 auto; margin-top: 1px; color: var(--field-label); }
         .form-step > .guest-note:not(:first-of-type) { margin: var(--sp-5) 0 var(--sp-3); }
         .report-summary { margin-block: var(--sp-3) var(--sp-2); }
         .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
         .pet-form :global(#map-toggle) { align-self: flex-start; margin: var(--sp-4) 0 var(--sp-3); height: auto; white-space: normal; text-align: left; }
-        .pet-form :global(#map-toggle) small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
+        .pet-form :global(#map-toggle) small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 400; white-space: nowrap; }
         .map-wrap { margin-top: var(--sp-2); overflow: hidden; border-radius: var(--r-md); }
-        .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-sm); }
+        .district-hint { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; margin-top:8px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-primary); font-size:var(--text-base); }
         .district-hint span { flex:1 1 170px; }
         .coordinates { flex-wrap:wrap; }
         .coordinates, .ai-wait { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--text-xs); }
-        .field-error, .submit-error { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-2) 0 0; color: var(--alert); font-size: var(--text-sm); font-weight: 600; }
+        .field-error, .submit-error { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-2) 0 0; color: var(--alert); font-size: var(--text-base); font-weight: 600; }
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }
         .reward-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); margin-top: 0; cursor: pointer; }
         .reward-check input { width: 1.25rem; min-height: 1.25rem; margin: 0; accent-color: var(--primary-dark); }
-        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--border-subtle); border-radius: var(--r-md); font: inherit; font-weight: 600; cursor: pointer; }
+        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--field-border); border-radius: var(--r-md); font: inherit; font-weight: 600; cursor: pointer; }
         .locate-btn:hover { background: var(--eyebrow-bg); }
         .locate-btn:disabled { opacity: 0.6; cursor: wait; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -530,13 +530,13 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         .nav-row :global(.btn-base) { flex: 1; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; } .preview-col { display: none; } }
-        @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: 1rem; } .locate-btn { width: 100%; } .pet-form :global(#map-toggle) { width: 100%; } .pet-form :global(#map-toggle) small { display: block; } }
+        @media (max-width: 640px) { .pet-form { padding: var(--sp-5); border-radius: var(--r-lg); } input, select { font-size: var(--text-lg); } .locate-btn { width: 100%; } .pet-form :global(#map-toggle) { width: 100%; } .pet-form :global(#map-toggle) small { display: block; } }
         @media (max-width: 640px) {
           .upload-zone { min-height: 4.5rem; padding: var(--sp-2); }
           .upload-message { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center; text-align: left; }
           .upload-message :global(svg) { grid-row: 1 / 3; }
           .upload-message small { grid-column: 2; }
-          .selected-photos .upload-message { display: flex; gap: 2px; text-align: center; font-size: var(--text-sm); }
+          .selected-photos .upload-message { display: flex; gap: 2px; text-align: center; font-size: var(--text-base); }
           .photo-quality { margin: 0; }
           .pq-title { padding-block: var(--sp-3); min-height: var(--touch-target); }
           .form-step > label { margin-top: var(--sp-3); }

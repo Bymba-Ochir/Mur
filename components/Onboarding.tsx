@@ -170,28 +170,28 @@ export default function Onboarding() {
         .onb-progress-wrap { width: 120px; }
         .onb-step-label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .onb-progress { display: flex; gap: 4px; }
-        .onb-progress span { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-3); }
+        .onb-progress span { flex: 1; height: 4px; border-radius: var(--r-pill); background: var(--surface-3); }
         .onb-progress span.active { background: var(--primary); }
         .onb-close { display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); border: 0; border-radius: var(--r-sm); color: var(--text-secondary); background: transparent; cursor: pointer; }
         .onb-close:hover { background: var(--surface-2); }
-        h2 { margin: 0; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.2; }
-        .onb-lead { margin: 8px 0 18px; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+        h2 { margin: 0; color: var(--text-primary); font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.2; }
+        .onb-lead { margin: 8px 0 18px; color: var(--text-secondary); font-size: var(--text-base); line-height: 1.6; }
         .onb-choices { display: grid; gap: 6px; }
-        .onb-choices button { display: grid; grid-template-columns: 32px minmax(0, 1fr) 18px; align-items: center; gap: 10px; min-height: 58px; padding: 8px 10px; text-align: left; color: var(--text-primary); background: var(--card); border: 1px solid var(--border-subtle); border-radius: var(--r-md); cursor: pointer; }
+        .onb-choices button { display: grid; grid-template-columns: 32px minmax(0, 1fr) 18px; align-items: center; gap: 10px; min-height: 58px; padding: 8px 10px; text-align: left; color: var(--text-primary); background: var(--card); border: 1px solid var(--field-border); border-radius: var(--r-md); cursor: pointer; }
         .onb-choices button:hover { background: var(--surface-2); }
         .onb-choices button.selected { border-color: var(--primary); background: var(--eyebrow-bg); }
         .choice-icon { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; color: var(--primary); }
         strong, small { display: block; }
-        strong { font-size: var(--text-sm); }
+        strong { font-size: var(--text-base); }
         small { margin-top: 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
         .choice-check { display: grid; place-items: center; color: var(--primary); visibility: hidden; }
         .selected .choice-check { visibility: visible; }
         .onb-overview { display: grid; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-subtle); }
-        .onb-overview li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-size: var(--text-sm); line-height: 1.45; }
-        label { display: block; margin: 0 0 6px; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600; }
-        select { width: 100%; min-height: var(--touch-target); padding: 0 10px; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); font: inherit; font-size: 16px; }
+        .onb-overview li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-size: var(--text-base); line-height: 1.45; }
+        label { display: block; margin: 0 0 6px; color: var(--text-secondary); font-size: var(--text-base); font-weight: 600; }
+        select { width: 100%; min-height: var(--touch-target); padding: 0 10px; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; font-size: var(--text-lg); }
         .onb-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-        .onb-actions button { min-height: var(--touch-target); padding: 8px 16px; border: 1px solid transparent; border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+        .onb-actions button { min-height: var(--touch-target); padding: 8px 16px; border: 1px solid transparent; border-radius: var(--r-md); font: inherit; font-size: var(--text-base); font-weight: 700; cursor: pointer; }
         .onb-actions .secondary { color: var(--text-secondary); background: transparent; }
         .onb-actions .secondary:hover { background: var(--surface-2); }
         .onb-actions .primary { color: var(--text-on-accent); background: var(--primary-dark); }

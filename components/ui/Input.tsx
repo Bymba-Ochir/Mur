@@ -28,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
+          border: 1px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -40,7 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         .field-base.has-error { border-color: var(--danger); }
         .field-base.has-error:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--alert) 18%, transparent); }
         .hint { font-size: var(--text-xs); color: var(--text-secondary); }
-        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 400; }
       `}</style>
     </div>
   );
@@ -68,7 +68,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
+          border: 1px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -78,7 +78,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         }
         .field-base.has-error { border-color: var(--danger); }
         .hint { font-size: var(--text-xs); color: var(--text-secondary); }
-        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 400; }
       `}</style>
     </div>
   );
@@ -104,7 +104,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           padding: var(--sp-2) var(--sp-3);
           font-family: var(--font-body); font-size: var(--text-base);
           color: var(--text-primary); background: var(--surface-2);
-          border: 1.5px solid var(--field-border); border-radius: var(--r-md);
+          border: 1px solid var(--field-border); border-radius: var(--r-md);
           transition: border-color ${'var(--dur-fast)'} ${'var(--ease-out)'}, box-shadow ${'var(--dur-fast)'} ${'var(--ease-out)'};
         }
         .field-base:hover { border-color: var(--text-secondary); }
@@ -114,7 +114,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         }
         .field-base.has-error { border-color: var(--danger); }
         .hint { font-size: var(--text-xs); color: var(--text-secondary); }
-        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
+        .error { font-size: var(--text-xs); color: var(--danger); font-weight: 400; }
       `}</style>
     </div>
   );

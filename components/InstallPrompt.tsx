@@ -107,16 +107,16 @@ export default function InstallPrompt() {
           }
           .install-content{gap:8px;min-width:0}
           .install-icon{width:34px;height:34px;flex-basis:34px}
-          .install-content b{font-size:12px}
-          .install-content p{display:-webkit-box;overflow:hidden;font-size:var(--text-2xs);-webkit-box-orient:vertical;-webkit-line-clamp:2}
+          .install-content b{font-size:var(--text-xs)}
+          .install-content p{display:-webkit-box;overflow:hidden;font-size:var(--text-xs);-webkit-box-orient:vertical;-webkit-line-clamp:2}
           .install-actions{flex:0 0 auto;gap:4px}
-          .install-btn{min-height:36px;padding:6px 9px;font-size:var(--text-2xs)}
+          .install-btn{min-height:36px;padding:6px 9px;font-size:var(--text-xs)}
         }
         .install-content { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
         .install-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; background:color-mix(in srgb,var(--text-on-accent) 14%,transparent); border-radius:var(--r-md); }
-        .install-content p { font-size: 12.5px; line-height:1.45; color: color-mix(in srgb, var(--text-on-accent) 82%, transparent); margin-top: 2px; }
+        .install-content p { font-size: var(--text-xs); line-height:1.45; color: color-mix(in srgb, var(--text-on-accent) 82%, transparent); margin-top: 2px; }
         .install-actions { display: flex; gap: 8px; }
-        .install-btn { min-height:var(--touch-target-sm); padding: 8px 16px; border-radius: var(--r-pill); border: none; font-weight: 600; font-size: 13px; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+        .install-btn { min-height:var(--touch-target-sm); padding: 8px 16px; border-radius: var(--r-pill); border: none; font-weight: 600; font-size: var(--text-xs); cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
         .primary { background: var(--grad-accent); color: var(--accent-ink); }
         .primary:hover { filter: saturate(1.08); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
         .ghost { background: transparent; color: var(--text-on-accent); border: 1px solid color-mix(in srgb, var(--text-on-accent) 35%, transparent); }

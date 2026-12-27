@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         .toast {
           display: flex; align-items: center; gap: var(--sp-2);
           background: var(--ink); color: var(--text-on-accent); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm);
-          font-size: var(--text-sm); box-shadow: var(--shadow-md); cursor: pointer;
+          font-size: var(--text-base); box-shadow: var(--shadow-md); cursor: pointer;
           pointer-events: auto; animation: slideUp 0.25s ease-out;
         }
         .toast-icon { display: inline-flex; flex-shrink: 0; }
@@ -81,7 +81,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         .toast-info { background: var(--brand); }
         @media(max-width:640px){
           .toast-stack{bottom:calc(var(--sp-2) + var(--safe-bottom));width:calc(100% - 16px)}
-          .toast{padding:10px 12px;border-radius:var(--r-md);font-size:12px}
+          .toast{padding:10px 12px;border-radius:var(--r-md);font-size:var(--text-xs)}
         }
         @keyframes slideUp {
           from { opacity: 0; transform: translateY(12px); }

@@ -107,7 +107,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       </Modal>
       <style jsx>{`
         .feedback-form { display: grid; gap: var(--sp-3); }
-        .feedback-intro { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+        .feedback-intro { margin: 0; color: var(--text-secondary); font-size: var(--text-base); line-height: 1.6; }
         .feedback-form .feedback-error { color: var(--danger); }
       `}</style>
     </FeedbackContext.Provider>

@@ -74,13 +74,13 @@ function DistrictVolunteers({ district, userId }: { district: District; userId: 
 
 
       <style jsx>{`
-        .volunteer-error { color: var(--alert); font-size: 12px; margin: 0; }
+        .volunteer-error { color: var(--alert); font-size: var(--text-xs); margin: 0; }
         .volunteer-box {
           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
           min-height: 58px; padding: var(--sp-2) var(--sp-3); color: var(--primary);
           background: var(--eyebrow-bg); border: 1px solid var(--glass-border); border-radius: var(--r-md);
         }
-        .volunteer-copy { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: 13px; line-height: 1.45; }
+        .volunteer-copy { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--text-xs); line-height: 1.45; }
         .volunteer-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; background: var(--surface-2); border-radius: 50%; }
         @media (max-width: 560px) {
           .volunteer-box { align-items: stretch; flex-direction: column; padding: var(--sp-3); }

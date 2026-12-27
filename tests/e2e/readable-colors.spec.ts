@@ -78,6 +78,48 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('fields and outlined buttons have an edge that can be seen, and every control names a real part', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept.includes('object') ? listing : [listing] }));
+  await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript(value => localStorage.setItem('mur-theme', value), theme);
+    for (const { path, ready } of [
+      { path: '/listings', ready: '.card-sighting' }, { path: '/clinics', ready: '.clinic-actions .btn-base' }, { path: '/report-lost', ready: '#pet-color, .species-choices, form input' },
+      { path: `/pets/${listing.id}`, ready: '.detail-entry-actions .btn-base' }, { path: '/assistant', ready: '.message-field' }, { path: '/adoptions', ready: 'main select' }, { path: '/sitting', ready: 'main select' },
+    ]) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator(ready).first()).toBeVisible();
+      const { checked, faint, lost } = await page.evaluate(async () => {
+        await Promise.all(document.getAnimations().filter(item => item.effect?.getComputedTiming().iterations !== Infinity).map(item => item.finished.catch(() => undefined)));
+        const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        const light = (colors: string[]) => {
+          pen.clearRect(0, 0, 1, 1);
+          for (const color of colors) { pen.fillStyle = color; pen.fillRect(0, 0, 1, 1); }
+          const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+          return r * 0.2126 + g * 0.7152 + b * 0.0722;
+        };
+        const layers = (element: Element | null): string[] => element ? [...layers(element.parentElement), getComputedStyle(element).backgroundColor] : [];
+        const items = [...document.querySelectorAll<HTMLElement>('main :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select, textarea, .btn-base:is([data-variant="secondary"], [data-variant="ghost"]), .search-control, .message-field, .filter-toggle)')]
+          .filter(item => item.checkVisibility() && item.getBoundingClientRect().width > 1 && parseFloat(getComputedStyle(item).borderTopWidth) > 0 && getComputedStyle(item).borderTopColor !== 'rgba(0, 0, 0, 0)');
+        const faint = items.map(item => {
+          const back = layers(item.parentElement);
+          const [edge, around] = [light([...back, getComputedStyle(item).borderTopColor]), light(back)];
+          return { name: item.id || item.className || item.textContent, ratio: (Math.max(edge, around) + 0.05) / (Math.min(edge, around) + 0.05) };
+        }).filter(({ ratio }) => ratio < 3);
+        const lost = [...document.querySelectorAll('[aria-controls]:not([aria-expanded="false"], [aria-selected="false"])')]
+          .filter(item => !document.getElementById(item.getAttribute('aria-controls')!)).map(item => item.textContent);
+        return { checked: items.length, faint, lost };
+      });
+      expect(checked, `${theme} ${path}`).toBeGreaterThan(0);
+      expect(faint, `${theme} ${path}`).toEqual([]);
+      expect(lost, `${theme} ${path}`).toEqual([]);
+    }
+  }
+});
+
 test('no link or small action is underlined, and the lone ones keep an arrow', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
   await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept.includes('object') ? listing : [listing] }));
@@ -139,3 +181,25 @@ test('the first listing starts in the upper part of a phone screen', async ({ pa
   await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toBeVisible();
   expect((await card.boundingBox())!.y).toBeLessThan(340);
 });
+
+for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {
+  test(`the loading pet page keeps the photo's place on a ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+    let release = () => {};
+    const ready = new Promise<void>(done => { release = done; });
+    await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+    await page.route('**/rest/v1/pets?*', async route => { await ready; await route.fulfill({ json: { ...listing, name: 'Бамбар', has_reward: false, created_at: new Date().toISOString() } }); });
+    await page.goto(`/pets/${listing.id}`);
+    const waiting = page.locator('.detail-skeleton .photo');
+    await expect(waiting).toBeVisible();
+    const settled = () => page.evaluate(() => Promise.all(document.getAnimations().filter(item => item.effect?.getComputedTiming().iterations !== Infinity).map(item => item.finished.catch(() => undefined))).then(() => undefined));
+    await settled();
+    const before = (await waiting.boundingBox())!;
+    release();
+    await expect(page.locator('.media-frame')).toBeVisible();
+    await settled();
+    const after = (await page.locator('.media-frame').boundingBox())!;
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after[side] - before[side]), side).toBeLessThan(6);
+  });
+}

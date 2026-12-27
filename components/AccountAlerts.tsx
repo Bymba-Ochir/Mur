@@ -87,11 +87,11 @@ function DeviceAlerts({ action }: { action: TranslationKey }) {
       {error && <p className="alerts-error" role="alert">{error}</p>}
       <style jsx>{`
         .account-alerts { min-height: var(--touch-target); }
-        p { margin: 0; font-size: var(--text-sm); line-height: 1.5; }
+        p { margin: 0; font-size: var(--text-base); line-height: 1.5; }
         .alerts-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); }
         .alerts-on p { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); color: var(--text-primary); }
         .alerts-on p :global(svg) { flex: none; color: var(--success); }
-        .alerts-on button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
+        .alerts-on button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--r-sm); }
         .alerts-blocked { display: flex; gap: var(--sp-2); padding: var(--sp-3); color: var(--text-secondary); background: var(--surface-3); border-radius: var(--r-md); }
         .alerts-blocked :global(svg) { flex: none; margin-top: 3px; }
         .alerts-error { margin-top: var(--sp-2); color: var(--alert); }

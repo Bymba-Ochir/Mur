@@ -67,23 +67,23 @@ export default function Footer({ donationsEnabled = false, bankTransfer }: { don
         }
         .footer-brand { --brand-logo-size: 34px; }
         .footer-brand :global(.footer-home .mur-logo) { display: inline-flex; }
-        .footer-tagline { max-width: 30ch; margin-top: 8px; font-size: var(--text-sm); line-height: 1.6; }
+        .footer-tagline { max-width: 30ch; margin-top: 8px; font-size: var(--text-base); line-height: 1.6; }
         .footer-support { margin-top: var(--sp-3); }
         .footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
-        .footer-group-title { margin: 0 0 6px; color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; }
+        .footer-group-title { margin: 0 0 6px; color: var(--text-primary); font-size: var(--text-base); font-weight: 700; }
         .footer-group ul { list-style: none; padding: 0; margin: 0; }
         .footer-links :global(a) {
           display: inline-flex;
           align-items: center;
           min-height: 38px;
           color: var(--text-secondary);
-          font-size: var(--text-sm);
+          font-size: var(--text-base);
           line-height: 1.4;
           text-decoration: none;
         }
         .footer-links :global(a:hover) { color: var(--text-primary); }
-        .footer-links :global(a[aria-current='page']) { color: var(--primary); font-weight: 650; }
-        .footer :global(a:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
+        .footer-links :global(a[aria-current='page']) { color: var(--primary); font-weight: 600; }
+        .footer :global(a:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--r-sm); }
         .footer-rights {
           max-width: var(--container-xl);
           margin: var(--sp-5) auto 0;

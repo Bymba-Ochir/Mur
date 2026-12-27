@@ -276,8 +276,8 @@ export default function LocationMap({ lat, lng, initialCenter, districtCenter, e
       .location-map :global(.leaflet-popup-close-button) { color:var(--muted); }
       .location-map :global(.sighting-time-label) {
         background:#fff3e6; color:#783b0d; border:1px solid #e9c39b;
-        border-radius:9px; padding:5px 9px; box-shadow:0 2px 7px #24170b12;
-        font:650 12px/1.3 var(--font-body, sans-serif); white-space:nowrap; max-width:210px;
+        border-radius:var(--r-sm); padding:5px 9px; box-shadow:0 2px 7px #24170b12;
+        font:600 var(--text-xs)/1.3 var(--font-body, sans-serif); white-space:nowrap; max-width:210px;
       }
       .location-map :global(.sighting-time-label::before) { border-top-color:#e9c39b; }
       .location-map :global(.sighting-marker-arrival) { animation:sighting-arrival 1600ms ease-out 3; }
@@ -300,7 +300,7 @@ export default function LocationMap({ lat, lng, initialCenter, districtCenter, e
       .location-map :global(.location-pin-popup small) { display: block; margin-top: 3px; }
       .location-map :global(.location-pin-popup img) {
         display: block; width: 160px; max-width: 100%; height: 92px; margin-top: 6px;
-        object-fit: contain; border-radius: 6px;
+        object-fit: contain; border-radius: var(--r-sm);
       }
       .location-map:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }
       @media (max-width: 480px) { .location-map { height: 240px; min-height: 240px; } }

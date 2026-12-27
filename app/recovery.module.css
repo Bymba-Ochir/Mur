@@ -14,7 +14,7 @@
   margin: 0;
   color: inherit;
   font-family: var(--font-display, system-ui, sans-serif);
-  font-size: clamp(1.45rem, 4vw, 2rem);
+  font-size: var(--page-title, 1.5rem);
   line-height: 1.2;
 }
 
@@ -33,7 +33,7 @@
   background: var(--surface-2, #f5f4ff);
   border: 1px solid var(--border-subtle, #e3e5ef);
   border-radius: var(--r-sm, 10px);
-  font-size: .875rem;
+  font-size: var(--text-base, 15px);
   font-weight: 700;
 }
 
@@ -56,7 +56,7 @@
   color: var(--text-primary, #171a2b);
   background: transparent;
   font: inherit;
-  font-size: .9rem;
+  font-size: var(--text-base, 15px);
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
@@ -84,7 +84,7 @@
   border-top: 1px solid var(--border-subtle, #e3e5ef);
 }
 
-.paths h2 { margin: 0 0 6px; font-size: .9rem; }
+.paths h2 { margin: 0 0 6px; font-size: var(--text-base, 15px); }
 .paths ul { list-style: none; margin: 0; padding: 0; }
 .paths a {
   display: flex;

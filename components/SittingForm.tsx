@@ -300,10 +300,10 @@ function AuthenticatedSittingForm() {
         @media (min-width: 1025px) { .pet-form { max-width: 520px; } }
         @media (max-width: 640px) { .pet-form { border-radius: var(--r-lg); max-width: 100%; } }
         @media (max-width: 480px) { .pet-form { border-radius: var(--r-md); } }
-        label { font-size: 12.5px; font-weight: 600; color: var(--field-label); margin-top: var(--sp-4); display: block; }
+        label { font-size: var(--text-xs); font-weight: 600; color: var(--field-label); margin-top: var(--sp-4); display: block; }
         label:first-child { margin-top: 0; }
         input, select, textarea {
-          padding: var(--sp-2) var(--sp-3); border: 1.5px solid var(--line); border-radius: var(--r-sm);
+          padding: var(--sp-2) var(--sp-3); border: 1px solid var(--field-border); border-radius: var(--r-sm);
           font-size: var(--text-base); width: 100%; font-family: var(--font-body); background: var(--card); color: var(--ink);
           min-height: var(--touch-target);
         }
@@ -322,8 +322,8 @@ function AuthenticatedSittingForm() {
         .upload-zone :global(img) { width:100%;max-width:22rem;height:auto;max-height:16rem;object-fit:cover;border-radius:var(--r-sm); }
         .upload-status,.coordinates,.remove-photo{display:inline-flex;align-items:center;gap:var(--sp-2)}
         .sr-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-        .remove-photo{align-self:flex-start;min-height:var(--touch-target);padding:var(--sp-2);color:var(--alert);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-sm);font-weight:700;cursor:pointer}.remove-photo:hover{background:var(--alert-bg)}
-        .field-hint{margin:var(--sp-1) 0;color:var(--muted);font-size:var(--text-xs);line-height:1.5}.field-error{margin:var(--sp-1) 0 0;color:var(--alert);font-size:var(--text-xs);font-weight:650}.optional{color:var(--muted);font-weight:400}.coordinates{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}
+        .remove-photo{align-self:flex-start;min-height:var(--touch-target);padding:var(--sp-2);color:var(--alert);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-base);font-weight:700;cursor:pointer}.remove-photo:hover{background:var(--alert-bg)}
+        .field-hint{margin:var(--sp-1) 0;color:var(--muted);font-size:var(--text-xs);line-height:1.5}.field-error{margin:var(--sp-1) 0 0;color:var(--alert);font-size:var(--text-xs);font-weight:600}.optional{color:var(--muted);font-weight:400}.coordinates{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}
         .locate-btn {
           background: var(--eyebrow-bg); border: 1.5px solid var(--line); border-radius: var(--r-sm);
           padding: var(--sp-2) var(--sp-3); font-size: var(--text-base); width: 100%; color: var(--field-label); font-weight: 600;
@@ -333,10 +333,10 @@ function AuthenticatedSittingForm() {
         .locate-btn:disabled { opacity: 0.6; cursor: default; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .form-submit { margin-top: var(--sp-5); }
-        .error { color: var(--alert); font-size: 13px; margin-top: var(--sp-2); }
+        .error { color: var(--alert); font-size: var(--text-xs); margin-top: var(--sp-2); }
         .success-box { padding: var(--sp-6); background: var(--success-bg); border-radius: var(--r-lg); text-align: center; border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
         .success-action{display:flex;justify-content:center;margin-top:var(--sp-4)}
-        .progress-text { font-family: var(--font-mono); font-size:var(--text-2xs); color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); text-align: center; }
+        .progress-text { font-family: var(--font-mono); font-size:var(--text-xs); color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); text-align: center; }
         .nav-row { display: flex; gap: 10px; margin-top: var(--sp-5); }
         .nav-row :global(.btn-base) { flex: 1; justify-content: center; }
       `}</style>

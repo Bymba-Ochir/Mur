@@ -109,7 +109,7 @@ export default function PetCardView({
 
       <style jsx>{`
         .pet-card {
-          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 16px;
+          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
           overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out);
           display: flex; flex-direction: column; min-width: 0; align-self: start;
         }
@@ -139,7 +139,7 @@ export default function PetCardView({
         }
         .badge, .similarity {
           position: absolute; z-index: 2; font-size: var(--text-xs); font-weight: 600;
-          padding: 4px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-primary);
+          padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
         }
         .badge { bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; }
@@ -156,17 +156,17 @@ export default function PetCardView({
         }
         h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; margin-bottom: 2px; color: var(--text-primary); line-height: var(--lh-tight); }
         @media (max-width: 480px) {
-          h3 { font-size: 15px; }
+          h3 { font-size: var(--text-base); }
         }
         @media (min-width: 1025px) {
           h3 { font-size: var(--text-xl); margin-bottom: 4px; }
         }
-        p { font-size: 12.5px; color: var(--muted); margin: 3px 0; line-height: 1.4; }
+        p { font-size: var(--text-xs); color: var(--muted); margin: 3px 0; line-height: 1.4; }
         @media (max-width: 480px) {
-          p { font-size: 13px; margin: 4px 0; }
+          p { font-size: var(--text-xs); margin: 4px 0; }
         }
         @media (min-width: 1025px) {
-          p { font-size: 13.5px; margin: 4px 0; line-height: 1.5; }
+          p { font-size: var(--text-base); margin: 4px 0; line-height: 1.5; }
         }
         h3, p { overflow-wrap: anywhere; }
         .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
@@ -174,7 +174,7 @@ export default function PetCardView({
         .place,.reward,.time { display:flex; align-items:center; gap:6px; }
         .place :global(svg),.reward :global(svg),.time :global(svg) { flex:0 0 auto; }
         .card-meta .reward {
-          padding: 4px 10px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; color: var(--text-primary);
+          padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; color: var(--text-primary);
           background: color-mix(in srgb, var(--warning) 30%, var(--surface-2));
         }
         .card-actions {
@@ -185,22 +185,22 @@ export default function PetCardView({
           display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
           padding: 6px 12px; color: var(--text-primary); background: var(--surface-2);
           border: 1px solid var(--field-border); border-radius: var(--r-md);
-          font-size: 14px; font-weight: 650; text-decoration: none;
+          font-size: var(--text-base); font-weight: 600; text-decoration: none;
         }
         .card-actions :global(.card-sighting:hover) { background: var(--surface-3); }
         .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
           display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--touch-target);
-          color: var(--field-label); font-size: 13px; font-weight: 650; text-decoration: none;
+          color: var(--field-label); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
           background: var(--eyebrow-bg); border: 1px solid transparent; padding: 6px 12px; border-radius: var(--r-md);
           transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
         }
         .phone:hover { background: var(--primary); color: var(--text-on-accent); border-color: var(--primary); }
         @media (max-width: 480px) {
-          .phone { font-size: 14px; }
+          .phone { font-size: var(--text-base); }
         }
         @media (min-width: 1025px) {
-          .phone { font-size: 14px; }
+          .phone { font-size: var(--text-base); }
         }
         .reveal-btn { cursor: pointer; font-family: inherit; width: 100%; }
         .reveal-btn:focus-visible, .phone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }

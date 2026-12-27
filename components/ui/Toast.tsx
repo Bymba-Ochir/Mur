@@ -39,8 +39,8 @@ export default function Toast({ tone = 'success', children }: ToastProps) {
           align-items: center;
           gap: var(--sp-2);
           color: var(--text-on-accent);
-          font-size: var(--text-sm);
-          font-weight: 500;
+          font-size: var(--text-base);
+          font-weight: 400;
           padding: var(--sp-3) var(--sp-4);
           border-radius: var(--r-md);
           box-shadow: var(--shadow-lg);

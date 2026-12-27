@@ -67,11 +67,11 @@ export default function ReportSuccess({ petId, status, onAddAnother }: { petId: 
         .success-icon { display: grid; place-items: center; width: 44px; height: 44px; color: var(--success); background: var(--success-bg); border-radius: 50%; }
         h2 { margin: 0; font-family: var(--font-heading); font-size: var(--text-xl); scroll-margin-top: calc(var(--nav-h) + 40px); }
         h2:focus { outline: none; }
-        p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
+        p { margin: 0; color: var(--text-secondary); font-size: var(--text-base); line-height: 1.5; }
         header p { grid-column: 1 / -1; margin-top: var(--sp-3); }
         .next-steps { display: grid; margin: var(--sp-4) 0 0; padding: 0; list-style: none; counter-reset: next; }
         .next-steps li { position: relative; min-width: 0; padding: var(--sp-4) 0 var(--sp-4) 44px; border-top: 1px solid var(--border-subtle); counter-increment: next; }
-        .next-steps li::before { content: counter(next); position: absolute; top: var(--sp-4); left: 0; display: grid; place-items: center; width: 28px; height: 28px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--surface-2)); border-radius: 50%; font-size: var(--text-sm); font-weight: 700; }
+        .next-steps li::before { content: counter(next); position: absolute; top: var(--sp-4); left: 0; display: grid; place-items: center; width: 28px; height: 28px; color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--surface-2)); border-radius: 50%; font-size: var(--text-base); font-weight: 700; }
         h3 { margin: 2px 0 var(--sp-1); font-family: var(--font-body); font-size: var(--text-base); font-weight: 700; line-height: 1.5; }
         li p { margin-bottom: var(--sp-3); }
         li :global(a:not(.share-btn)) { color: var(--field-label); font-weight: 600; }
@@ -80,7 +80,7 @@ export default function ReportSuccess({ petId, status, onAddAnother }: { petId: 
         li:nth-child(2) > .poster-later { margin-block: var(--sp-3) var(--sp-4); }
         .next-steps :global(.share-btn), .next-steps :global(.btn-base), .next-steps :global(.notify-btn) {
           padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
-          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-xs); font-weight: 650;
+          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-xs); font-weight: 600;
         }
         .next-steps :global(.share-btn:hover), .next-steps :global(.btn-base:hover), .next-steps :global(.notify-btn:hover) { background: var(--surface-3); color: var(--text-primary); transform: none; box-shadow: none; filter: none; }
         .next-steps :global(.share-btn.fb) { border-color: transparent; background: var(--primary-dark); color: #fff; }

@@ -80,7 +80,7 @@ export default function HomePreview() {
           min-width: 0;
           overflow: hidden;
           border: 1px solid var(--border-subtle);
-          border-radius: 20px;
+          border-radius: var(--r-lg);
           background: var(--surface-2);
         }
         .preview-media {
@@ -106,10 +106,10 @@ export default function HomePreview() {
           top: 12px;
           left: 12px;
           padding: 4px 10px;
-          border-radius: 6px;
+          border-radius: var(--r-sm);
           background: var(--home-action);
           color: #fff;
-          font-size: var(--text-sm);
+          font-size: var(--text-base);
           font-weight: 600;
         }
         .map-sighting {
@@ -138,7 +138,7 @@ export default function HomePreview() {
           position: absolute;
           inset: 10px -6px -2px;
           z-index: -1;
-          border-radius: 4px;
+          border-radius: var(--r-sm);
           background: var(--surface-2);
         }
         .map-sighting:last-child { top: 58%; left: 75%; }

@@ -45,10 +45,10 @@ export default function EmptyState({
           .empty-icon { width: 64px; height: 64px; margin-bottom: var(--sp-3); }
         }
         .empty-title {
-          font-weight: 700; color: var(--ink); font-size: 16px; margin-bottom: var(--sp-2);
+          font-weight: 700; color: var(--ink); font-size: var(--text-lg); margin-bottom: var(--sp-2);
         }
         .empty-desc {
-          color: var(--muted); font-size: 13.5px; line-height: 1.6;
+          color: var(--muted); font-size: var(--text-base); line-height: 1.6;
         }
         .empty-desc + :global(*) { margin-top: var(--sp-4); }
       `}</style>

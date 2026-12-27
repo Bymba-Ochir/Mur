@@ -44,10 +44,10 @@ export default function DateTimeField({ id, label, value, onChange, error }: {
       {error && <p id={errorId} className="date-time-error" role="alert">{error}</p>}
       <style jsx>{`
         .date-time-field { min-width:0; padding:0; margin:0; border:0; }
-        .date-time-field legend { padding:0; margin-bottom:var(--sp-1); color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
+        .date-time-field legend { padding:0; margin-bottom:var(--sp-1); color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .date-time-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
         .date-time-part { display:grid; gap:var(--sp-1); min-width:0; }
-        .date-time-grid label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
+        .date-time-grid label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .native-field { display:block; position:relative; min-width:0; }
         .date-time-grid input { min-width:0; width:100%; box-sizing:border-box; }
         .date-time-grid input[aria-invalid=true] { border-color:var(--alert); }
@@ -55,7 +55,7 @@ export default function DateTimeField({ id, label, value, onChange, error }: {
         .date-time-grid input.localized-preview::-webkit-datetime-edit { color:transparent; }
         .date-time-grid input.localized-preview:focus,
         .date-time-grid input.localized-preview:focus::-webkit-datetime-edit { color:var(--ink); }
-        .date-time-display { position:absolute; inset:0 42px 0 14px; display:flex; align-items:center; overflow:hidden; pointer-events:none; color:var(--ink); font:400 14px/1.4 var(--font-body, sans-serif); white-space:nowrap; }
+        .date-time-display { position:absolute; inset:0 42px 0 14px; display:flex; align-items:center; overflow:hidden; pointer-events:none; color:var(--ink); font:400 var(--text-base)/1.4 var(--font-body, sans-serif); white-space:nowrap; }
         .date-time-display.is-placeholder { color:var(--muted); }
         .native-field input:focus + .date-time-display { visibility:hidden; }
         .date-time-hint, .date-time-error { margin:var(--sp-1) 0 0; color:var(--text-secondary); font-size:var(--text-xs); }

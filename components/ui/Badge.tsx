@@ -29,7 +29,7 @@ export default function Badge({ tone = 'default', children, className = '', ...r
           align-items: center;
           gap: var(--sp-1);
           font-family: var(--font-mono);
-          font-size: var(--text-2xs);
+          font-size: var(--text-xs);
           font-weight: 600;
           letter-spacing: 0.02em;
           padding: 4px 10px;

@@ -81,8 +81,8 @@ export default function PetEditForm({
       <style jsx>{`
         .edit-form { display:grid; gap:var(--sp-2); padding:var(--sp-4); background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:var(--r-lg); box-shadow:var(--shadow-sm); }
         .edit-form h2 { margin-bottom:var(--sp-2); font-size:var(--text-lg); }
-        .edit-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
-        .edit-form .field { min-height:var(--touch-target); font-size:16px; }
+        .edit-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
+        .edit-form .field { min-height:var(--touch-target); font-size:var(--text-lg); }
         .field-error { color:var(--alert); font-size:var(--text-xs); }
         .edit-actions { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); margin-top:var(--sp-2); }
         .edit-actions :global(.btn-base) { width:100%; }

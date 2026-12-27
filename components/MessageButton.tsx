@@ -70,7 +70,7 @@ export default function MessageButton(props: { pet: Pick<Pet, 'id' | 'createdBy'
           background: transparent;
           color: var(--field-label);
           font-family: var(--font-body);
-          font-size: 14px;
+          font-size: var(--text-base);
           font-weight: 600;
           cursor: pointer;
           transition: background 0.15s ease, color 0.15s ease;

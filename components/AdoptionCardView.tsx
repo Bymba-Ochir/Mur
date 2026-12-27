@@ -89,7 +89,7 @@ export default function AdoptionCardView({
           display: flex; flex-direction: column; height: 100%;
         }
         @media (max-width: 640px) { .pet-card { border-radius: var(--r-md); } }
-        @media (min-width: 1025px) { .pet-card { border-radius: var(--r-xl); } }
+        @media (min-width: 1025px) { .pet-card { border-radius: var(--r-lg); } }
         @media (hover: hover) and (pointer: fine) { .pet-card:not(.static):hover { box-shadow: var(--shadow-lift); transform: translateY(-4px); border-color: var(--primary-light); } .pet-card:not(.static):hover .thumb :global(img) { transform: scale(1.045); } }
         .pet-card:focus-within {border-color:var(--primary-light)}
         .pet-card.static { cursor: default; }
@@ -115,37 +115,37 @@ export default function AdoptionCardView({
         }
         @media (min-width: 1025px) { .emoji { width: 96px; height: 96px; } }
         .badge {
-          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-family: var(--font-mono); font-size:var(--text-2xs);
+          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-family: var(--font-mono); font-size:var(--text-xs);
           padding: 5px 10px; border-radius: var(--r-pill); font-weight: 700; letter-spacing: 0.03em;
           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
           background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
           box-shadow: var(--shadow-xs);
         }
-        @media (max-width: 480px) { .badge { font-size:var(--text-2xs); padding: 5px 11px; bottom: 12px; left: 12px; } }
-        @media (min-width: 1025px) { .badge { font-size:var(--text-2xs); padding: 6px 12px; bottom: 14px; left: 14px; } }
+        @media (max-width: 480px) { .badge { font-size:var(--text-xs); padding: 5px 11px; bottom: 12px; left: 12px; } }
+        @media (min-width: 1025px) { .badge { font-size:var(--text-xs); padding: 6px 12px; bottom: 14px; left: 14px; } }
         .badge.adopt { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
         .info { padding: 14px 15px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
         @media (max-width: 480px) { .info { padding: 12px 14px; } }
         @media (min-width: 1025px) { .info { padding: 16px 18px; gap: 3px; } }
         h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; margin-bottom: 2px; color: var(--text-primary); line-height: var(--lh-tight); }
-        @media (max-width: 480px) { h3 { font-size: 15px; } }
+        @media (max-width: 480px) { h3 { font-size: var(--text-base); } }
         @media (min-width: 1025px) { h3 { font-size: var(--text-xl); margin-bottom: 4px; } }
-        p { font-size: 12.5px; color: var(--muted); margin: 3px 0; line-height: 1.4; }
+        p { font-size: var(--text-xs); color: var(--muted); margin: 3px 0; line-height: 1.4; }
         .place,.time { display:flex; align-items:center; gap:6px; }
         .place :global(svg),.time :global(svg) { flex:0 0 auto; }
-        @media (max-width: 480px) { p { font-size: 13px; margin: 4px 0; } }
-        @media (min-width: 1025px) { p { font-size: 13.5px; margin: 4px 0; line-height: 1.5; } }
+        @media (max-width: 480px) { p { font-size: var(--text-xs); margin: 4px 0; } }
+        @media (min-width: 1025px) { p { font-size: var(--text-base); margin: 4px 0; line-height: 1.5; } }
         .card-actions { display: flex; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-3); flex-wrap: wrap; }
         .phone {
-          display: inline-flex; align-items: center; gap: 5px; margin-top: 0; font-size: 13px;
+          display: inline-flex; align-items: center; gap: 5px; margin-top: 0; font-size: var(--text-xs);
           color: var(--field-label); font-weight: 600; text-decoration: none; min-height: var(--touch-target);
           background: var(--eyebrow-bg); padding: 6px 12px; border-radius: var(--r-pill);
           transition: background 0.15s ease, color 0.15s ease;
         }
         .phone:hover { background: var(--primary); color: var(--text-on-accent); }
-        @media (max-width: 480px) { .phone { margin-top: 10px; font-size: 14px; } }
-        @media (min-width: 1025px) { .phone { margin-top: 12px; font-size: 14px; } }
+        @media (max-width: 480px) { .phone { margin-top: 10px; font-size: var(--text-base); } }
+        @media (min-width: 1025px) { .phone { margin-top: 12px; font-size: var(--text-base); } }
         .reveal-btn { border: none; cursor: pointer; font-family: inherit; text-align: left; }
         .reveal-btn:focus-visible, .phone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
       `}</style>

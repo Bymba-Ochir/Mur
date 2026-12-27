@@ -64,15 +64,15 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
       <span className="sr-only" role="status">{copyStatus === 'copied' ? t('share_copied') : ''}</span>
       {(shareError || copyStatus === 'error') && <div className="share-fallback"><p role="alert">{lang === 'mn' ? 'Холбоосыг доороос сонгож гараар хуулна уу.' : 'Select the link below and copy it manually.'}</p><label htmlFor={fallbackId}>{t('share_copy')}</label><input id={fallbackId} readOnly value={url} onFocus={(event) => event.target.select()} /></div>}
       <style jsx>{`
-        .share-fallback {flex-basis:100%;min-width:0;display:grid;gap:8px;font-size:var(--text-sm);color:var(--muted)}
-        .share-fallback input {width:100%;min-width:0;min-height:44px;padding:8px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm)}
+        .share-fallback {flex-basis:100%;min-width:0;display:grid;gap:8px;font-size:var(--text-base);color:var(--muted)}
+        .share-fallback input {width:100%;min-width:0;min-height:44px;padding:8px;color:var(--ink);background:var(--card);border:1px solid var(--field-border);border-radius:var(--r-sm)}
         .share-btn:disabled {opacity:.55;cursor:not-allowed}
 
         .share-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
         .share-btn {
           min-height:var(--touch-target); display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
           padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: none; cursor: pointer;
-          font-family:var(--font-body); font-size: 13px; font-weight: 650; text-decoration: none;
+          font-family:var(--font-body); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
           transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
         }
         .share-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); filter: brightness(1.05); }

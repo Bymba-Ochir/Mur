@@ -106,7 +106,7 @@ export default function GuestSightingInbox({ petId, resolved, onPublicChange, on
     {hasMore && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void load(items.at(-1))}>{t('sightings_load_more')}</Button>}
     <style jsx>{`
       .guest-inbox { scroll-margin-top:7rem; display:grid; gap:var(--sp-3); }
-      .guest-inbox p { color:var(--text-secondary); font-size:var(--text-sm); }
+      .guest-inbox p { color:var(--text-secondary); font-size:var(--text-base); }
       .guest-inbox-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-2); }
       .guest-inbox-header p { flex:1 1 16rem; }
       .guest-inbox-item { display:grid; justify-items:start; gap:var(--sp-2); padding:var(--sp-3); border:1px solid var(--border-subtle); border-radius:var(--r-md); min-width:0; }

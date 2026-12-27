@@ -113,10 +113,12 @@ for (const lang of ['mn', 'en']) {
       phone: '', phone_hidden: true, created_at: '2026-11-07T00:00:00Z',
     }] }));
     const cut = () => page.getByRole('searchbox').evaluate((field: HTMLInputElement) => {
-      const { font, paddingLeft, paddingRight } = getComputedStyle(field);
+      const { font, paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(field);
       const pen = document.createElement('canvas').getContext('2d')!;
       pen.font = font;
-      return pen.measureText(field.placeholder).width - (field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
+      // A search field's clientWidth already leaves its padding out, so start from the whole box.
+      const room = field.getBoundingClientRect().width - [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((sum, side) => sum + parseFloat(side), 0);
+      return pen.measureText(field.placeholder).width - room;
     });
     const lines = (selector: string) => page.locator(selector).evaluateAll(items => items.map(item => {
       const range = document.createRange();

@@ -26,9 +26,9 @@ export default function AnalyticsPreferences() {
       <style jsx>{`
         .analytics-preferences{padding:clamp(22px,4vw,38px);border-top:1px solid var(--border-subtle);background:var(--surface-2)}
         h2{margin:0 0 var(--sp-3);font-size:var(--text-lg)}
-        p{margin:0;color:var(--text-secondary);font-size:var(--text-sm);line-height:1.7}
+        p{margin:0;color:var(--text-secondary);font-size:var(--text-base);line-height:1.7}
         .consent-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
-        .consent-status{margin-top:var(--sp-3);font-weight:650}
+        .consent-status{margin-top:var(--sp-3);font-weight:600}
         @media(max-width:560px){.analytics-preferences{padding:var(--sp-4)}}
       `}</style>
     </section>

@@ -13,7 +13,7 @@ export default function SkeletonCard() {
 
       <style jsx>{`
         .skeleton-card {
-          height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden;
+          height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
         }
         .skeleton-thumb { background: var(--thumb-bg); }
         .skeleton-info { padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }

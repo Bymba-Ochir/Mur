@@ -37,16 +37,16 @@ export default function AnalyticsNotice() {
           border: 1px solid var(--line); border-radius:var(--r-lg);
           box-shadow: var(--shadow-lift);
           padding: var(--sp-3) var(--sp-4);
-          font-size: 13.5px;
+          font-size: var(--text-base);
         }
         .notice-icon{display:grid;place-items:center;width:36px;height:36px;color:var(--field-label);background:var(--eyebrow-bg);border-radius:var(--r-sm)}
         .analytics-notice p { margin: 0; line-height: 1.4; }
-        .analytics-notice a { color: var(--field-label); font-weight: 650; white-space: nowrap; }
+        .analytics-notice a { color: var(--field-label); font-weight: 600; white-space: nowrap; }
         .analytics-notice a :global(svg) { display: inline; vertical-align: -2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
           min-height:var(--touch-target-sm); border: none; border-radius: var(--r-md); padding: 8px 14px;
-          font-weight: 600; font-size: 13px; cursor: pointer;
+          font-weight: 600; font-size: var(--text-xs); cursor: pointer;
         }
         .accept { background: var(--primary-dark); color: var(--text-on-accent); }
         .decline { background: transparent; color: var(--muted); border: 1px solid var(--line); }

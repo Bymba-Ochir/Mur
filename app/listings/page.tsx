@@ -497,27 +497,27 @@ export default function ListingsPage() {
         .filter-toggle, .photo-toggle {
           align-items: center; gap: 6px; min-height: var(--touch-target);
           padding: 8px 10px; cursor: pointer; color: var(--text-primary);
-          border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card);
-          font-size: var(--text-xs); font-weight: 650;
+          border: 1px solid var(--field-border); border-radius: var(--r-sm); background: var(--card);
+          font-size: var(--text-xs); font-weight: 600;
         }
-        .photo-toggle { display: inline-flex; padding-inline: var(--sp-3); white-space: nowrap; font-size: var(--text-sm); border-radius: var(--r-md); }
+        .photo-toggle { display: inline-flex; padding-inline: var(--sp-3); white-space: nowrap; font-size: var(--text-base); border-radius: var(--r-md); }
         .photo-toggle:hover { border-color: var(--muted); }
         .match-upload:not(.open) { display: none; }
         .match-actions :global(.btn-base) {
           min-height: var(--touch-target); border-radius: var(--r-md); color: var(--text-primary);
         }
-        .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: 16px; box-shadow: none; }
+        .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: var(--r-md); box-shadow: none; }
         .filters-panel .filter-bar {
           display: grid; grid-template-columns: minmax(220px, 1.6fr) auto repeat(3, minmax(140px, 1fr));
           align-items: end; gap: 8px 12px; margin: 0;
         }
         .filter-field { display: grid; min-width: 0; gap: 4px; }
-        .filter-label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 650; }
+        .filter-label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .filter-field .filter { width: 100%; min-width: 0; margin: 0; }
         .search-control {
           display: flex; align-items: center; min-height: var(--touch-target); padding-inline: var(--sp-3);
-          color: var(--text-tertiary); background: var(--card); border: 1.5px solid var(--line);
-          border-radius: 10px; transition: border-color var(--dur-fast) ease;
+          color: var(--text-tertiary); background: var(--card); border: 1px solid var(--field-border);
+          border-radius: var(--r-sm); transition: border-color var(--dur-fast) ease;
         }
         .search-control:hover { border-color: var(--muted); }
         .search-control:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(98, 91, 246, 0.12); }
@@ -532,7 +532,7 @@ export default function ListingsPage() {
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
           gap: 12px 20px; margin-bottom: 16px; padding: 16px;
-          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 16px;
+          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
         }
         .match-heading { min-width: 0; }
         .match-heading h2 { margin-bottom: 4px; font-size: var(--text-base); font-weight: 600; }
@@ -549,7 +549,7 @@ export default function ListingsPage() {
           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
           gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2);
         }
-        .photo-search-heading p { min-width: 0; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+        .photo-search-heading p { min-width: 0; margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
         .photo-search-heading bdi { font-weight: 600; }
         .file-input {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -557,7 +557,7 @@ export default function ListingsPage() {
         }
         .file-input:focus-visible ~ .match-actions :global(label) { outline: 2.5px solid var(--border-focus); outline-offset: 2px; }
         .file-input:disabled ~ .match-actions :global(label) { opacity: 0.55; cursor: not-allowed; }
-        .seen-hint { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-sm); line-height: 1.5; }
+        .seen-hint { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-base); line-height: 1.5; }
         .seen-hint :global(svg) { flex: none; }
         .match-status {
           display: flex; align-items: center; min-height: 36px; padding: var(--sp-2) var(--sp-3);
@@ -606,7 +606,7 @@ export default function ListingsPage() {
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
-          .match-status { font-size: 13px; }
+          .match-status { font-size: var(--text-xs); }
         }
         /* On a phone the photo search shares the line of the search label. */
         @media (max-width: 480px) {
@@ -624,7 +624,7 @@ export default function ListingsPage() {
         }
         .empty-state {
           text-align: center; padding: 40px 24px; margin-top: 8px;
-          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 16px;
+          background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
         }
         .empty-actions :global([data-variant="primary"]) { background: var(--primary-dark); box-shadow: none; }
         @media (max-width: 640px) {
@@ -644,13 +644,13 @@ export default function ListingsPage() {
         @media (max-width: 480px) {
           .empty-icon { margin-bottom: 12px; }
         }
-        .empty-title { font-weight: 700; color: var(--primary); font-size: 16px; margin-bottom: var(--sp-2); position: relative; }
+        .empty-title { font-weight: 700; color: var(--primary); font-size: var(--text-lg); margin-bottom: var(--sp-2); position: relative; }
         @media (max-width: 480px) {
-          .empty-title { font-size: 17px; }
+          .empty-title { font-size: var(--text-lg); }
         }
-        .empty-desc { color: var(--muted); font-size: 13.5px; margin-bottom: var(--sp-4); position: relative; }
+        .empty-desc { color: var(--muted); font-size: var(--text-base); margin-bottom: var(--sp-4); position: relative; }
         @media (max-width: 480px) {
-          .empty-desc { font-size: 14px; margin-bottom: var(--sp-5); line-height: 1.6; }
+          .empty-desc { font-size: var(--text-base); margin-bottom: var(--sp-5); line-height: 1.6; }
         }
         .empty-actions { display: flex; gap: var(--sp-3); justify-content: center; flex-wrap: wrap; }
         @media (max-width: 480px) {
@@ -658,7 +658,7 @@ export default function ListingsPage() {
           .empty-actions :global(.btn-base) { width: 100%; justify-content: center; }
         }
         .load-more-wrap { text-align: center; margin-top: var(--sp-6); }
-        .load-more-error { margin-bottom: var(--sp-2); color: var(--alert); font-size: var(--text-sm); }
+        .load-more-error { margin-bottom: var(--sp-2); color: var(--alert); font-size: var(--text-base); }
         @media (max-width: 640px) {
           .load-more-wrap { margin-top: var(--sp-5); }
         }

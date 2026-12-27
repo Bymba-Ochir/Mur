@@ -365,35 +365,35 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       </Button>}
       </div>
       <style jsx>{`
-        .sightings-section { margin-top:var(--sp-5); padding:var(--sp-4); background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:16px; }
+        .sightings-section { margin-top:var(--sp-5); padding:var(--sp-4); background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:var(--r-md); }
         .sightings-header { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); margin-bottom:var(--sp-3); }
         .sightings-header h2 { font-size:var(--text-lg); font-weight:600; }
         .sighting-views { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-3); padding-bottom:var(--sp-3); border-bottom:1px solid var(--border-subtle); }
         .sighting-toggle {
           min-height: var(--touch-target); padding: 4px 12px; color: var(--text-primary); background: var(--surface-2);
-          border: 1px solid var(--border-subtle); border-radius: var(--r-md); font: 600 var(--text-sm) var(--font-body); cursor: pointer;
+          border: 1px solid var(--border-subtle); border-radius: var(--r-md); font: 600 var(--text-base) var(--font-body); cursor: pointer;
         }
         .sighting-toggle:hover, .sighting-views :global([aria-pressed="true"]) { background: var(--surface-3); border-color: var(--border-strong); }
         .sighting-error { display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-3); padding:var(--sp-2) var(--sp-3); color:var(--alert); background:color-mix(in srgb,var(--alert) 8%,var(--surface-2)); border-radius:var(--r-md); font-size:var(--text-xs); }
         .sighting-error span { flex:1; }
-        .sighting-error button { min-height:var(--touch-target); padding:0 var(--sp-3); color:var(--alert); background:none; border:1px solid currentColor; border-radius:var(--r-md); font:650 var(--text-xs) var(--font-body); cursor:pointer; }
+        .sighting-error button { min-height:var(--touch-target); padding:0 var(--sp-3); color:var(--alert); background:none; border:1px solid currentColor; border-radius:var(--r-md); font:600 var(--text-xs) var(--font-body); cursor:pointer; }
         .sighting-photo-consent { display:flex; align-items:flex-start; gap:var(--sp-2); cursor:pointer; }
         .sighting-photo-consent input { flex:none; margin-top:3px; }
         .sighting-form { grid-template-columns: minmax(0, 1fr); scroll-margin-top:calc(var(--nav-h) + 24px); display:grid; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
         .sighting-field { display:grid; gap:4px; min-width:0; }
-        .sighting-privacy { display:flex; align-items:flex-start; gap:8px; padding:12px; border-radius:8px; background:var(--surface-3); color:var(--text-secondary); font-size:var(--text-sm); }
+        .sighting-privacy { display:flex; align-items:flex-start; gap:8px; padding:12px; border-radius:var(--r-sm); background:var(--surface-3); color:var(--text-secondary); font-size:var(--text-base); }
         .sighting-privacy :global(svg) { flex:none; margin-top:2px; }
         .sighting-question { display:grid; gap:var(--sp-2); min-width:0; }
-        .sighting-question h3 { margin:0; color:var(--text-primary); font-size:var(--text-base); font-weight:650; }
+        .sighting-question h3 { margin:0; color:var(--text-primary); font-size:var(--text-base); font-weight:600; }
         .sighting-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
         @media (max-width: 374px) { .place-choices { grid-template-columns:minmax(0,1fr); } }
-        .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius: var(--r-md); font:600 var(--text-sm)/1.3 var(--font-body); cursor:pointer; }
+        .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius: var(--r-md); font:600 var(--text-base)/1.3 var(--font-body); cursor:pointer; }
         .sighting-choice :global(svg) { flex:none; }
         .sighting-choice:hover { background:var(--surface-3); }
         .sighting-choice:focus-visible { outline:2px solid var(--border-focus); outline-offset:2px; }
         .sighting-choice:disabled { opacity:.6; cursor:wait; }
         .sighting-form .sighting-choice[aria-pressed="true"] { color:#fff; background:var(--primary-dark); border-color:var(--primary-dark); }
-        .sighting-needed { display:flex; align-items:flex-start; gap:var(--sp-2); margin:0; color:var(--danger); font-size:var(--text-sm); font-weight:600; }
+        .sighting-needed { display:flex; align-items:flex-start; gap:var(--sp-2); margin:0; color:var(--danger); font-size:var(--text-base); font-weight:600; }
         .sighting-needed :global(svg) { flex:none; margin-top:2px; }
         .sighting-photo-picker { position:relative; }
         .sighting-photo-picker input { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -402,7 +402,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-submit { display:flex; justify-content:flex-end; margin-top:var(--sp-1); }
         .sighting-tools :global(.btn-base) { min-height:var(--touch-target); border-radius: var(--r-md); color:var(--text-primary); }
         .sighting-submit :global(.btn-base) { background:var(--primary-dark); box-shadow:none; border-radius: var(--r-md); }
-        .sighting-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
+        .sighting-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .sighting-form textarea { min-height:64px; resize:vertical; }
         .sighting-form input { min-width:0; }
         :global([data-theme="dark"]) .sighting-form :global(input:is([type="date"], [type="time"])) { color-scheme:dark; }
@@ -414,14 +414,14 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-photo { display:block; width:clamp(72px, 16vw, 132px); }
         .sighting-photo :global(img) { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:var(--r-sm); }
         .sighting-photo-preview :global(img) { display:block; max-width:100%; height:auto; border-radius:var(--r-sm); }
-        .sightings-empty { margin:0; padding:var(--sp-2) 0; color:var(--text-secondary); font-size:var(--text-sm); }
+        .sightings-empty { margin:0; padding:var(--sp-2) 0; color:var(--text-secondary); font-size:var(--text-base); }
         .sighting-list { display:grid; gap:var(--sp-2); }
         .sighting-item { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:var(--sp-3); padding:var(--sp-3); border:1px solid var(--border-subtle); border-radius:var(--r-md); }
-        .sighting-copy > p:first-child { color:var(--text-primary); font-size:var(--text-sm); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .sighting-copy > p:first-child { color:var(--text-primary); font-size:var(--text-base); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
         .sighting-meta { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; margin-top:var(--sp-2); color:var(--text-tertiary); font-size:var(--text-xs); }
         .sighting-meta span { display:inline-flex; align-items:center; gap:var(--sp-1); }
         @media (max-width:560px) {
-          .sightings-section { margin-top:16px; padding:12px; border-radius:14px; }
+          .sightings-section { margin-top:16px; padding:12px; border-radius:var(--r-md); }
           .sightings-header { gap:8px; }
           .sighting-toggle { flex-shrink:0; }
           .sighting-submit :global(.btn-base) { width:100%; }

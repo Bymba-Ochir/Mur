@@ -92,7 +92,7 @@ function PetOptions({ presetId, onSelect }: { presetId: string | null; onSelect:
       <style jsx>{`
         .my-pet-picker{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle)}
         .picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-        h2{margin:0;font-size:var(--text-sm);color:var(--ink)}
+        h2{margin:0;font-size:var(--text-base);color:var(--ink)}
         p{margin:8px 0;font-size:var(--text-xs);color:var(--text-secondary);line-height:1.5}
         .picker-heading p{display:flex;align-items:center;gap:6px;margin-bottom:0}
         .pet-options{display:grid;gap:8px;list-style:none;margin:12px 0;padding:0}
@@ -102,7 +102,7 @@ function PetOptions({ presetId, onSelect }: { presetId: string | null; onSelect:
         .option-icon{display:grid;place-items:center;flex-shrink:0;color:var(--primary)}
         .option-copy{display:flex;flex:1;min-width:0;flex-direction:column;overflow-wrap:anywhere}
         .option-use{display:flex;align-items:center;gap:4px;max-width:8rem;color:var(--primary);font-size:var(--text-xs);font-weight:600}
-        .option-copy strong{font-size:var(--text-sm)}
+        .option-copy strong{font-size:var(--text-base)}
         .option-copy>span{font-size:var(--text-xs);color:var(--muted)}
         .picker-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--text-xs)}
         [role="alert"] p{color:var(--alert)}

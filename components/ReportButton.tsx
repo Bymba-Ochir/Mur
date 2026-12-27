@@ -67,10 +67,10 @@ export default function ReportButton({ petId }: { petId: string }) {
         .report-link { min-height:40px; display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; background:none; border:0; color:var(--text-secondary); font:600 var(--text-xs) var(--font-body); cursor:pointer; transition:color 0.15s ease; }
         .report-link:hover { color: var(--alert); }
         .report-panel { margin-top:var(--sp-2); padding:var(--sp-3); background:color-mix(in srgb,var(--alert) 4%,var(--card)); border:1px solid color-mix(in srgb,var(--alert) 20%,var(--border-subtle)); border-radius:var(--r-md); }
-        .report-panel > p { margin-bottom:var(--sp-2); color:var(--text-secondary); font-size:var(--text-xs); font-weight:650; }
+        .report-panel > p { margin-bottom:var(--sp-2); color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .reason-list { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
         .reason-chip {
-          min-height:36px; font:600 var(--text-2xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-md);
+          min-height:36px; font:600 var(--text-xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-md);
           border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--field-label);
           transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
         }
