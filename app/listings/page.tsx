@@ -492,11 +492,11 @@ export default function ListingsPage() {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
-        .page-header { margin-bottom: 16px; padding-bottom: 16px; }
+        .page-header { margin-bottom: var(--sp-4); padding-bottom: var(--sp-4); }
         .filter-toggle { display: none; }
         .filter-toggle, .photo-toggle {
-          align-items: center; gap: 6px; min-height: var(--touch-target);
-          padding: 8px 10px; cursor: pointer; color: var(--text-primary);
+          align-items: center; gap: var(--sp-2); min-height: var(--touch-target);
+          padding: var(--sp-2); cursor: pointer; color: var(--text-primary);
           border: 1px solid var(--field-border); border-radius: var(--r-sm); background: var(--card);
           font-size: var(--text-xs); font-weight: 600;
         }
@@ -506,12 +506,12 @@ export default function ListingsPage() {
         .match-actions :global(.btn-base) {
           min-height: var(--touch-target); border-radius: var(--r-md); color: var(--text-primary);
         }
-        .filters-panel { margin-bottom: 8px; padding: 12px; border-radius: var(--r-md); box-shadow: none; }
+        .filters-panel { margin-bottom: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); box-shadow: none; }
         .filters-panel .filter-bar {
           display: grid; grid-template-columns: minmax(220px, 1.6fr) auto repeat(3, minmax(140px, 1fr));
-          align-items: end; gap: 8px 12px; margin: 0;
+          align-items: end; gap: var(--sp-2) var(--sp-3); margin: 0;
         }
-        .filter-field { display: grid; min-width: 0; gap: 4px; }
+        .filter-field { display: grid; min-width: 0; gap: var(--sp-1); }
         .filter-label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .filter-field .filter { width: 100%; min-width: 0; margin: 0; }
         .search-control {
@@ -526,16 +526,16 @@ export default function ListingsPage() {
         .search-control .filter:focus-visible { outline: none; box-shadow: none; }
         .filter-actions {
           display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-          flex-wrap: wrap; margin: 16px 0;
+          flex-wrap: wrap; margin: var(--sp-4) 0;
         }
         .district-tools { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-          gap: 12px 20px; margin-bottom: 16px; padding: 16px;
+          gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); padding: var(--sp-4);
           background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
         }
         .match-heading { min-width: 0; }
-        .match-heading h2 { margin-bottom: 4px; font-size: var(--text-base); font-weight: 600; }
+        .match-heading h2 { margin-bottom: var(--sp-1); font-size: var(--text-base); font-weight: 600; }
         .match-heading p, .match-note { max-width: 62ch; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
         .match-note { margin-top: var(--sp-2); }
         .match-review {
@@ -588,21 +588,21 @@ export default function ListingsPage() {
           .listings-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
-          .page-header { margin-bottom: 8px; padding-bottom: 8px; }
+          .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .listings-intro { display: none; }
           .page-header h1 { margin: 0; }
           .filter-toggle { display: inline-flex; }
-          .photo-toggle { padding-inline: 10px; font-size: var(--text-xs); }
-          .filters-panel { padding: 8px; }
-          .filters-panel .filter-bar { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+          .photo-toggle { padding-inline: var(--sp-2); font-size: var(--text-xs); }
+          .filters-panel { padding: var(--sp-2); }
+          .filters-panel .filter-bar { position: relative; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
           .filter-field--search { flex: 1 1 calc(100% - 290px); }
           .filter-field--extra { flex: 1 1 30%; }
-          .filter-field select:not([multiple]):not([size]) { padding-inline: 8px 24px; background-position-x: calc(100% - 6px); font-size: var(--text-xs); }
+          .filter-field select:not([multiple]):not([size]) { padding-inline: var(--sp-2) var(--sp-5); background-position-x: calc(100% - 6px); font-size: var(--text-xs); }
           .filter-toggle { flex: 0 0 auto; white-space: nowrap; }
           .filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
           .filter-bar:not(.open) .filter-field--extra { display: none; }
-          .filter-actions { gap: 4px 8px; }
-          .filter-actions :global(.btn-base) { padding-inline: 8px; }
+          .filter-actions { gap: var(--sp-1) var(--sp-2); }
+          .filter-actions :global(.btn-base) { padding-inline: var(--sp-2); }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
@@ -623,15 +623,15 @@ export default function ListingsPage() {
           }
         }
         .empty-state {
-          text-align: center; padding: 40px 24px; margin-top: 8px;
+          text-align: center; padding: var(--sp-7) var(--sp-5); margin-top: var(--sp-2);
           background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
         }
         .empty-actions :global([data-variant="primary"]) { background: var(--primary-dark); box-shadow: none; }
         @media (max-width: 640px) {
-          .empty-state { padding: 40px 20px; margin-top: var(--sp-3); }
+          .empty-state { padding: var(--sp-7) var(--sp-4); margin-top: var(--sp-3); }
         }
         @media (max-width: 480px), (orientation: landscape) and (max-height: 480px) {
-          .empty-state { padding: 12px; margin-top: 0; }
+          .empty-state { padding: var(--sp-3); margin-top: 0; }
           .empty-state .empty-icon { display: none; }
         }
         .empty-icon {
@@ -642,7 +642,7 @@ export default function ListingsPage() {
           border: 1px solid var(--glass-border); border-radius: 50%;
         }
         @media (max-width: 480px) {
-          .empty-icon { margin-bottom: 12px; }
+          .empty-icon { margin-bottom: var(--sp-3); }
         }
         .empty-title { font-weight: 700; color: var(--primary); font-size: var(--text-lg); margin-bottom: var(--sp-2); position: relative; }
         @media (max-width: 480px) {

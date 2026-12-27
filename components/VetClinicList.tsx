@@ -49,6 +49,8 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const compact = useSyncExternalStore(subscribeToClinicViewport, () => window.matchMedia(SINGLE_COLUMN_CLINICS).matches, () => false);
   const [showMap, setShowMap] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const chosenFilters = Number(Boolean(district)) + Number(Boolean(service));
   const closeMap = useCallback(() => setShowMap(false), []);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null); const [locating, setLocating] = useState(false); const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bookingClinic, setBookingClinic] = useState<CheckedVetClinic | null>(null); const [showLogin, setShowLogin] = useState(false); const [apptRefreshKey, setApptRefreshKey] = useState(0);
@@ -89,14 +91,18 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
   return (
     <div className={embedded ? 'clinic-embedded' : 'clinic-directory page-shell'}>
       {!embedded && <header className="page-header"><h1>{t('clinics_title')}</h1><p>{t('clinics_desc')}</p></header>}
-      <aside className="data-notice" aria-labelledby="clinic-notice-title"><span><Icon name="info" size={20} /></span><div><h2 id="clinic-notice-title">{t('clinics_data_notice_title')}</h2><p id="clinic-call-first">{t('clinics_data_notice_desc')}</p></div></aside>
+      <aside className="data-notice" aria-labelledby="clinic-notice-title"><span><Icon name="info" size={20} /></span><div><h2 id="clinic-notice-title">{t('clinics_data_notice_title')}</h2><p id="clinic-call-first"><span className="notice-full">{t('clinics_data_notice_desc')}</span><span className="notice-short" aria-hidden="true">{t('clinics_data_notice_short')}</span></p></div></aside>
 
       <section className="filters-panel" aria-labelledby="clinic-filters-title">
         <div className="filters-heading">
           <h2 id="clinic-filters-title">{t('clinics_filters_title')}</h2>
         </div>
-        <div className="filter-grid">
-          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас' : 'Name, address, phone'} /></span></label>
+        <div className={`filter-grid${showFilters ? ' open' : ''}`}>
+          <label htmlFor="clinic-search"><span>{t('clinics_search_label')}</span><span className="input-wrap"><Icon name="search" size={18} /><input ref={searchInput} id="clinic-search" type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder={lang === 'mn' ? 'Нэр, хаяг, утас' : 'Name or address'} /></span></label>
+          <button type="button" className="filter-toggle" aria-expanded={showFilters} aria-controls="clinic-district clinic-service" onClick={() => setShowFilters(!showFilters)}>
+            {t('listings_filters_toggle')}{chosenFilters > 0 && ` (${chosenFilters})`}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
           <label htmlFor="clinic-district"><span>{t('clinics_district_label')}</span><select id="clinic-district" value={district} onChange={(event) => updateFilters({ district: event.target.value })}><option value="">{t('clinics_all_areas')}</option>{CLINIC_AREAS.map((value) => <option key={value} value={value}>{areaName(value, lang)}</option>)}</select></label>
           <label htmlFor="clinic-service"><span>{t('clinics_service_label')}</span><select id="clinic-service" value={service} onChange={(event) => updateFilters({ service: event.target.value as VetService | '' })}><option value="">{t('clinics_service_filter')}</option>{SERVICE_OPTIONS.map((value) => <option key={value} value={value}>{t(SERVICE_I18N[value])}</option>)}</select></label>
           <div className="filter-actions">
@@ -153,7 +159,7 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
         .clinic-directory .page-header { margin-bottom: var(--sp-3); padding-bottom: var(--sp-3); }
         .clinic-directory .page-header p { max-width: none; }
         .reset-filters { display: block; margin-inline-start: auto; }
-        .data-notice{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3);padding:var(--sp-2) var(--sp-3);color:var(--primary);background:color-mix(in srgb,var(--clinic) 10%,var(--card));border:1px solid color-mix(in srgb,var(--clinic) 28%,var(--line));border-radius:var(--r-lg)}.data-notice>span{display:flex;padding:var(--sp-1);color:var(--clinic);background:var(--card);border-radius:var(--r-sm)}.data-notice h2,.filters-heading{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}.data-notice p{margin:0;color:var(--muted);font-size:var(--text-base);line-height:1.6}
+        .data-notice{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3);padding:var(--sp-2) var(--sp-3);color:var(--primary);background:color-mix(in srgb,var(--clinic) 10%,var(--card));border:1px solid color-mix(in srgb,var(--clinic) 28%,var(--line));border-radius:var(--r-lg)}.data-notice>span{display:flex;padding:var(--sp-1);color:var(--clinic);background:var(--card);border-radius:var(--r-sm)}.data-notice h2,.filters-heading{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}.notice-short,.filter-toggle{display:none}.data-notice p{margin:0;color:var(--muted);font-size:var(--text-base);line-height:1.6}
         .filters-panel{margin-bottom:var(--sp-4);padding:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.results-heading{display:flex;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-3)}h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}.reset-filters{min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--field-label);background:transparent;border:0;border-radius: var(--r-md);font:inherit;font-size:var(--text-base);font-weight:700;cursor:pointer}.reset-filters:hover{background:var(--eyebrow-bg)}.reset-filters:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         .filter-grid{display:grid;grid-template-columns:minmax(15rem,1.5fr) repeat(2,minmax(10rem,1fr)) auto;gap:var(--sp-3);align-items:end}.filter-actions{display:flex;gap:var(--sp-2)}label{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;color:var(--text-secondary);font-size:var(--text-xs);font-weight:600}input,select{width:100%;min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);color:var(--ink);background:var(--surface-2);border:1px solid var(--field-border);border-radius:var(--r-sm);font:inherit;font-size:var(--text-base);font-weight:400}input:focus-visible,select:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}.input-wrap{position:relative;display:flex;align-items:center}.input-wrap :global(svg){position:absolute;left:var(--sp-3);color:var(--muted);pointer-events:none}.input-wrap input{padding-left:40px}.filter-actions :global(.btn-base[data-variant='ghost']){color:var(--field-label)}.filter-actions :global(.btn-base){min-height:var(--touch-target);padding-inline:var(--sp-3);justify-content:center;white-space:nowrap}
         .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.results-heading{align-items:center}.results-heading p{margin:0;color:var(--muted);font-size:var(--text-base)}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;max-height:calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4));padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel :global(.clinic-map){min-height:0;flex-shrink:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
@@ -171,7 +177,32 @@ export default function VetClinicList({ embedded = false }: { embedded?: boolean
           select { padding-inline: var(--sp-2); text-overflow: ellipsis; }
           .filter-actions :global(.btn-base) { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: normal; text-align: center; line-height: 1.25; }
         }
-        @media (max-width: 350px) { .filter-grid { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 350px) and (orientation: portrait) {
+          .input-wrap :global(svg) { display: none; }
+          .input-wrap input { padding-left: var(--sp-3); }
+        }
+        /* On an upright phone the first clinic comes before the finer choices. */
+        @media (max-width: 640px) and (orientation: portrait) {
+          .clinic-directory .page-header p { display: none; }
+          .clinic-directory .page-header h1 { margin-bottom: 0; }
+          .notice-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+          .notice-short { display: inline; }
+          .data-notice { margin-bottom: var(--sp-2); padding-block: var(--sp-1); }
+          .filter-grid { display: flex; flex-wrap: wrap; }
+          /* Leaves the first line to the search and its button, never to a third field. */
+          .filter-grid label[for="clinic-search"] { flex: 1 1 calc(100% - 9.5rem); }
+          .filter-toggle {
+            display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--sp-1); min-height: var(--touch-target);
+            padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--card); white-space: nowrap; cursor: pointer;
+            border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; font-size: var(--text-xs); font-weight: 600;
+          }
+          .filter-toggle:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+          .filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+          /* Side by side only where the longest choice still fits; otherwise one per line. */
+          .filter-grid label:not([for="clinic-search"]) { flex: 1 1 9.5rem; }
+          .filter-grid:not(.open) label:not([for="clinic-search"]) { display: none; }
+          .filter-actions { flex: 1 0 100%; }
+        }
         @media (max-width: 360px) {
           .filter-actions { gap: var(--sp-1); }
           .filter-actions :global(.btn-base) { white-space: nowrap; font-size: var(--text-xs); }

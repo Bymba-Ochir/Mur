@@ -26,6 +26,8 @@ const nextConfig = {
     NEXT_PUBLIC_SENTRY_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_SENTRY_RELEASE || '',
   },
   images: {
+    // AVIF is about half the size of WebP for the same pet photo; older browsers still get WebP.
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       ...(hostedDatabase ? [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] : [
         { protocol: 'http', hostname: '127.0.0.1', port: '54321', pathname: '/storage/v1/object/public/**' },

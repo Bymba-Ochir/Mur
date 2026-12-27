@@ -22,7 +22,8 @@ const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-body', d
 // Unbounded-ийн Ө/Ү кирилл glyph хэт өвөрмөц харагддаг тул гарчигт
 // кирилл бүрэн дэмждэг, уншигдахуйц Montserrat ашиглана.
 const montserrat = Montserrat({ subsets: ['latin', 'cyrillic'], variable: '--font-display', display: 'swap' });
-const jetBrainsMono = JetBrains_Mono({ subsets: ['latin', 'cyrillic'], variable: '--font-mono', display: 'swap' });
+// Only small counters use this font, so it waits until one is on the page.
+const jetBrainsMono = JetBrains_Mono({ subsets: ['latin', 'cyrillic'], variable: '--font-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   ...siteBrandMetadata,

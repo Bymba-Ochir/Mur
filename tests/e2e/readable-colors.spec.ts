@@ -102,7 +102,7 @@ test('fields and outlined buttons have an edge that can be seen, and every contr
           return r * 0.2126 + g * 0.7152 + b * 0.0722;
         };
         const layers = (element: Element | null): string[] => element ? [...layers(element.parentElement), getComputedStyle(element).backgroundColor] : [];
-        const items = [...document.querySelectorAll<HTMLElement>('main :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select, textarea, .btn-base:is([data-variant="secondary"], [data-variant="ghost"]), .search-control, .message-field, .filter-toggle)')]
+        const items = [...document.querySelectorAll<HTMLElement>('main :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select, textarea, .btn-base:is([data-variant="secondary"], [data-variant="ghost"]), .search-control, .message-field, .filter-toggle, .upload-zone)')]
           .filter(item => item.checkVisibility() && item.getBoundingClientRect().width > 1 && parseFloat(getComputedStyle(item).borderTopWidth) > 0 && getComputedStyle(item).borderTopColor !== 'rgba(0, 0, 0, 0)');
         const faint = items.map(item => {
           const back = layers(item.parentElement);
@@ -180,6 +180,38 @@ test('the first listing starts in the upper part of a phone screen', async ({ pa
   await expect(card).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toBeVisible();
   expect((await card.boundingBox())!.y).toBeLessThan(340);
+});
+
+test('the first clinic starts in the upper part of a phone screen and the finer choices open in place', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { localStorage.setItem('mur-lang', 'mn'); localStorage.setItem('mur-analytics-consent', 'declined'); localStorage.setItem('mur-install-dismissed', '1'); });
+  await page.goto('/clinics');
+  const card = page.locator('.clinic-card').first();
+  await expect(card.locator('.opening')).toBeVisible();
+  expect((await card.boundingBox())!.y).toBeLessThan(370);
+  await expect(page.getByText('Очихын өмнө утсаар лавлаарай.', { exact: true })).toBeVisible();
+  const toggle = page.locator('.clinic-directory .filter-toggle');
+  await expect(page.locator('#clinic-district')).toBeHidden();
+  const search = page.locator('#clinic-search');
+  const before = await search.boundingBox();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  // Opening the choices adds lines below; the search field keeps its size.
+  expect((await search.boundingBox())!.width).toBeCloseTo(before!.width, 0);
+  await page.locator('#clinic-district').selectOption('Хан-Уул');
+  await expect(toggle).toContainText('(1)');
+  await expect(card.locator('.district')).toHaveText('Хан-Уул');
+  await toggle.click();
+  await expect(page.locator('#clinic-district')).toBeHidden();
+});
+
+test('the header tools share one height', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.nav-feedback .btn-base')).toBeVisible();
+  const heights = await page.locator('.navbar :is(.nav-link, .nav-tool-link, .lang-btn, .theme-btn, .nav-feedback .btn-base, .link-btn):visible').evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().height)));
+  expect(heights.length).toBeGreaterThan(8);
+  expect([...new Set(heights)]).toEqual([44]);
 });
 
 for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {

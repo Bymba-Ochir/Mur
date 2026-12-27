@@ -5,7 +5,7 @@ import { cache, Suspense } from 'react';
 import type { Metadata } from 'next';
 import { supabase } from '../../../lib/supabase';
 import PetDetailClient from './PetDetailClient';
-import FirstPhoto from './FirstPhoto';
+import FirstPhoto from '../../../components/FirstPhoto';
 import { getTurnstileConfig } from '../../../lib/turnstile';
 import { fetchServerListingPhotoUrls } from '../../../lib/serverPhotoRepository';
 import { pageMetadata, SITE_NAME, SITE_PREVIEW_IMAGE, SITE_URL } from '../../../lib/siteMetadata';

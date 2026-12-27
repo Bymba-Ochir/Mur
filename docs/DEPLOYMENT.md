@@ -33,6 +33,8 @@ local DB үүсгэж шалгана, production migration автоматаар 
 
 Админы устгах үйлдлийг deploy хийхээс өмнө [admin delete feedback](../supabase/migrations/20261103142500_admin_delete_feedback.sql) болон [feedback audit засвар](../supabase/migrations/20261103143000_fix_feedback_delete_audit.sql)-ыг энэ дарааллаар SQL Editor-д ажиллуул.
 
+Серверийн функцууд өгөгдлийн сантай нэг бүсэд, Сингапурт (`vercel.json`-ийн `regions: ["sin1"]`) ажиллана. Сангийн бүс өөрчлөгдвөл үүнийг дагуулж соль.
+
 Vercel дээр deploy commit, environment, build log-ийг тулгана. Өмнөх release checklist-ууд [архивт](archive/) бий.
 
 ## Интеграц

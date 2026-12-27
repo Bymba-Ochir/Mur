@@ -139,42 +139,42 @@ export default function PetCardView({
         }
         .badge, .similarity {
           position: absolute; z-index: 2; font-size: var(--text-xs); font-weight: 600;
-          padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-primary);
+          padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
         }
-        .badge { bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; }
+        .badge { bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: var(--sp-2); }
         .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
         .badge.lost::before { background: var(--alert); }
         .badge.found::before { background: var(--found-deep); }
         .similarity { top: 12px; right: 12px; max-width: 60%; text-align: end; }
-        .info { padding: 14px 15px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .info { padding: var(--sp-3) var(--sp-4); min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
         @media (max-width: 480px) {
-          .info { padding: 12px 14px; }
+          .info { padding: var(--sp-3); }
         }
         @media (min-width: 1025px) {
-          .info { padding: 16px 18px; gap: 3px; }
+          .info { padding: var(--sp-4); gap: var(--sp-1); }
         }
-        h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; margin-bottom: 2px; color: var(--text-primary); line-height: var(--lh-tight); }
+        h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--sp-1); color: var(--text-primary); line-height: var(--lh-tight); }
         @media (max-width: 480px) {
           h3 { font-size: var(--text-base); }
         }
         @media (min-width: 1025px) {
-          h3 { font-size: var(--text-xl); margin-bottom: 4px; }
+          h3 { font-size: var(--text-xl); margin-bottom: var(--sp-1); }
         }
-        p { font-size: var(--text-xs); color: var(--muted); margin: 3px 0; line-height: 1.4; }
+        p { font-size: var(--text-xs); color: var(--muted); margin: var(--sp-1) 0; line-height: 1.4; }
         @media (max-width: 480px) {
-          p { font-size: var(--text-xs); margin: 4px 0; }
+          p { font-size: var(--text-xs); margin: var(--sp-1) 0; }
         }
         @media (min-width: 1025px) {
-          p { font-size: var(--text-base); margin: 4px 0; line-height: 1.5; }
+          p { font-size: var(--text-base); margin: var(--sp-1) 0; line-height: 1.5; }
         }
         h3, p { overflow-wrap: anywhere; }
-        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-1); }
         .card-meta p { margin: 0; }
-        .place,.reward,.time { display:flex; align-items:center; gap:6px; }
+        .place,.reward,.time { display:flex; align-items:center; gap:var(--sp-2); }
         .place :global(svg),.reward :global(svg),.time :global(svg) { flex:0 0 auto; }
         .card-meta .reward {
-          padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; color: var(--text-primary);
+          padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 700; color: var(--text-primary);
           background: color-mix(in srgb, var(--warning) 30%, var(--surface-2));
         }
         .card-actions {
@@ -182,17 +182,17 @@ export default function PetCardView({
           margin-top: var(--sp-3);
         }
         .card-actions :global(.card-sighting) {
-          display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch-target);
-          padding: 6px 12px; color: var(--text-primary); background: var(--surface-2);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--touch-target);
+          padding: var(--sp-1) var(--sp-3); color: var(--text-primary); background: var(--surface-2);
           border: 1px solid var(--field-border); border-radius: var(--r-md);
           font-size: var(--text-base); font-weight: 600; text-decoration: none;
         }
         .card-actions :global(.card-sighting:hover) { background: var(--surface-3); }
         .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
-          display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--touch-target);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--touch-target);
           color: var(--field-label); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
-          background: var(--eyebrow-bg); border: 1px solid transparent; padding: 6px 12px; border-radius: var(--r-md);
+          background: var(--eyebrow-bg); border: 1px solid transparent; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-md);
           transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
         }
         .phone:hover { background: var(--primary); color: var(--text-on-accent); border-color: var(--primary); }

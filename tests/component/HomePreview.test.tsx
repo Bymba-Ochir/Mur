@@ -25,6 +25,16 @@ it('shows the newest listing instead of the example', async () => {
   expect(screen.queryByText(mn.hero_preview_label)).toBeNull();
 });
 
+it('shows the photo sent with the page until the listing arrives', async () => {
+  let arrive = (_: unknown) => {};
+  fetchLatestPet.mockReturnValue(new Promise(done => { arrive = done; }));
+  render(<LanguageProvider><HomePreview firstPhoto={<span data-testid="first-photo" />} /></LanguageProvider>);
+  expect(screen.getByTestId('first-photo')).toBeInTheDocument();
+  arrive(pet);
+  expect(await screen.findByRole('link', { name: 'Бамбар' })).toBeVisible();
+  expect(screen.queryByTestId('first-photo')).toBeNull();
+});
+
 it('names an unnamed found animal by its type', async () => {
   fetchLatestPet.mockResolvedValue({ ...pet, name: '', status: 'found', type: 'Муур' });
   show();

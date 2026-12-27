@@ -738,13 +738,13 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
   border-radius: var(--r-md);
   box-shadow: var(--shadow-md);
 }
-.navbar-wrap .nav-tools { display: flex; align-items: center; gap: 6px; }
+.navbar-wrap .nav-tools { display: flex; align-items: center; gap: var(--sp-1); }
 .navbar-wrap .nav-tool-link,
 .navbar-wrap .nav-tools :is(.lang-btn, .theme-btn) {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   padding: 0;
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
@@ -754,7 +754,7 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .nav-tool-link:hover,
 .navbar-wrap .nav-tool-link[aria-current='page'] { background: var(--surface-3); color: var(--primary); }
 .navbar-wrap .nav-feedback { --field-border: var(--border-subtle); flex: 0 0 auto; }
-.navbar-wrap .nav-feedback .btn-base { min-height: 40px; white-space: nowrap; }
+.navbar-wrap .nav-feedback .btn-base { height: var(--touch-target); white-space: nowrap; }
 .navbar-wrap .nav-report { position: relative; display: none; flex: 0 0 auto; }
 .navbar-wrap .nav-report-trigger {
   display: inline-flex;
@@ -774,8 +774,8 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .nav-report .nav-menu-list { left: auto; right: 0; width: max-content; max-width: min(300px, calc(100vw - 100px)); }
 .navbar-wrap .nav-right { display: flex; align-items: center; flex: 0 0 auto; }
 .navbar-wrap .nav-right > .link-btn {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: var(--touch-target);
+  padding: 0 var(--sp-3);
   color: var(--text-primary);
   background: var(--card);
   border: 1px solid var(--border-subtle);
@@ -816,9 +816,9 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 .navbar-wrap .user-pill {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 4px 6px;
+  gap: var(--sp-2);
+  min-height: var(--touch-target);
+  padding: var(--sp-1) var(--sp-2);
   color: var(--text-secondary);
   background: var(--surface-2);
   border: 1px solid var(--border-subtle);

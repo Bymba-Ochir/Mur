@@ -313,12 +313,12 @@ function AuthenticatedSittingForm() {
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
         }
         .upload-zone {
-          border: 1.5px dashed var(--line); border-radius: var(--r-md); padding: 28px 20px;
-          text-align: center; cursor: pointer; color: var(--muted); background: var(--overcast);
+          border: 1.5px dashed var(--field-label); border-radius: var(--r-md); padding: var(--sp-5); font-weight: 700;
+          text-align: center; cursor: pointer; color: var(--field-label); background: var(--eyebrow-bg);
           min-height: var(--touch-target); display: flex; align-items: center; justify-content: center;
         }
-        .upload-zone:hover { border-color: var(--accent); background: var(--eyebrow-bg); }
-        .upload-zone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .upload-zone:hover { background: color-mix(in srgb, var(--field-label) 14%, var(--card)); }
+        .upload-zone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .upload-zone :global(img) { width:100%;max-width:22rem;height:auto;max-height:16rem;object-fit:cover;border-radius:var(--r-sm); }
         .upload-status,.coordinates,.remove-photo{display:inline-flex;align-items:center;gap:var(--sp-2)}
         .sr-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

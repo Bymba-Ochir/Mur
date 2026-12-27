@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../lib/i18n';
 import { areaName } from '../lib/areaNames';
@@ -11,10 +11,10 @@ import { BrandMark } from './ui/BrandLogo';
 import Icon from './ui/icons';
 
 /**
- * The newest open listing. While it loads the box keeps its size; the made-up
+ * The newest open listing. While it loads the box keeps its size and shows the photo the server sent; the made-up
  * example is shown only when there is no listing or the request fails.
  */
-export default function HomePreview() {
+export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) {
   const { t, lang } = useLanguage();
   const [pet, setPet] = useState<LatestPet | null | undefined>(undefined);
 
@@ -34,7 +34,7 @@ export default function HomePreview() {
   return (
     <div className="hero-preview" aria-busy={pet === undefined}>
       {pet === undefined ? <>
-        <div className="preview-media skel-row" />
+        <div className="preview-media skel-row">{firstPhoto}</div>
         <div className="preview-details" />
       </> : pet ? <>
         <div className="preview-media">
@@ -89,6 +89,7 @@ export default function HomePreview() {
           overflow: hidden;
           background: var(--surface-3);
         }
+        .preview-media > :global(img) { object-fit: cover; }
         .preview-media > svg { display: block; width: 100%; height: 100%; }
         .map-green { fill: color-mix(in srgb, #6a946c 21%, var(--surface-3)); }
         .map-water { fill: none; stroke: color-mix(in srgb, #60a1c3 24%, var(--surface-3)); stroke-width: 22; }

@@ -27,6 +27,9 @@ test('English shows Latin district names and still filters by the stored name', 
   await expect(page.locator('.location-summary')).toHaveText('Khan-Uul');
 
   await page.goto('/clinics');
+  const more = page.locator('.clinic-directory .filter-toggle');
+  await expect(page.locator('.clinic-card .opening').first()).toBeVisible();
+  if (await more.isVisible()) await more.click();
   await page.locator('#clinic-district').selectOption('Хан-Уул');
   await expect(page.locator('.clinic-card .district').first()).toHaveText('Khan-Uul');
 });

@@ -481,12 +481,12 @@ function ReportForm({ status, userId }: { status: PetStatus; userId: string | nu
         input:hover, select:hover { border-color: var(--muted); }
         input:focus-visible, select:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
         input[aria-invalid='true'] { border-color: var(--alert); }
-        .upload-zone { width: 100%; font: inherit; display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: var(--sp-3); color: var(--muted); background: var(--overcast); border: 1.5px dashed var(--line); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+        .upload-zone { width: 100%; font: inherit; display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: var(--sp-3); color: var(--field-label); background: var(--eyebrow-bg); border: 1.5px dashed var(--field-label); border-radius: var(--r-md); text-align: center; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
         .upload-zone.processing { flex-direction: column; cursor: default; gap: var(--sp-2); }
-        button.upload-zone:hover { border-color: var(--border-strong); background: var(--surface-3); }
+        button.upload-zone:hover { background: color-mix(in srgb, var(--field-label) 14%, var(--card)); }
         .upload-zone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
         .upload-message { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); font-weight: 700; }
-        .upload-message small { color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
+        .upload-message small { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 400; }
         .selected-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; }
         .selected-photo { position: relative; min-height: 7.5rem; overflow: hidden; background: var(--surface-3); border-radius: var(--r-sm); }
         .selected-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

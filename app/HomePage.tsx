@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../lib/i18n';
 import HomePreview from '../components/HomePreview';
@@ -12,7 +13,7 @@ const services = [
   { href: '/assistant', icon: 'bot', title: 'services_assistant', description: 'services_assistant_desc' },
 ] as const;
 
-export default function Home() {
+export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
   const { t } = useLanguage();
 
   return (
@@ -46,7 +47,7 @@ export default function Home() {
           </div>
         </div>
 
-        <HomePreview />
+        <HomePreview firstPhoto={firstPhoto} />
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-heading">

@@ -153,7 +153,10 @@ for (const lang of ['mn', 'en']) {
       await page.evaluate(() => document.fonts.ready);
       expect(await cut()).toBeLessThanOrEqual(0);
       expect(await lines('.filter-actions .btn-base')).toEqual([1, 1, 1]);
-      // The chosen place and service are read in full.
+      // The chosen place and service are read in full once the finer choices are open.
+      await page.locator('.clinic-directory .filter-toggle').click();
+      await expect(page.locator('#clinic-service')).toBeVisible();
+      expect(await cut()).toBeLessThanOrEqual(0);
       for (const spare of await page.locator('.filter-grid select').evaluateAll(items => items.map(item => {
         const select = item as HTMLSelectElement, style = getComputedStyle(select), pen = document.createElement('canvas').getContext('2d')!;
         pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
