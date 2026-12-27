@@ -112,15 +112,23 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .clinic-more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--r-sm); }
         .clinic-more[aria-expanded='true'] svg { transform: rotate(180deg); }
         @media (max-width: 700px) {
-          .clinic-card { gap: var(--sp-2) var(--sp-3); padding: var(--sp-3); border-radius: var(--r-md); }
-          /* Name, open now, phone and map come first; the address and hours wait too. */
-          .clinic-facts { display: contents; }
-          .clinic-card:not(.expanded) .phone-extra { display: none; }
-          .phone-extra { order: 1; }
-          .extra { order: 2; }
-          .clinic-more { flex: 1 0 100%; margin: 0 0 calc(-1 * var(--sp-2)); padding: 0; border-top: 1px solid var(--line); }
-          .expanded .clinic-more { margin-bottom: 0; }
-          .clinic-facts > div { grid-template-columns: 4.75rem minmax(0, 1fr); }
+          .clinic-card { flex-flow: row wrap; align-items: flex-start; gap: var(--sp-3) var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); }
+          /* Name, open now, one number and one button to the rest: two clinics or more fit on a screen. */
+          .clinic-heading, .phone-extra, .extra { flex: 1 0 100%; min-width: 0; }
+          .clinic-facts, .clinic-actions { display: contents; }
+          /* Half a row each, so nothing else joins this row when the card opens. */
+          .phone-fact, .clinic-more { flex: 1 0 calc(50% - var(--sp-1)); min-width: 0; }
+          .phone-fact dt { display: none; }
+          .clinic-facts > .phone-fact { display: block; }
+          .phone-list a { flex: 1 1 100%; justify-content: center; }
+          .clinic-card:not(.expanded) .phone-extra,
+          .clinic-card:not(.expanded) .phone-list a:not(:first-child),
+          .clinic-card:not(.expanded) .clinic-actions > :global(*:not(.clinic-more)) { display: none; }
+          .clinic-more { margin: 0; padding: 0 var(--sp-1); border: 1px solid var(--field-border); border-radius: var(--r-md); }
+          .clinic-actions > :global(*:not(.clinic-more)) { order: 1; }
+          .phone-extra { order: 2; }
+          .extra { order: 3; }
+          .clinic-facts > .phone-extra { grid-template-columns: 4.75rem minmax(0, 1fr); }
           .clinic-actions :global(.btn-base) { flex: 1 1 8rem; padding-inline: var(--sp-2); }
           .clinic-source summary { min-height: var(--touch-target); }
           .clinic-source li > a { min-height: var(--touch-target); }

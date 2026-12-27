@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useLanguage } from '../lib/i18n';
+import AuthWait from './ui/AuthWait';
 import LoginPanel from './ui/LoginPanel';
 
 type AuthRequiredProps = {
@@ -39,15 +40,17 @@ export default function AuthRequired({
   const resolvedTitle = title ?? (lang === 'mn' ? 'Зар оруулахын тулд нэвтэрнэ үү' : 'Sign in to create a listing');
   const resolvedLoadingLabel = loadingLabel ?? t('detail_loading');
 
-  if (loading) {
+  const signIn = <LoginPanel heading="h2" title={resolvedTitle} description={description} icon={icon} details={details} loginLabel={loginLabel} />;
+
+  if (loading || !user) {
     return (
-      <div className="state-panel" role="status" aria-busy="true">
-        <span>{resolvedLoadingLabel}</span>
-      </div>
+      <AuthWait loading={loading} guest={signIn} outline={(
+        <div className="state-panel" role="status" aria-busy="true">
+          <span>{resolvedLoadingLabel}</span>
+        </div>
+      )} />
     );
   }
 
-  if (user) return children;
-
-  return <LoginPanel heading="h2" title={resolvedTitle} description={description} icon={icon} details={details} loginLabel={loginLabel} />;
+  return children;
 }

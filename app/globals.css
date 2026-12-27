@@ -838,6 +838,8 @@ body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
 }
 .navbar-wrap .user-pill:hover { background: var(--surface-3); }
 .navbar-wrap .user-email { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Beside the page links there is room for the picture only; the menu it opens starts with the address. */
+@media (min-width: 1041px) { .navbar-wrap .user-email { display: none; } }
 .navbar-wrap .user-chevron { margin-right: 4px; color: var(--text-secondary); }
 .navbar-wrap .user-chevron.open { transform: rotate(180deg); }
 .navbar-wrap .notification-badge {
@@ -1206,3 +1208,8 @@ details[open] > summary::after { transform: rotate(180deg); }
 .leaflet-control-attribution a { color: var(--field-label); }
 /* The tiles exist only in light colours. Turning them over keeps roads and names readable without the glare. */
 [data-theme="dark"] .leaflet-tile-pane { filter: invert(.92) hue-rotate(180deg) brightness(1.1) saturate(.7); }
+
+/* ---------- Account pages before the account is known (components/ui/AuthWait.tsx) ---------- */
+.auth-outline { display: contents; }
+.auth-guest, [data-guest] .auth-outline { display: none; }
+[data-guest] .auth-guest { display: contents; }

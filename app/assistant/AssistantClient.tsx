@@ -16,7 +16,7 @@ export default function AssistantClient({ embedded = false }: { embedded?: boole
   const [input, setInput] = useState(''); const [thinking, setThinking] = useState(false); const [petType, setPetType] = useState<'Нохой' | 'Муур' | ''>(''); const [petAge, setPetAge] = useState(''); const [contextOpen, setContextOpen] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, 'up' | 'down'>>({}); const [sendError, setSendError] = useState(''); const [failedQuestion, setFailedQuestion] = useState('');
   const conversationRef = useRef<HTMLElement>(null); const inputRef = useRef<HTMLTextAreaElement>(null); const msgIdRef = useRef(0);
-  const suggestions = [t('assistant_suggestion_food'), t('assistant_suggestion_vaccine'), t('assistant_suggestion_care')];
+  const suggestions = [t('assistant_suggestion_food'), t('assistant_suggestion_vaccine'), t('assistant_suggestion_care'), t('assistant_suggestion_chocolate'), t('assistant_suggestion_diarrhea'), t('assistant_suggestion_ticks')];
 
   useEffect(() => {
     const conversation = conversationRef.current;
@@ -190,6 +190,11 @@ export default function AssistantClient({ embedded = false }: { embedded?: boole
         .starting .conversation { flex: 0 1 auto; }
         /* The question field fits above the fold here, so the examples are never cut. */
         @media (min-width: 701px) and (min-height: 660px) { .assistant-page.embedded.starting { max-height: none; } }
+        /* A tall computer screen has room for more examples; the first three fit everywhere. */
+        @media (max-width: 700px), (max-height: 799px) { .suggestions button:nth-child(n + 4) { display: none; } }
+        @media (min-width: 701px) and (min-height: 800px) { .suggestions > div { display: grid; grid-template-columns: 1fr 1fr; } }
+        /* The page title already says who answers, so the examples take the room of the greeting. */
+        @media (max-width: 480px) and (max-height: 640px) { .starting .message { display: none; } .starting .suggestions { padding-top: 0; } .suggestions > div { gap: var(--sp-1); } .suggestions button { width: 100%; padding-block: var(--sp-1); line-height: 1.4; } }
         .assistant-page.embedded.context-open { height: auto; max-height: none; }
         .context-open .conversation { flex: 0 0 auto; max-height: 20rem; }
         /* A touch keyboard has no Shift + Enter. */

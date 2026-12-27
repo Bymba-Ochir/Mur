@@ -2,7 +2,8 @@ import { describe,it,expect,vi,beforeEach,afterEach } from 'vitest';
 import { render,screen,fireEvent,waitFor,act,within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 const mocks = vi.hoisted(() => ({ user: { id: 'test', email: 'test@example.com' } as { id:string;email:string } | null, admin: vi.fn(), count: vi.fn() }));
-vi.mock('next/navigation',()=>({usePathname:()=>'/'}));
+const route = vi.hoisted(() => ({ path: '/', search: '' }));
+vi.mock('next/navigation',()=>({usePathname:()=>route.path,useSearchParams:()=>new URLSearchParams(route.search)}));
 vi.mock('../../lib/useAuth',()=>({useAuth:()=>({user:mocks.user,logout:vi.fn()})}));
 vi.mock('../../lib/adminService',()=>({isAdmin:mocks.admin}));
 vi.mock('../../lib/workflowService',()=>({unreadNotificationCount:mocks.count,subscribeToNotifications:()=>()=>{}}));
@@ -131,4 +132,15 @@ it('lists both report forms and the way to report a sighting in the header and c
   found.addEventListener('click', event => event.preventDefault());
   fireEvent.click(found);
   expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+it.each([
+  ['?status=lost&seen=1', 'Амьтан харсан'],
+  ['?status=lost', 'Бүх зар'],
+])('marks one listing link as current for %s', (search, name) => {
+  Object.assign(route, { path: '/listings', search });
+  try {
+    const { container } = render(<Navbar />, { wrapper: Providers });
+    expect([...container.querySelectorAll('.nav-links a[aria-current="page"]')].map(link => link.textContent)).toEqual([name]);
+  } finally { Object.assign(route, { path: '/', search: '' }); }
 });

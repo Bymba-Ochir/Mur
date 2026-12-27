@@ -371,6 +371,8 @@ test('clinic appointment requests explain telephone confirmation before sign-in'
   });
   await page.goto('/clinics');
 
+  // A phone card keeps the request and the map behind «Дэлгэрэнгүй».
+  await page.locator('.clinic-more').first().click();
   const request = page.getByRole('button', { name: 'Цаг хүсэх', exact: true }).first();
   const confirmation = 'МӨР хүсэлтийг бүртгэнэ. Эмнэлэг рүү залгаж өдөр, цагаа баталгаажуулна уу.';
   // The page says it once above the list; every request button points to it.
@@ -396,6 +398,7 @@ for (const { width, height } of [
       localStorage.setItem('mur-install-dismissed', '1');
     });
     await page.goto('/clinics');
+    if (width <= 700) await page.locator('.clinic-more').first().click();
     const trigger = page.getByRole('button', { name: /^Газрын зураг: / }).first();
     const name = await trigger.locator('xpath=ancestor::article').getByRole('heading').innerText();
     const clinic = page.getByRole('article', { name, exact: true });

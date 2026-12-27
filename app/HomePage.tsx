@@ -55,7 +55,7 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
         {([
           { question: 'home_faq_lost_question', answer: 'home_faq_lost_answer', link: 'home_faq_lost_link', href: '/report-lost' },
           { question: 'home_faq_found_question', answer: 'home_faq_found_answer', link: 'home_faq_found_link', href: '/report-found' },
-          { question: 'home_faq_seen_question', answer: 'home_faq_seen_answer', link: 'home_faq_seen_link', href: '/listings' },
+          { question: 'home_faq_seen_question', answer: 'home_faq_seen_answer', link: 'home_faq_seen_link', href: '/listings?status=lost&seen=1' },
         ] as const).map(({ question, answer, link, href }) => (
           <details key={question}>
             <summary>{t(question)}</summary>

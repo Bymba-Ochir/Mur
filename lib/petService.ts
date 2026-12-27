@@ -189,7 +189,7 @@ export async function fetchLatestPet(): Promise<LatestPet | null> {
  * Анхдагчаар "Олдлоо" гэж хаагдсан (resolved=true) бичлэгийг харуулахгүй.
  */
 export async function fetchPets(filters: PetFilters = {}): Promise<{ pets: Pet[]; hasMore: boolean }> {
-  const { status, district, type, search, includeResolved = false, page = 0 } = filters;
+  const { status, district, type, search, includeResolved = false, page = 0, pageSize = DEFAULT_PAGE_SIZE } = filters;
   let q = supabase.from(TABLE).select('*').eq('is_hidden', false).is('archived_at', null).order('created_at', { ascending: false });
   if (status) q = q.eq('status', status);
   if (district) q = q.eq('district', district);
@@ -198,7 +198,7 @@ export async function fetchPets(filters: PetFilters = {}): Promise<{ pets: Pet[]
   const term = petSearchTerm(search);
   if (term) q = q.or(PET_SEARCH_FIELDS.map(field => `${field}.ilike.%${term}%`).join(','));
 
-  const window = pageWindow(page, DEFAULT_PAGE_SIZE);
+  const window = pageWindow(page, pageSize);
   q = q.range(window.from, window.to);
 
   const { data, error } = await q;

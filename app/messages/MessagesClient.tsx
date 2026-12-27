@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../lib/utils';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/icons';
 import EmptyState from '../../components/ui/EmptyState';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 
 type HubTab = 'messages' | 'assistant';
@@ -92,6 +93,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
 
   const unreadTotal = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0);
   const petTypeLabel = (type: PetType) => type === 'Нохой' ? t('type_dog') : type === 'Муур' ? t('type_cat') : t('type_other');
+  const signIn = <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="ghost">{t('messages_browse_action')}</Button></LoginPanel>;
 
   return (
     <div className={`messages-page page-shell page-shell--narrow${tab === 'assistant' ? ' assistant-active' : ''}`}>
@@ -115,9 +117,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
       </section>
       {tab === 'messages' && (
         <section id="messages-panel" role="tabpanel" aria-labelledby="messages-tab" className="messages-panel">
-          {authLoading ? <ConversationSkeleton label={t('messages_loading')} /> : !user ? (
-            <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="ghost">{t('messages_browse_action')}</Button></LoginPanel>
-          ) : loading ? <ConversationSkeleton label={t('messages_loading')} /> : error ? (
+          {authLoading || !user ? <AuthWait loading={authLoading} outline={<ConversationSkeleton label={t('messages_loading')} />} guest={signIn} /> : loading ? <ConversationSkeleton label={t('messages_loading')} /> : error ? (
             <div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('messages_load_error')}</h2><p>{error}</p><Button variant="secondary" onClick={retryLoad}><Icon name="arrowRight" size={17} />{t('messages_retry')}</Button></div>
           ) : conversations.length === 0 ? (
             <EmptyState icon={<Icon name="message" size={30} />} title={t('chat_none')} description={t('chat_none_desc')}><Button as="link" href="/listings" variant="secondary">{t('messages_browse_action')}</Button></EmptyState>

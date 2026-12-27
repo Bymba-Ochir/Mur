@@ -1,8 +1,8 @@
 'use client';
 import { useSyncExternalStore } from 'react';
-import { listingFilterPath, parseListingFilters } from './listingFilters';
+import { isSeenVisit, listingFilterPath, parseListingFilters } from './listingFilters';
 
-export { listingFilterPath, parseListingFilters };
+export { isSeenVisit, listingFilterPath, parseListingFilters };
 const EVENT = 'mur:listing-filters';
 function subscribe(callback: () => void) {
   window.addEventListener('popstate', callback);

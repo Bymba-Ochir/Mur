@@ -35,13 +35,13 @@ test.describe('Үндсэн навигаци', () => {
     await expect(page.getByRole('radio', { name: 'Нохой' })).toBeVisible();
   });
 
-  test('Navbar-аар "Зар үзэх" хуудас руу шилжинэ', async ({ page, isMobile }) => {
+  test('Navbar-аар "Бүх зар" хуудас руу шилжинэ', async ({ page, isMobile }) => {
     await page.goto('/');
     if (isMobile) {
       await page.locator('.mobile-menu-btn').click();
       await page.locator('.mobile-nav').waitFor({ state: 'visible' });
     }
-    await page.getByRole('link', { name: 'Зар үзэх', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Бүх зар', exact: true }).first().click();
     await expect(page).toHaveURL(/listings/);
   });
 

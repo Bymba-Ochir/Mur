@@ -49,8 +49,11 @@ for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { 
 
     await page.getByText('Амьтны мэдээлэл', { exact: true }).click();
     await expect(page.getByLabel('Амьтны нас')).toBeVisible();
-    const [panel, hint] = [await page.locator('.assistant-page').boundingBox(), await page.locator('.context-hint').boundingBox()];
-    expect(hint!.y + hint!.height).toBeLessThanOrEqual(panel!.y + panel!.height);
+    // The browser reports the opened part a moment later, and the panel grows with it.
+    await expect.poll(async () => {
+      const [panel, hint] = [(await page.locator('.assistant-page').boundingBox())!, (await page.locator('.context-hint').boundingBox())!];
+      return hint.y + hint.height - panel.y - panel.height;
+    }).toBeLessThanOrEqual(0);
   });
 }
 

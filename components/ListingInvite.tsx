@@ -2,16 +2,16 @@
 import Button from './ui/Button';
 import { useLanguage } from '../lib/i18n';
 
-/** Fills the empty columns beside one or two listings with the next step for someone who did not find their pet. */
-export default function ListingInvite({ beside }: { beside: number }) {
+/** The next step for someone who did not find their pet here, or (`seen`) the animal they saw. */
+export default function ListingInvite({ beside, seen = false }: { beside: number; seen?: boolean }) {
   const { t } = useLanguage();
   return (
-    <aside className={`invite beside-${beside}`} aria-labelledby="listing-invite-title">
-      <h2 id="listing-invite-title">{t('listings_invite_title')}</h2>
-      <p>{t('listings_invite_desc')}</p>
+    <aside className={`invite beside-${beside}${seen ? ' seen' : ''}`} aria-labelledby="listing-invite-title">
+      <h2 id="listing-invite-title">{t(seen ? 'listings_seen_invite_title' : 'listings_invite_title')}</h2>
+      <p>{t(seen ? 'listings_seen_invite_desc' : 'listings_invite_desc')}</p>
       <div className="invite-actions">
-        <Button as="link" href="/report-lost" variant="primary">{t('nav_report_lost')}</Button>
-        <Button as="link" href="/report-found" variant="secondary">{t('nav_report_found')}</Button>
+        {!seen && <Button as="link" href="/report-lost" variant="primary">{t('nav_report_lost')}</Button>}
+        <Button as="link" href="/report-found" variant={seen ? 'primary' : 'secondary'}>{t('nav_report_found')}</Button>
       </div>
       <style jsx>{`
         .invite {
@@ -28,6 +28,10 @@ export default function ListingInvite({ beside }: { beside: number }) {
           .beside-2 { display: none; }
         }
         @media (max-width: 600px) { .invite { display: none; } }
+        /* Always offered here: a sighting has no other place when its listing is missing. */
+        .invite.seen { display: flex; }
+        .seen:not(.beside-1, .beside-2) { grid-column: 1 / -1; }
+        @media (max-width: 900px) { .seen.beside-2 { grid-column: 1 / -1; } }
       `}</style>
     </aside>
   );

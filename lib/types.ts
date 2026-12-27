@@ -63,6 +63,8 @@ export interface PetFilters {
   search?: string;
   includeResolved?: boolean;
   page?: number;
+  /** Rows in one page; the listings page keeps the usual number. */
+  pageSize?: number;
 }
 
 export interface UpdatePetFields {

@@ -5,6 +5,7 @@ import { useLanguage } from '../lib/i18n';
 import { areaName } from '../lib/areaNames';
 import { fetchLatestPet, type LatestPet } from '../lib/petService';
 import { relativeTime } from '../lib/relativeTime';
+import { SIGHTING_FORM_HASH } from '../lib/sightingPresentation';
 import PetIcon from './PetIcon';
 import PetImageGallery from './PetImageGallery';
 import { BrandMark } from './ui/BrandLogo';
@@ -41,14 +42,19 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
           {pet.photoURL
             ? <PetImageGallery href={href} linkLabel={`${t('listings_card_detail')}: ${name}`} images={[pet.photoURL]} alt={`${typeLabel}, ${pet.color}`} />
             : <span className="preview-placeholder" aria-hidden="true"><PetIcon type={pet.type} size={72} /></span>}
-          <span className="preview-label">{t('hero_latest_label')}</span>
+          <span className={`preview-status ${pet.status}`}>{t(pet.status === 'lost' ? 'nav_lost' : 'nav_found')} · {typeLabel}</span>
         </div>
         <div className="preview-details">
+          <p className="preview-latest"><strong>{t('hero_latest_label')}</strong><span>{relativeTime(pet.createdAt, lang)}</span></p>
           <div className="preview-main">
-            <p className="preview-title"><Link href={href} prefetch={false}><span>{name}</span><Icon name="arrowRight" size={16} /></Link></p>
-            <p className="preview-breed">{t(pet.status === 'lost' ? 'nav_lost' : 'nav_found')} · {typeLabel}{pet.color && `, ${pet.color}`}</p>
+            <p className="preview-title"><Link href={href} prefetch={false}><span>{name}</span></Link></p>
+            {pet.color && <p className="preview-look">{pet.color}</p>}
           </div>
-          <p className="preview-location"><Icon name="pin" size={16} />{areaName(pet.district, lang)} · {relativeTime(pet.createdAt, lang)}</p>
+          <p className="preview-location"><Icon name="pin" size={16} />{areaName(pet.district, lang)}</p>
+          <div className="preview-actions">
+            {pet.status === 'lost' && <Link href={href + SIGHTING_FORM_HASH} prefetch={false} className="preview-seen" aria-label={`${t('sightings_title')}: ${name}`}><Icon name="eye" size={18} />{t('sightings_title')}</Link>}
+            <Link href={href} prefetch={false} aria-label={`${t('listings_card_detail')}: ${name}`}>{t('hero_latest_open')}<Icon name="arrowRight" size={16} /></Link>
+          </div>
         </div>
       </> : <>
         <div className="preview-media">
@@ -85,7 +91,7 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
         }
         .preview-media {
           position: relative;
-          height: clamp(168px, 22vw, 264px);
+          height: clamp(200px, 22vw, 300px);
           overflow: hidden;
           background: var(--surface-3);
         }
@@ -113,6 +119,13 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
           font-size: var(--text-base);
           font-weight: 600;
         }
+        .preview-status {
+          position: absolute; z-index: 3; bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: var(--sp-2);
+          padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-subtle); border-radius: var(--r-sm);
+          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600;
+        }
+        .preview-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--found-deep); }
+        .preview-status.lost::before { background: var(--alert); }
         .map-sighting {
           position: absolute;
           top: 65%;
@@ -169,22 +182,38 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
           display: grid;
           align-content: center;
           gap: 8px;
-          min-height: 108px;
+          min-height: 228px;
           padding: 16px 20px;
         }
         .preview-main { min-width: 0; }
         .preview-title, .preview-breed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .preview-title { font-size: var(--text-base); font-weight: 600; }
-        .preview-title :global(a) { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; color: inherit; }
+        .preview-title { font-size: var(--text-xl); font-weight: 700; line-height: 1.4; }
+        .preview-latest { display: flex; flex-wrap: wrap; gap: 0 var(--sp-1); color: var(--text-secondary); font-size: var(--text-xs); }
+        .preview-latest strong { color: var(--home-link); font-weight: 600; }
+        .preview-latest span::before { content: '· '; }
+        .preview-look {
+          display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+          color: var(--text-secondary); font-size: var(--text-base); line-height: 1.5;
+        }
+        .preview-title :global(a) { display: inline-flex; align-items: center; max-width: 100%; color: inherit; }
         .preview-title :global(a span) { overflow: hidden; text-overflow: ellipsis; }
         .preview-title :global(a:hover) { color: var(--home-link); }
-        .preview-title :global(svg) { flex: none; color: var(--home-link); }
         .preview-title :global(a:focus-visible) { outline: 2px solid var(--home-link); outline-offset: -2px; }
-        .preview-breed, .preview-location { font-size: var(--text-xs); color: var(--text-secondary); }
+        .preview-breed, .preview-location { font-size: var(--text-base); color: var(--text-secondary); }
         .preview-location { display: flex; align-items: center; gap: 8px; }
         .preview-location :global(svg) { flex: none; color: var(--home-link); }
+        .preview-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--sp-2); }
+        .preview-actions :global(a) {
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--touch-target);
+          padding: var(--sp-1) var(--sp-2); border: 1px solid var(--field-border); border-radius: var(--r-md);
+          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600;
+        }
+        .preview-actions :global(a:hover) { background: var(--surface-3); }
+        .preview-actions :global(a:focus-visible) { outline: 2px solid var(--home-link); outline-offset: 2px; }
+        .preview-actions :global(svg) { flex: none; }
+        @media (max-width: 380px) { .preview-actions :global(a:last-child svg) { display: none; } }
         @media (max-width: 860px) { .hero-preview { width: 100%; } }
-        @media (max-width: 480px) { .preview-details { min-height: 100px; padding: 12px 16px; } }
+        @media (max-width: 480px) { .preview-details { min-height: 220px; padding: 12px 16px; } }
       `}</style>
     </div>
   );

@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { Suspense, useEffect, useState, useRef } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { isSeenVisit } from '../lib/listingFilters';
 import { useAuth } from '../lib/useAuth';
 import { isAdmin } from '../lib/adminService';
 import ThemeToggle from './ThemeToggle';
@@ -20,6 +22,16 @@ function truncateEmail(email: string): string {
   const [local] = email.split('@');
   if (!local) return email;
   return local.length > 10 ? `${local.slice(0, 9)}…` : local;
+}
+
+const SEEN_HREF = '/listings?status=lost&seen=1';
+
+/** Both listing links open one page; only the address says which of them is current. */
+function SeenVisit({ children }: { children: (seen: boolean) => ReactNode }) {
+  return children(isSeenVisit(useSearchParams().toString()));
+}
+function withSeenVisit(children: (seen: boolean) => ReactNode) {
+  return <Suspense fallback={children(false)}><SeenVisit>{children}</SeenVisit></Suspense>;
 }
 
 export default function Navbar() {
@@ -173,12 +185,16 @@ export default function Navbar() {
   }, []);
 
   const handleMobileLinkClick = () => { setShowMobileMenu(false); };
-  const isActiveRoute = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+  const isActiveRoute = (href: string, seen = false) => {
+    if (href === SEEN_HREF) return seen && pathname === '/listings';
+    if (seen && href === '/listings') return pathname !== href && pathname.startsWith(`${href}/`);
+    return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+  };
 
   interface UserMenuItem { href?: string; label: string; isLink: boolean; danger?: boolean; onClick?: () => void; icon?: IconName; }
 
   // The same path as the third button on the home page.
-  const seenLink: NavLinkItem = { href: '/listings?status=lost&seen=1', label: t('nav_report_seen'), icon: 'eye' };
+  const seenLink: NavLinkItem = { href: SEEN_HREF, label: t('nav_report_seen'), icon: 'eye' };
   const primaryLinks: NavLinkItem[] = [
     { href: '/report-lost', label: t('nav_report_lost'), icon: 'pin' },
     { href: '/report-found', label: t('nav_report_found'), icon: 'paw' },
@@ -220,16 +236,16 @@ export default function Navbar() {
 
         {/* Desktop: text nav links */}
         <nav className="nav-links" aria-label={t('nav_primary_label')}>
-          {primaryLinks.map((link) => (
+          {withSeenVisit((seen) => primaryLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`nav-link${link === seenLink ? ' nav-link--wide' : ''}${isActiveRoute(link.href) ? ' active' : ''}`}
-              aria-current={isActiveRoute(link.href) ? 'page' : undefined}
+              className={`nav-link${link === seenLink ? ' nav-link--wide' : ''}${isActiveRoute(link.href, seen) ? ' active' : ''}`}
+              aria-current={isActiveRoute(link.href, seen) ? 'page' : undefined}
             >
               {link.label}
             </Link>
-          ))}
+          )))}
           <NavMenu
             id="nav-services"
             className="services-nav"
@@ -372,18 +388,18 @@ export default function Navbar() {
                 </div>
               )}
               <nav className="mobile-nav" aria-label={t('nav_mobile_label')}>
-                {mobileLinks.map((link) => (
+                {withSeenVisit((seen) => mobileLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`mobile-nav-link${isActiveRoute(link.href) ? ' active' : ''}`}
-                    aria-current={isActiveRoute(link.href) ? 'page' : undefined}
+                    className={`mobile-nav-link${isActiveRoute(link.href, seen) ? ' active' : ''}`}
+                    aria-current={isActiveRoute(link.href, seen) ? 'page' : undefined}
                     onClick={handleMobileLinkClick}
                   >
                     {link.icon && <Icon name={link.icon} size={18} aria-hidden="true" />}
                     {link.label}
                   </Link>
-                ))}
+                )))}
               </nav>
               <div className="mobile-menu-actions">
                 <div className="mobile-menu-row">

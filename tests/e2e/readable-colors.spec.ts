@@ -95,6 +95,7 @@ test('fields and outlined buttons have an edge that can be seen, and every contr
     ]) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      if (path === '/clinics') await page.locator('.clinic-more').first().click();
       await expect(page.locator(ready).first()).toBeVisible();
       const { checked, faint, lost } = await page.evaluate(async () => {
         await Promise.all(document.getAnimations().filter(item => item.effect?.getComputedTiming().iterations !== Infinity).map(item => item.finished.catch(() => undefined)));

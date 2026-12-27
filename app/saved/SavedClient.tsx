@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 import PetCard from '../../components/PetCard';
 import { useToast } from '../../components/Toast';
@@ -132,8 +133,8 @@ function SavedContent() {
     }
   }
 
-  if (authLoading) return <div className="page-shell page-shell--narrow"><SavedSkeleton label={t('saved_loading')} /></div>;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('saved_login_title')} description={t('saved_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('saved_login_title')} description={t('saved_login_desc')} /></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<div className="page-shell page-shell--narrow"><SavedSkeleton label={t('saved_loading')} /></div>} guest={signIn} />;
 
   return <div className="page-shell saved-page">
     <header className="page-header saved-hero">

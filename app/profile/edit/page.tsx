@@ -9,6 +9,7 @@ import type { District } from '../../../lib/districts';
 import { getErrorMessage } from '../../../lib/utils';
 import { useToast } from '../../../components/Toast';
 import Button from '../../../components/ui/Button';
+import AuthWait from '../../../components/ui/AuthWait';
 import LoginPanel from '../../../components/ui/LoginPanel';
 import { BrandMark } from '../../../components/ui/BrandLogo';
 import Icon from '../../../components/ui/icons';
@@ -81,8 +82,9 @@ function ProfileEditContent() {
     finally { mutation.current = false; if (active.current) setAvatarBusy(false); }
   }
 
-  if (authLoading || (user && loading)) return <EditSkeleton label={t('profile_loading')} />;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('profile_edit_login_title')} description={t('profile_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('profile_edit_login_title')} description={t('profile_login_desc')} /></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<EditSkeleton label={t('profile_loading')} />} guest={signIn} />;
+  if (loading) return <EditSkeleton label={t('profile_loading')} />;
   if (loadError) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('profile_edit_load_error')}</h2><p>{loadError}</p><Button variant="secondary" onClick={() => { setLoading(true); setLoadError(''); setReloadKey((value) => value + 1); }}>{t('profile_retry')}</Button></div></div>;
 
   return <div className="profile-edit-page page-shell page-shell--narrow">

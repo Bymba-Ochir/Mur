@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 import { useToast } from '../../components/Toast';
 import Button from '../../components/ui/Button';
@@ -127,8 +128,9 @@ function SettingsContent() {
     } catch (reason) { if (active.current) { setDeleteError(getErrorMessage(reason)); setDeleting(false); } }
   }
 
-  if (authLoading || (user && profileLoading)) return <SettingsSkeleton label={t('settings_loading')} />;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('settings_login_title')} description={t('settings_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('settings_login_title')} description={t('settings_login_desc')} /></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<SettingsSkeleton label={t('settings_loading')} />} guest={signIn} />;
+  if (profileLoading) return <SettingsSkeleton label={t('settings_loading')} />;
   if (loadError) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h1>{t('settings_load_error')}</h1><p>{loadError}</p><Button variant="secondary" onClick={() => void loadProfile()}><Icon name="refresh" size={17} />{t('settings_retry')}</Button></div></div>;
 
   const preferenceRows: Array<{ key: keyof NotificationPreferences; icon: IconName; title: string; description: string }> = [

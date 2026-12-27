@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/ui/icons';
 import Modal from '../../components/ui/Modal';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 import PetHealthPanel from '../../components/PetHealthPanel';
 import MyPetRegistrationForm from '../../components/MyPetRegistrationForm';
@@ -89,13 +90,13 @@ export default function MyPetsPage() {
   const attentionCount = pets.filter((pet) => ['overdue', 'soon'].includes(vaccineStatus(pet.nextVaccineDate))).length;
   const selectedPet = pets.find((pet) => pet.id === selectedPetId) || null;
 
-  if (authLoading) return <MyPetsSkeleton label={t('mypets_loading')} />;
-  if (!user) return (
+  const signIn = (
     <div className="page-shell page-shell--narrow">
       <header className="page-header"><h1>{t('mypets_title')}</h1><p>{t('mypets_desc')}</p></header>
       <LoginPanel heading="h2" title={t('mypets_login_title')} description={t('mypets_login_desc')} />
     </div>
   );
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<MyPetsSkeleton label={t('mypets_loading')} />} guest={signIn} />;
 
   return <div className="my-pets-page page-shell page-shell--narrow">
     <header className="page-header"><h1>{t('mypets_title')}</h1><p>{t('mypets_desc')}</p></header>

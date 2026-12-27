@@ -59,6 +59,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 }
                 apply();
                 system.addEventListener('change', apply);
+                // No saved session and no sign-in on its way: account pages can show the sign-in message at once.
+                try {
+                  var signedIn = Object.keys(localStorage).some(function(key) { return /^sb-.+-auth-token$/.test(key); });
+                  if (!signedIn && !/[?&#](code|access_token)=/.test(location.href)) document.documentElement.setAttribute('data-guest', '');
+                } catch (e) {}
               })();
             `,
           }}

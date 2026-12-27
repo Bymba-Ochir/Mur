@@ -16,6 +16,11 @@ export function parseListingFilters(query: string) {
   };
 }
 
+/** `seen=1`: the visitor saw an animal and wants to tell its owner. */
+export function isSeenVisit(query: string) {
+  return new URLSearchParams(query).get('seen') === '1';
+}
+
 export function listingFilterPath(route: '/listings' | '/adoptions', query: string) {
   const parsed = parseListingFilters(query);
   const params = new URLSearchParams();
@@ -24,5 +29,6 @@ export function listingFilterPath(route: '/listings' | '/adoptions', query: stri
   if (parsed.district) params.set('district', parsed.district);
   if (parsed.gender && route === '/adoptions') params.set('gender', parsed.gender);
   if (parsed.search) params.set('q', parsed.search);
+  if (route === '/listings' && isSeenVisit(query)) params.set('seen', '1');
   return route + (params.size ? '?' + params.toString() : '');
 }

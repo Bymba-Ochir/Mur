@@ -21,7 +21,9 @@ it('shows the newest listing instead of the example', async () => {
   expect(screen.queryByText(mn.hero_preview_label)).toBeNull();
   expect(await screen.findByRole('link', { name: 'Бамбар' })).toHaveAttribute('href', '/pets/demo-id');
   expect(screen.getByText(mn.hero_latest_label)).toBeVisible();
-  expect(screen.getByText('Алдсан · Нохой, шаргал')).toBeVisible();
+  expect(screen.getByText('Алдсан · Нохой')).toBeVisible();
+  expect(screen.getByText('шаргал')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Би харсан: Бамбар' })).toHaveAttribute('href', '/pets/demo-id#sighting-form');
   expect(screen.queryByText(mn.hero_preview_label)).toBeNull();
 });
 
@@ -39,7 +41,9 @@ it('names an unnamed found animal by its type', async () => {
   fetchLatestPet.mockResolvedValue({ ...pet, name: '', status: 'found', type: 'Муур' });
   show();
   expect(await screen.findByRole('link', { name: 'Муур' })).toBeVisible();
-  expect(screen.getByText('Олдсон · Муур, шаргал')).toBeVisible();
+  expect(screen.getByText('Олдсон · Муур')).toBeVisible();
+  // Nobody is looking for sightings of an animal that is already safe.
+  expect(screen.queryByRole('link', { name: /Би харсан/ })).toBeNull();
 });
 
 it.each([

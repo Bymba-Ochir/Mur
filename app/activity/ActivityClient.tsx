@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/icons';
@@ -97,8 +98,8 @@ export default function ActivityClient() {
     }
   }
 
-  if (authLoading) return <div className="page-shell page-shell--detail"><ActivitySkeleton label={t('activity_loading')} /></div>;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('activity_login_title')} description={t('activity_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('activity_login_title')} description={t('activity_login_desc')} /></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<div className="page-shell page-shell--detail"><ActivitySkeleton label={t('activity_loading')} /></div>} guest={signIn} />;
 
   const allItems = [...applications, ...bookings];
   const pending = allItems.filter((item) => item.status === 'pending').length;

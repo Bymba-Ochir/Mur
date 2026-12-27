@@ -23,7 +23,7 @@ import { saveSearch } from '../../lib/listingService';
 import { useAuth } from '../../lib/useAuth';
 import { useToast } from '../../components/Toast';
 import Icon from '../../components/ui/icons';
-import { listingFilterPath, useListingFilters } from '../../lib/useListingFilters';
+import { isSeenVisit, listingFilterPath, useListingFilters } from '../../lib/useListingFilters';
 import type { FirstListings } from '../../lib/firstListings';
 import { rememberListingPosition, takeListingReturnPosition } from '../../lib/listingPosition';
 
@@ -143,6 +143,8 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
       ? [...photoResults.primary, ...photoResults.additional]
       : photoResults.primary
     : pets;
+  // Someone who came to report an animal they saw, not to look for their own.
+  const seen = isSeenVisit(query);
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'empty_no_posts_title');
   const resultCount = `${visiblePets.length} ${t(visiblePets.length === 1 ? 'results_count_one' : 'results_count')}`;
   const photoError = activeMatch?.phase === 'error' ? t('listings_match_error') : '';
@@ -331,11 +333,11 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
   return (
     <div onClickCapture={rememberCardPosition} className="page-shell">
       <div className="page-header">
-        <h1>{t('listings_title')}</h1>
-        <p className="listings-intro">{t('listings_desc')}</p>
+        <h1>{t(seen ? 'listings_seen_title' : 'listings_title')}</h1>
+        <p className="listings-intro">{t(seen ? 'listings_seen_desc' : 'listings_desc')}</p>
       </div>
 
-      {query.includes('seen=1') && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
+      {seen && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
 
       <section className="filters-panel content-panel" aria-labelledby="listings-filters-heading">
         <h2 id="listings-filters-heading" className="sr-only">{t('listings_filters_label')}</h2>
@@ -451,7 +453,10 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           </p>
           <div className="empty-actions">
             {hasFilters ? (
-              <Button variant="primary" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>
+              <>
+                <Button variant="primary" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>
+                {seen && <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>}
+              </>
             ) : (
               <>
                 <Button as="link" href="/report-lost" variant="primary">{t('nav_report_lost')}</Button>
@@ -464,9 +469,9 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         <>
           {!hasImageResults && <p className="result-count">{resultCount}</p>}
           {hasImageResults && <p className="match-review">{t('listings_match_review')}</p>}
-          <div className="listings-grid">
+          <div className={`listings-grid${seen ? ' listings-grid--seen' : ''}`}>
             {visiblePets.map((pet, index) => <PetCard key={pet.id} pet={pet} photoMatchLabel={photoMatchLabel(pet)} priority={index === 0} />)}
-            {!selectedPhoto && !currentPage?.hasMore && visiblePets.length < 3 && <ListingInvite beside={visiblePets.length} />}
+            {!selectedPhoto && (seen || (!currentPage?.hasMore && visiblePets.length < 3)) && <ListingInvite beside={visiblePets.length} seen={seen} />}
           </div>
           {currentPage?.hasMore && !(hasImageResults && (activeMatch?.phase === 'database' || activeMatch?.phase === 'same-photos')) && (
             <div className="load-more-wrap">
@@ -581,6 +586,9 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
           align-items: stretch; gap: var(--sp-5); margin-top: var(--sp-4);
         }
+        /* Reporting is the reason for this visit, so its button leads. */
+        .listings-grid.listings-grid--seen :global(.card-actions .card-sighting) { color: var(--text-on-accent); background: var(--primary-dark); border-color: var(--primary-dark); }
+        .listings-grid.listings-grid--seen :global(.card-actions .card-sighting:hover) { background: color-mix(in srgb, var(--primary-dark) 88%, #000); }
         @media (max-width: 980px) {
           .filters-panel .filter-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
           .filter-field--search { grid-column: span 4; }

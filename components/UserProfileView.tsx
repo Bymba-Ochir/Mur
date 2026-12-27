@@ -7,6 +7,7 @@ import type { ProfileStats, UserProfile } from '../lib/profileService';
 import { getErrorMessage } from '../lib/utils';
 import { useToast } from './Toast';
 import Button from './ui/Button';
+import AuthWait from './ui/AuthWait';
 import LoginPanel from './ui/LoginPanel';
 import { BrandMark } from './ui/BrandLogo';
 import Icon from './ui/icons';
@@ -76,8 +77,9 @@ export default function UserProfileView({ userId, own = false }: { userId?: stri
     finally { setActionBusy(false); }
   }
 
-  if ((authLoading && own) || (targetId && loading)) return <ProfileSkeleton label={t('profile_loading')} />;
-  if (own && !user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('profile_login_title')} description={t('profile_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('profile_login_title')} description={t('profile_login_desc')} /></div>;
+  if (own && (authLoading || !user)) return <AuthWait loading={authLoading} outline={<ProfileSkeleton label={t('profile_loading')} />} guest={signIn} />;
+  if (targetId && loading) return <ProfileSkeleton label={t('profile_loading')} />;
   if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('profile_load_error')}</h2><p>{error}</p><Button variant="secondary" onClick={retryLoad}>{t('profile_retry')}</Button></div></div>;
   if (!profile || !stats) return <ProfileSkeleton label={t('profile_loading')} />;
 

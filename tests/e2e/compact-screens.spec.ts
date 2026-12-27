@@ -18,7 +18,9 @@ test('a phone clinic card starts short and opens in place', async ({ page }) => 
   const card = page.locator('.clinic-card').filter({ has: page.locator('.opening.open') }).first();
   await expect(card.locator('.phone-list a').first()).toBeVisible();
   for (const hidden of ['.services', '.clinic-source']) await expect(card.locator(hidden)).toBeHidden();
-  expect((await card.boundingBox())!.height).toBeLessThan(400);
+  // One number and one button to the rest: more than two clinics fit on the screen.
+  for (const hidden of ['.clinic-actions .btn-base', '.phone-list a:nth-child(2)']) await expect(card.locator(hidden).first()).toBeHidden();
+  expect((await card.boundingBox())!.height).toBeLessThan(180);
 
   const more = card.getByRole('button', { name: 'Дэлгэрэнгүй' });
   await expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -31,6 +33,13 @@ test('a phone clinic card starts short and opens in place', async ({ page }) => 
   expect((await less.boundingBox())!.y).toBeCloseTo(before, 0);
   await expect(card.locator('.clinic-facts dd').first()).toBeVisible();
   await expect(card.locator('.services')).toBeVisible();
+  for (const shown of await card.locator('.clinic-actions .btn-base').all()) await expect(shown).toBeVisible();
+  // Every number and button keeps a full line of text and its half of the row.
+  for (const control of await card.locator('.phone-list a, .clinic-actions button, .clinic-actions > a').all()) {
+    const box = (await control.boundingBox())!;
+    expect(box.height).toBeLessThan(50);
+    expect(box.width).toBeGreaterThan(140);
+  }
   expect(await overflow(page)).toBeLessThanOrEqual(1);
   await less.click();
   await expect(card.locator('.services')).toBeHidden();
@@ -85,6 +94,7 @@ test('phone clinic buttons fit on one line and calling stands out', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/clinics');
   const card = page.locator('.clinic-card').first();
+  await card.locator('.clinic-more').click();
   for (const button of await card.locator('.clinic-actions .btn-base').all()) expect((await button.boundingBox())!.height).toBeLessThan(50);
   const background = (selector: string) => card.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await background('.phone-list a')).toBe('rgb(74, 61, 224)');

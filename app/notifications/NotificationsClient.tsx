@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AccountAlerts from '../../components/AccountAlerts';
+import AuthWait from '../../components/ui/AuthWait';
 import LoginPanel from '../../components/ui/LoginPanel';
 import { useToast } from '../../components/Toast';
 import Button from '../../components/ui/Button';
@@ -126,8 +127,8 @@ function NotificationsContent() {
     }
   }
 
-  if (authLoading) return <div className="page-shell page-shell--narrow"><NotificationSkeleton label={t('notifications_loading')} /></div>;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('notifications_login_title')} description={t('notifications_login_desc')} /></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('notifications_login_title')} description={t('notifications_login_desc')} /></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<div className="page-shell page-shell--narrow"><NotificationSkeleton label={t('notifications_loading')} /></div>} guest={signIn} />;
 
   const unread = unreadTotal;
   const visibleItems = items;

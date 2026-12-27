@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from '../../../components/ui/Button';
+import AuthWait from '../../../components/ui/AuthWait';
 import LoginPanel from '../../../components/ui/LoginPanel';
 import Icon from '../../../components/ui/icons';
 import { useAuth } from '../../../lib/useAuth';
@@ -234,8 +235,9 @@ function MessageThreadContent({ id }: { id: string }) {
   };
   const petTypeLabel = (type: PetType) => type === 'Нохой' ? t('type_dog') : type === 'Муур' ? t('type_cat') : t('type_other');
 
-  if (authLoading || (user && loading)) return <ThreadSkeleton label={t('detail_loading')} />;
-  if (!user) return <div className="page-shell page-shell--narrow"><LoginPanel title={t('thread_login_title')} description={t('thread_login_desc')}><Button as="link" href="/messages" variant="ghost"><Icon name="arrowLeft" size={17} />{t('thread_back')}</Button></LoginPanel></div>;
+  const signIn = <div className="page-shell page-shell--narrow"><LoginPanel title={t('thread_login_title')} description={t('thread_login_desc')}><Button as="link" href="/messages" variant="ghost"><Icon name="arrowLeft" size={17} />{t('thread_back')}</Button></LoginPanel></div>;
+  if (authLoading || !user) return <AuthWait loading={authLoading} outline={<ThreadSkeleton label={t('detail_loading')} />} guest={signIn} />;
+  if (loading) return <ThreadSkeleton label={t('detail_loading')} />;
   if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('thread_load_error')}</h2><p>{error}</p><div className="thread-error-actions"><Button variant="secondary" onClick={retryLoad}>{t('thread_retry')}</Button><Button as="link" href="/messages" variant="ghost">{t('thread_back')}</Button></div></div><style jsx>{`.thread-error-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2);margin-top:var(--sp-3)}`}</style></div>;
   if (!conv) return null;
 
