@@ -12,6 +12,7 @@ import type { District } from '../../lib/districts';
 import type { Adoption, AdoptionGender, PetType } from '../../lib/types';
 import EmptyState from '../../components/ui/EmptyState';
 import EmptyLinks from '../../components/ui/EmptyLinks';
+import HowItWorks from '../../components/ui/HowItWorks';
 import Icon from '../../components/ui/icons';
 import { getErrorMessage } from '../../lib/utils';
 
@@ -152,9 +153,16 @@ export default function AdoptionsPage({ startsEmpty = false }: { startsEmpty?: b
           <Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button>
         </div>
       ) : nothingPosted || adoptions.length === 0 ? (
+        <>
         <EmptyState icon={<Icon name="heart" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('adoptions_empty_desc')}>
           {hasFilters ? <Button variant="ghost" onClick={resetFilters}>{t('adoptions_clear_filters')}</Button> : <EmptyLinks />}
         </EmptyState>
+        {nothingPosted && <HowItWorks title={t('adoptions_how_title')} steps={[
+          { title: t('adoptions_how_1'), text: t('adoptions_how_1_text') },
+          { title: t('adoptions_how_2'), text: t('adoptions_how_2_text') },
+          { title: t('adoptions_how_3'), text: t('adoptions_how_3_text') },
+        ]} />}
+        </>
       ) : (
         <section aria-labelledby="adoption-results-title">
           <div className="results-heading"><h2 id="adoption-results-title">{t('adoptions_results_title')}</h2></div>

@@ -38,13 +38,13 @@ export default function PawTrail({ labels, current, ariaLabel }: { labels: strin
         .trail-node-row { position: relative; display: flex; justify-content: center; width: 100%; }
         .trail-line {
           position: absolute; inset-inline-end: 50%; top: 50%; transform: translateY(-50%);
-          width: 100%; height: 2px; background: var(--line); transition: background 0.25s ease;
+          width: 100%; height: 2px; background: var(--border-strong); transition: background 0.25s ease;
         }
         .trail-line.filled { background: var(--accent); }
         .paw {
           position: relative; z-index: 1; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          background: var(--card); border: 2px solid var(--line); color: var(--line);
+          background: var(--card); border: 2px solid var(--field-border); color: var(--field-border);
           transition: all 0.25s ease;
         }
         .paw.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }

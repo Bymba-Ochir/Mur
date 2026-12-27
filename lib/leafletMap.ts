@@ -20,6 +20,11 @@ export function mapMarkerIcon(leaflet: typeof import('leaflet'), variant: 'defau
   });
 }
 
+/** Stands for several pins that would cover each other at this zoom level. */
+export function mapGroupIcon(leaflet: typeof import('leaflet'), count: number) {
+  return leaflet.divIcon({ className: 'map-group', html: String(count), iconSize: [40, 40], iconAnchor: [20, 40] });
+}
+
 export type MapPopupDetails = {
   message: string;
   lines: readonly string[];

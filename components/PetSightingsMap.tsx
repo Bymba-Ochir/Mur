@@ -83,7 +83,7 @@ export default function PetSightingsMap({ lat, lng, sightings, focus, ownerPetId
       .map-legend span { width:10px; height:10px; border-radius:50%; flex:none; }
       .origin-dot { background:#625bf6; }
       .sighting-dot { background:#d5640c; }
-      .map-read-hint { margin:8px 0 0; color:var(--text-tertiary); font-size:var(--text-xs); line-height:1.5; }
+      .map-read-hint { margin:8px 0 0; color:var(--text-secondary); font-size:var(--text-xs); line-height:1.5; }
     `}</style>
   </>;
 }

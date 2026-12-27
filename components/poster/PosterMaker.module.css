@@ -9,7 +9,7 @@
 .editor label{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:var(--text-base);font-weight:600;color:#37334c}
 .editor input:not([hidden]),.editor textarea,.editor select{font:400 var(--text-lg)/1.38 'Segoe UI',Arial,sans-serif;border:1px solid var(--field-border);border-radius:var(--r-sm);padding:11px 12px;background:#fff;color:#211d39;min-width:0;width:100%;min-height:45px;accent-color:var(--brand-color)}
 .editor input[type=range]{padding:0}
-.editor input::placeholder{color:#817e92}
+.editor ::placeholder{color:var(--muted-text)}
 .editor button{background:white;color:#312a50;cursor:pointer;font:600 var(--text-base)/1.18 'Segoe UI',Arial,sans-serif;justify-content:center;min-height:44px;border:1px solid var(--edge);padding:9px 12px;border-radius:var(--r-sm);transition:background-color .16s}
 .editor button:disabled{opacity:.52;cursor:default}
 .editor button:not(:disabled):hover{background:#eae5ff;color:#3b289d}

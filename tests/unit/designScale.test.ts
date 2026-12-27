@@ -29,3 +29,9 @@ describe('one design scale', () => {
     expect(faint).toEqual([]);
   });
 });
+
+it('keeps the faint grey for icons and edges, not for words', () => {
+  const faint = sources.flatMap(({ name, css }) => [...css.matchAll(/\{[^{}]*[ ;{]color: ?var\(--text-tertiary\)[^{}]*\}/g)]
+    .filter(([rule]) => rule.includes('font-size')).map(() => name));
+  expect(faint).toEqual([]);
+});

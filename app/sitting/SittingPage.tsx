@@ -8,6 +8,7 @@ import SkeletonCard from '../../components/SkeletonCard';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import EmptyLinks from '../../components/ui/EmptyLinks';
+import HowItWorks from '../../components/ui/HowItWorks';
 import Icon from '../../components/ui/icons';
 import { DISTRICTS } from '../../lib/districts';
 import { getErrorMessage } from '../../lib/utils';
@@ -103,7 +104,12 @@ export default function SittingPage({ startsEmpty = false }: { startsEmpty?: boo
 
       {pending && !nothingPosted ? <section><div className="results-heading"><h2>{t('sitting_results_title')}</h2></div><div className="sitting-grid" aria-busy="true" aria-label={t('sitting_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div></section>
         : loadError ? <div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('sitting_load_error_title')}</h2><p>{loadError}</p><Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button></div>
-        : nothingPosted || listings.length === 0 ? <EmptyState icon={<Icon name="home" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('sitting_empty_desc')}>{hasFilters ? <Button variant="ghost" onClick={resetFilters}>{t('sitting_clear_filters')}</Button> : <EmptyLinks />}</EmptyState>
+        : nothingPosted || listings.length === 0 ? <><EmptyState icon={<Icon name="home" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('sitting_empty_desc')}>{hasFilters ? <Button variant="ghost" onClick={resetFilters}>{t('sitting_clear_filters')}</Button> : <EmptyLinks />}</EmptyState>
+        {nothingPosted && <HowItWorks title={t('sitting_how_title')} steps={[
+          { title: t('sitting_how_1'), text: t('sitting_how_1_text') },
+          { title: t('sitting_how_2'), text: t('sitting_how_2_text') },
+          { title: t('sitting_how_3'), text: t('sitting_how_3_text') },
+        ]} />}</>
         : <section aria-labelledby="sitting-results-title"><div className="results-heading"><h2 id="sitting-results-title">{t('sitting_results_title')}</h2></div><div className="sitting-grid">{listings.map((listing) => <SittingCard key={listing.id} listing={listing} />)}</div>{hasMore && <div className="load-more-row"><Button onClick={() => void load(page + 1)} disabled={loadingMore} variant="ghost" aria-busy={loadingMore}>{loadingMore ? t('loading_more') : t('load_more')}</Button></div>}</section>}
 
       <style jsx>{`
