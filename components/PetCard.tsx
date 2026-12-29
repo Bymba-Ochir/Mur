@@ -26,7 +26,7 @@ export default function PetCard({ pet, photoMatchLabel, priority }: { pet: Pet; 
   return (
     <PetCardView
       status={pet.status}
-      badgeLabel={pet.status === 'lost' ? t('listings_badge_lost') : t('listings_badge_found')}
+      badgeLabel={pet.status === 'lost' ? t('nav_lost') : t('nav_found')}
       name={pet.name}
       type={pet.type}
       typeLabel={typeLabel}

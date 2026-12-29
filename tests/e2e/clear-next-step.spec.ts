@@ -62,6 +62,24 @@ for (const [width, height] of [[1280, 620], [1024, 768], [390, 664], [320, 568]]
   });
 }
 
+test('every card names its kind the same way', async ({ page }) => {
+  await prepare(page);
+  await withPet(page);
+  for (const table of ['adoptions', 'sitting_listings']) await page.route(`**/rest/v1/${table}?*`, route => route.fulfill({ json: [{ ...row, pet_type: 'Нохой', price: 0, phone: '', phone_hidden: true }] }));
+  await page.route('**/rest/v1/adoption_photos?*', route => route.fulfill({ json: [] }));
+  const looks: string[] = [];
+  for (const [path, label] of [['/listings', 'Алдсан'], ['/adoptions', 'Үрчлүүлэх'], ['/sitting', 'Асрах']]) {
+    await page.goto(path);
+    const badge = page.locator('.thumb .badge').first();
+    await expect(badge).toHaveText(label);
+    looks.push(await badge.evaluate(element => {
+      const style = getComputedStyle(element);
+      return [style.color, style.backgroundColor, style.fontFamily, style.fontSize, style.fontWeight, style.borderRadius, style.textTransform].join(' | ');
+    }));
+  }
+  expect(new Set(looks).size, looks.join('\n')).toBe(1);
+});
+
 const accountPages = ['/messages', '/notifications', '/activity', '/my-pets', '/saved', '/settings', '/profile', '/profile/edit', '/adoptions/new', '/sitting/new'];
 
 test('account pages ask a visitor to sign in before the scripts arrive', async ({ page }) => {

@@ -20,7 +20,7 @@ export default function AdoptionCard({ adoption }: { adoption: Adoption }) {
 
   return (
     <AdoptionCardView
-      badgeLabel={t('nav_adoptions').toUpperCase()}
+      badgeLabel={t('nav_adoptions')}
       name={adoption.name}
       type={adoption.type}
       typeLabel={typeLabel}

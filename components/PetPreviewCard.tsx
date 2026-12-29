@@ -31,7 +31,7 @@ export default function PetPreviewCard({
       <p className="preview-label">{t('preview_label')}</p>
       <PetCardView
         status={status}
-        badgeLabel={status === 'lost' ? t('nav_lost').toUpperCase() : t('nav_found').toUpperCase()}
+        badgeLabel={status === 'lost' ? t('nav_lost') : t('nav_found')}
         name={name || (type ? '' : t('preview_pick_type'))}
         type={type || 'Бусад'}
         typeLabel={typeLabel}

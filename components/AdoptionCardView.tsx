@@ -48,7 +48,7 @@ export default function AdoptionCardView({
   return (
     <div className={`pet-card${staticClass}${interactive && detailHref ? ' listing-card--linked' : ''}`} {...containerProps}>
       <div className="thumb">
-        <span className="badge adopt">{badgeLabel}</span>
+        <span className="badge">{badgeLabel}</span>
         {imageNode ?? (
           <span className="emoji" aria-hidden="true"><PetIcon type={type} size={56} /></span>
         )}
@@ -115,8 +115,8 @@ export default function AdoptionCardView({
         }
         @media (min-width: 1025px) { .emoji { width: 96px; height: 96px; } }
         .badge {
-          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-family: var(--font-mono); font-size:var(--text-xs);
-          padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pill); font-weight: 700; letter-spacing: 0.03em;
+          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-size:var(--text-xs);
+          padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); font-weight: 600;
           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
           background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
@@ -124,7 +124,8 @@ export default function AdoptionCardView({
         }
         @media (max-width: 480px) { .badge { font-size:var(--text-xs); padding: var(--sp-1) var(--sp-3); bottom: 12px; left: 12px; } }
         @media (min-width: 1025px) { .badge { font-size:var(--text-xs); padding: var(--sp-1) var(--sp-3); bottom: 14px; left: 14px; } }
-        .badge.adopt { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+        .badge { display: inline-flex; align-items: center; gap: var(--sp-2); }
+        .badge::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
         .info { padding: var(--sp-3) var(--sp-4); flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); }
         @media (max-width: 480px) { .info { padding: var(--sp-3); } }
         @media (min-width: 1025px) { .info { padding: var(--sp-4); gap: var(--sp-1); } }

@@ -58,9 +58,9 @@ describe('PetCard — утасны дугаар нуух/харуулах', () =
     expect(screen.getByText('99 11 22 33')).toBeInTheDocument();
   });
 
-  it('"АЛДСАН" badge зөв харагдана', () => {
+  it('"Алдсан" badge зөв харагдана', () => {
     renderCard();
-    expect(screen.getByText('АЛДСАН')).toBeInTheDocument();
+    expect(screen.getByText('Алдсан')).toBeInTheDocument();
   });
 
   it('hasReward үед "Шагналтай" харагдана, дүн нь нууц', () => {
