@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { SEEN_HREF, withSeenVisit } from './SeenVisit';
 import { useLanguage, type TranslationKey } from '../lib/i18n';
 import BrandLogo from './ui/BrandLogo';
 import DonateButton, { type BankTransfer } from './DonateButton';
@@ -10,7 +11,7 @@ const footerGroups: { title: TranslationKey; links: { href: string; label: Trans
     { href: '/listings', label: 'nav_listings' },
     { href: '/report-lost', label: 'nav_report_lost' },
     { href: '/report-found', label: 'nav_report_found' },
-    { href: '/listings?status=lost&seen=1', label: 'nav_report_seen' },
+    { href: SEEN_HREF, label: 'nav_report_seen' },
   ] },
   { title: 'nav_services', links: [
     { href: '/adoptions', label: 'nav_adoptions' },
@@ -26,7 +27,10 @@ const footerGroups: { title: TranslationKey; links: { href: string; label: Trans
 export default function Footer({ donationsEnabled = false, bankTransfer }: { donationsEnabled?: boolean; bankTransfer?: BankTransfer }) {
   const { t } = useLanguage();
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string, seen: boolean) => {
+    if (pathname === '/listings') return href === (seen ? SEEN_HREF : pathname);
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -36,16 +40,16 @@ export default function Footer({ donationsEnabled = false, bankTransfer }: { don
           {(bankTransfer || donationsEnabled) && <div className="footer-support"><DonateButton bankTransfer={bankTransfer} /></div>}
         </div>
         <nav className="footer-links" aria-label={t('footer_nav_label')}>
-          {footerGroups.map((group) => (
+          {withSeenVisit((seen) => footerGroups.map((group) => (
             <div key={group.title} className="footer-group">
               <p className="footer-group-title">{t(group.title)}</p>
               <ul>
                 {group.links.map(({ href, label }) => (
-                  <li key={href}><Link href={href} aria-current={isActive(href) ? 'page' : undefined}>{t(label)}</Link></li>
+                  <li key={href}><Link href={href} aria-current={isActive(href, seen) ? 'page' : undefined}>{t(label)}</Link></li>
                 ))}
               </ul>
             </div>
-          ))}
+          )))}
         </nav>
       </div>
       <p className="footer-rights" suppressHydrationWarning>© {new Date().getFullYear()} МӨР · {t('footer_rights')}</p>

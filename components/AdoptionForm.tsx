@@ -154,7 +154,7 @@ function AuthenticatedAdoptionForm() {
         </fieldset>}
 
         <div className="nav-row">
-          {step > 0 && <Button type="button" onClick={() => { setFieldErrors({}); setStep((current) => current - 1); }} variant="ghost"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
+          {step > 0 && <Button type="button" onClick={() => { setFieldErrors({}); setStep((current) => current - 1); }} variant="secondary"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
           {step < steps.length - 1 && <Button type="button" onClick={goNext} disabled={photo.compressing} variant="primary">{t('form_next_plain')}<Icon name="arrowRight" size={18} /></Button>}
         </div>
       </form>

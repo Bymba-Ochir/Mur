@@ -268,7 +268,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
       {draft.error && <p role="alert">{t(draft.error)}</p>}
       <div className="quick-actions">
         <Button onClick={() => void resumeGuestDraft()}>{t('form_draft_use_new')}</Button>
-        <Button variant="ghost" onClick={resumeDraft}>{t('form_draft_use_old')}</Button>
+        <Button variant="secondary" onClick={resumeDraft}>{t('form_draft_use_old')}</Button>
       </div>
     </section>
   );
@@ -444,7 +444,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         )}
 
         <div className="nav-row">
-          {step > 0 && <Button type="button" disabled={submit.submitting} onClick={() => { setFieldErrors({}); changeStep(step - 1); }} variant="ghost"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
+          {step > 0 && <Button type="button" disabled={submit.submitting} onClick={() => { setFieldErrors({}); changeStep(step - 1); }} variant="secondary"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
           {step < steps.length - 1 && <Button type="button" onClick={goNext} disabled={photo.compressing} variant="primary">{t('form_next_plain')}<Icon name="arrowRight" size={18} /></Button>}
         </div>
         <p className="draft-status" role={draft.error ? 'alert' : 'status'}>
@@ -469,7 +469,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .species { margin: var(--sp-4) 0; }
         .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .species-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 12px 4px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--card); font-size: var(--text-base); cursor: pointer; }
+        .species-option { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 12px 4px; border: 1px solid var(--field-border); border-radius: var(--r-sm); background: var(--card); font-size: var(--text-base); cursor: pointer; }
         .species-option input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
         .species-option:hover { background: var(--surface-3); }
         .species-option:has(input:checked) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
@@ -482,7 +482,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .pet-form :global(.trail-label) { font-size: var(--text-xs); }
         label { display: block; margin-top: var(--sp-5); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .form-step > label:first-of-type { margin-top: 0; }
-        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-3) var(--sp-4); color: var(--ink); background: var(--card); border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+        input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--card); border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
         input:hover, select:hover { border-color: var(--muted); }
         input:focus-visible, select:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
         input[aria-invalid='true'] { border-color: var(--alert); }
@@ -525,12 +525,12 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .field-error :global(svg), .submit-error :global(svg) { flex: 0 0 auto; margin-top: 0.1rem; }
         .reward-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); margin-top: 0; cursor: pointer; }
         .reward-check input { width: 1.25rem; min-height: 1.25rem; margin: 0; accent-color: var(--primary-dark); }
-        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: transparent; border: 1px solid var(--field-border); border-radius: var(--r-md); font: inherit; font-weight: 600; cursor: pointer; }
-        .locate-btn:hover { background: var(--eyebrow-bg); }
+        .locate-btn { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: var(--sp-2); min-height: var(--touch-target); margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-2) var(--sp-4); color: var(--field-label); background: var(--btn-soft); border: 1px solid transparent; border-radius: var(--r-sm); font: inherit; font-size: var(--text-base); font-weight: 600; cursor: pointer; }
+        .locate-btn:hover { background: var(--btn-soft-hover); }
         .locate-btn:disabled { opacity: 0.6; cursor: wait; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .form-submit { margin-top: 20px; }
-        .pet-form :global(.btn-base[data-variant="primary"]) { background: var(--primary-dark); border-radius: var(--r-md); box-shadow: none; }
+        .pet-form :global(.btn-base[data-variant="primary"]) { background: var(--primary-dark); border-radius: var(--r-sm); box-shadow: none; }
         .nav-row { display: flex; gap: var(--sp-3); margin-top: 20px; }
         .nav-row :global(.btn-base) { flex: 1; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

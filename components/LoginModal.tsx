@@ -69,7 +69,7 @@ export default function LoginModal({ onClose, description }: { onClose: () => vo
                 <input readOnly aria-label={t('share_copy')} value={window.location.href} onFocus={event => event.target.select()} />
               </>}
             </> : !description && <p className={styles.lead}>{t('login_google_hint')}</p>}
-            <Button className={styles.submit} variant={inApp ? 'ghost' : 'primary'} onClick={handleGoogle} disabled={openingGoogle} aria-busy={openingGoogle}>
+            <Button className={styles.submit} variant={inApp ? 'secondary' : 'primary'} onClick={handleGoogle} disabled={openingGoogle} aria-busy={openingGoogle}>
               {t(openingGoogle ? 'login_google_opening' : inApp ? 'login_inapp_try' : 'login_google')}
             </Button>
             {err && <p className={styles.error} role="alert">{err}</p>}

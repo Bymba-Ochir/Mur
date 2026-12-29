@@ -51,7 +51,7 @@ export default function MedicationsSection({ petId, medications, onUpdate }: { p
     <section className="record-section" aria-labelledby={`medications-${petId}`}>
       <header className="section-header">
         <div><span className="section-icon"><Icon name="pill" size={19} /></span><h3 id={`medications-${petId}`}>{t('health_section_medications')}</h3><span className="count">{medications.length}</span></div>
-        <Button variant="ghost" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_med_add')}</Button>
+        <Button variant="secondary" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_med_add')}</Button>
       </header>
       {showForm && <form className="record-form" onSubmit={handleAdd}>
         <p>{t('health_med_hint')}</p>
@@ -62,7 +62,7 @@ export default function MedicationsSection({ petId, medications, onUpdate }: { p
           <label><span>{t('health_start_date')}</span><input className="field" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
           <label><span>{t('health_end_date')}</span><input className="field" type="date" min={startDate || undefined} value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
         </div>
-        <Button type="submit" variant="accent" size="sm" disabled={busy || !name.trim()} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
+        <Button type="submit" variant="secondary" size="sm" disabled={busy || !name.trim()} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
       </form>}
       {medications.length === 0 ? <div className="record-empty"><Icon name="pill" size={22} /><p>{t('health_med_none')}</p></div> : <ul className="record-list">
         {medications.map((item) => <li key={item.id}>

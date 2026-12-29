@@ -16,7 +16,7 @@ export default function ListingInvite({ beside, seen = false }: { beside: number
       <style jsx>{`
         .invite {
           display: flex; flex-direction: column; align-items: flex-start; align-self: start; min-width: 0;
-          padding: var(--sp-6); background: var(--eyebrow-bg); border-radius: var(--r-md);
+          padding: var(--sp-6); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
         }
         .beside-1 { grid-column: span 2; }
         h2 { margin: 0 0 var(--sp-2); color: var(--text-primary); font-family: var(--font-display); font-size: var(--text-xl); }

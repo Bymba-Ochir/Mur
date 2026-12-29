@@ -84,12 +84,10 @@ export default function AdoptionCardView({
 
       <style jsx>{`
         .pet-card {
-          background: var(--card); border: 1px solid var(--line);border-radius:var(--r-lg);
+          background: var(--card); border: 1px solid var(--line);border-radius:var(--r-md);
           overflow: hidden; cursor: pointer;transition:border-color var(--dur-fast);
           display: flex; flex-direction: column; height: 100%;
         }
-        @media (max-width: 640px) { .pet-card { border-radius: var(--r-md); } }
-        @media (min-width: 1025px) { .pet-card { border-radius: var(--r-lg); } }
         @media (hover: hover) and (pointer: fine) { .pet-card:not(.static):hover { box-shadow: var(--shadow-lift); transform: translateY(-4px); border-color: var(--primary-light); } .pet-card:not(.static):hover .thumb :global(img) { transform: scale(1.045); } }
         .pet-card:focus-within {border-color:var(--primary-light)}
         .pet-card.static { cursor: default; }
@@ -125,17 +123,15 @@ export default function AdoptionCardView({
         .place :global(svg),.time :global(svg) { flex:0 0 auto; }
         @media (max-width: 480px) { p { font-size: var(--text-xs); margin: var(--sp-1) 0; } }
         @media (min-width: 1025px) { p { font-size: var(--text-base); margin: var(--sp-1) 0; line-height: 1.5; } }
-        .card-actions { display: flex; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-3); flex-wrap: wrap; }
+        .card-actions { display: grid; margin-top: auto; padding-top: var(--sp-3); }
         .phone {
-          display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: 0; font-size: var(--text-xs);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); font-size: var(--text-base);
           color: var(--field-label); font-weight: 600; text-decoration: none; min-height: var(--touch-target);
-          background: var(--eyebrow-bg); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill);
+          background: var(--btn-soft); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm);
           transition: background 0.15s ease, color 0.15s ease;
         }
-        .phone:hover { background: var(--primary); color: var(--text-on-accent); }
-        @media (max-width: 480px) { .phone { margin-top: var(--sp-2); font-size: var(--text-base); } }
-        @media (min-width: 1025px) { .phone { margin-top: var(--sp-3); font-size: var(--text-base); } }
-        .reveal-btn { border: none; cursor: pointer; font-family: inherit; text-align: left; }
+        .phone:hover { background: var(--btn-soft-hover); }
+        .reveal-btn { border: none; cursor: pointer; font-family: inherit; }
         .reveal-btn:focus-visible, .phone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
       `}</style>
     </div>

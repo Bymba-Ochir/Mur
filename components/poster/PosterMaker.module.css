@@ -15,7 +15,7 @@
 .editor button:not(:disabled):hover{background:#eae5ff;color:#3b289d}
 .editor :focus-visible{outline:3px solid #8d76f0;outline-offset:2px}
 .editor .reset{width:40px;border:none;border-radius:50%;background:#f6f5fc}
-.tabs,.toggle{padding:4px;background:#f2f1f9;border-radius:var(--r-md);gap:3px}
+.tabs,.toggle{padding:4px;background:#f2f1f9;border-radius:var(--r-sm);gap:3px}
 .tabs{background:#ded9f4;width:100%;max-width:395px}
 .tabs button,.toggle button{background:transparent;color:#514a70;border:none;flex:1;padding:8px 3px;min-height:39px}
 .editor [aria-pressed=true]{background:#fff;color:#5030c2;box-shadow:0 2px 5px #2d1e5512}

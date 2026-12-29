@@ -38,7 +38,7 @@ export default function AuthCompletePage() {
           <p className={styles.desc} role="alert">{t('login_complete_hint')}</p>
           <div className={styles.actions}>
             <Button className={styles.action + ' ' + styles.primary} onClick={() => setShowLogin(true)}>{t('nav_login')}</Button>
-            <Button as="link" href="/" className={styles.action} variant="ghost">{t('nf_home')}</Button>
+            <Button as="link" href="/" className={styles.action} variant="secondary">{t('nf_home')}</Button>
           </div>
         </>
       )}

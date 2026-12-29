@@ -98,7 +98,7 @@ test('phone clinic buttons fit on one line and calling stands out', async ({ pag
   for (const button of await card.locator('.clinic-actions .btn-base').all()) expect((await button.boundingBox())!.height).toBeLessThan(50);
   const background = (selector: string) => card.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await background('.phone-list a')).toBe('rgb(74, 61, 224)');
-  expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgba(0, 0, 0, 0)');
+  expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgb(238, 235, 255)');
 });
 
 test('public pages open with one title and the report form lines up with it', async ({ page }) => {
@@ -148,11 +148,12 @@ for (const lang of ['mn', 'en']) {
         range.selectNodeContents(title);
         return title.clientWidth - range.getBoundingClientRect().width;
       })).toBeGreaterThan(8);
-      // The photo search stands on the line of the search label, not over the field.
-      const [label, photo, field] = await Promise.all(['.filter-field--search .filter-label', '.photo-toggle', '.search-control'].map(item => page.locator(item).boundingBox()));
-      expect(photo!.x).toBeGreaterThan(label!.x);
-      expect(photo!.height).toBeGreaterThan(43.9);
-      expect(photo!.y + photo!.height).toBeLessThanOrEqual(field!.y + 1);
+      // The search and the filter button share the first line; the photo search waits below them.
+      const [field, toggle, photo] = await Promise.all(['.search-control', '.filter-toggle', '.photo-toggle'].map(item => page.locator(item).boundingBox()));
+      expect(toggle!.y).toBeCloseTo(field!.y, 0);
+      expect(toggle!.x).toBeGreaterThan(field!.x + field!.width);
+      expect(photo!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
+      expect([field, toggle, photo].map(box => Math.round(box!.height))).toEqual([44, 44, 44]);
       expect(await overflow(page)).toBeLessThanOrEqual(1);
       await page.goto('/adoptions');
       await expect(page.locator('.pet-card').first()).toBeVisible();
@@ -162,17 +163,17 @@ for (const lang of ['mn', 'en']) {
       await expect(page.locator('.clinic-card').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(await cut()).toBeLessThanOrEqual(0);
-      expect(await lines('.filter-actions .btn-base')).toEqual([1, 1, 1]);
+      expect(await lines('.filter-buttons .btn-base')).toEqual([1, 1, 1]);
       // The chosen place and service are read in full once the finer choices are open.
       await page.locator('.clinic-directory .filter-toggle').click();
       await expect(page.locator('#clinic-service')).toBeVisible();
       expect(await cut()).toBeLessThanOrEqual(0);
-      for (const spare of await page.locator('.filter-grid select').evaluateAll(items => items.map(item => {
+      for (const spare of await page.locator('.filter-fields select').evaluateAll(items => items.map(item => {
         const select = item as HTMLSelectElement, style = getComputedStyle(select), pen = document.createElement('canvas').getContext('2d')!;
         pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         return select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - pen.measureText(select.selectedOptions[0].text).width;
       }))) expect(spare).toBeGreaterThan(4);
-      expect(await page.locator('.filter-actions .btn-base').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth + 1))).toBe(true);
+      expect(await page.locator('.filter-buttons .btn-base').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth + 1))).toBe(true);
       expect(await overflow(page)).toBeLessThanOrEqual(1);
     }
   });
@@ -265,7 +266,7 @@ test('search fields look the same on the clinic and listing pages', async ({ pag
   await prepare(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   const looks = new Set<string>();
-  for (const [path, label, input] of [['/clinics', 'label[for="clinic-search"] > span', '#clinic-search'], ['/listings', '.filter-field--search .filter-label', '.filter-field--search input']]) {
+  for (const [path, label, input] of [['/clinics', '.filter-field--search .filter-label', '#clinic-search'], ['/listings', '.filter-field--search .filter-label', '.filter-field--search input']]) {
     await page.goto(path);
     const read = (selector: string) => page.locator(selector).first().evaluate(element => {
       const { color, fontSize, fontWeight } = getComputedStyle(element);
@@ -337,11 +338,11 @@ test('phone pages share one heading size, one margin and one button corner', asy
     const heading = page.getByRole('main').getByRole('heading', { level: 1 });
     await expect(heading, path).toBeVisible();
     sizes.add(await heading.evaluate(element => { const { fontSize, fontWeight } = getComputedStyle(element); return `${fontSize} ${fontWeight}`; }));
-    for (const corner of await page.locator('main :is(.btn-base, .photo-toggle, .card-sighting):visible').evaluateAll(items => items.map(item => getComputedStyle(item).borderRadius))) corners.add(corner);
+    for (const corner of await page.locator('main :is(.btn-base, .card-sighting, .phone, select, .search-control, input.field):visible').evaluateAll(items => items.map(item => getComputedStyle(item).borderRadius))) corners.add(corner);
     expect(await overflow(page), path).toBeLessThanOrEqual(1);
   }
   expect([...sizes]).toHaveLength(1);
-  expect([...corners]).toEqual(['16px']);
+  expect([...corners]).toEqual(['10px']);
 
   const text = (await page.locator('.legal-body p').first().boundingBox())!, card = (await page.locator('.legal-body').boundingBox())!;
   expect(card.x).toBeCloseTo(16, 0);
@@ -351,4 +352,45 @@ test('phone pages share one heading size, one margin and one button corner', asy
   expect(await page.locator('.toc a').first().evaluate(link => getComputedStyle(link, '::before').content)).toBe('none');
   await expect(page.locator('.mobile-toc ol')).toHaveCSS('list-style-type', 'none');
   expect(card.x + card.width - text.x - text.width).toBeGreaterThanOrEqual(16);
+});
+
+test('the filters of the four lists look and sit the same', async ({ page }) => {
+  await prepare(page);
+  for (const table of ['adoptions', 'sitting_listings', 'pets']) {
+    await page.route(`http://127.0.0.1:54321/rest/v1/${table}?**`, route => route.fulfill({ json: [{
+      id: '5a70755d-d0fb-4123-a074-097719d4c351', name: 'Жишээ', type: 'Нохой', pet_type: 'Нохой', status: 'lost', district: 'Налайх',
+      place: 'Жишээ', description: 'Жишээ', phone: '', price: null, created_at: '2026-11-07T00:00:00Z',
+    }] }));
+  }
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const looks = new Set<string>();
+    for (const path of ['/listings', '/adoptions', '/sitting', '/clinics']) {
+      await page.goto(path);
+      await expect(page.locator('.filters-panel'), path).toBeVisible();
+      looks.add(await page.locator('.filters-panel').evaluate(panel => {
+        const style = (item: Element, names: string[]) => names.map(name => getComputedStyle(item).getPropertyValue(name)).join(' ');
+        const shown = [...panel.querySelectorAll<HTMLElement>('.search-control, select, .btn-base')].filter(item => item.checkVisibility());
+        // On a computer everything is one row; on a phone the first row is the search and its button.
+        const rows = new Set(shown.map(item => Math.round(item.getBoundingClientRect().bottom)));
+        return JSON.stringify({
+          panel: style(panel, ['padding', 'border-radius', 'background-color']),
+          controls: [...new Set(shown.map(item => `${Math.round(item.getBoundingClientRect().height)} ${getComputedStyle(item).borderRadius}`))],
+          fields: [...new Set(shown.filter(item => !item.matches('.btn-base')).map(item => style(item, ['border-color', 'background-color'])))],
+          oneRow: innerWidth > 1000 ? rows.size : undefined,
+        });
+      }));
+    }
+    expect([...looks], String(width)).toHaveLength(1);
+    if (width === 1280) expect(JSON.parse([...looks][0]).oneRow).toBe(1);
+  }
+});
+
+test('the footer marks the page the visitor is on', async ({ page }) => {
+  await prepare(page);
+  const marked = page.locator('footer a[aria-current="page"]');
+  await page.goto('/listings?status=lost&seen=1');
+  await expect(marked).toHaveText('Амьтан харсан');
+  await page.goto('/listings');
+  await expect(marked).toHaveText('Бүх зар');
 });

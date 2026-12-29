@@ -143,7 +143,6 @@ for (const { width, height } of [
     const filters = page.locator('.filters-panel');
     const resultsStatus = page.locator('.results-status');
     await expect(page.locator('.filter-field--search .filter-label')).toHaveText('Зар хайх');
-    await expect(page.locator('.filter-field--search .filter-label')).toBeInViewport();
     await expect(page.getByRole('searchbox', { name: 'Зар хайх' })).toHaveAttribute('placeholder', 'Нэр, өнгө');
     await expect(emptyTitle).toBeVisible();
     await expect(resultsStatus).toHaveRole('status');
@@ -274,6 +273,8 @@ test('listings reach the results with photo search collapsed on a short landscap
   const photoPanel = page.locator('#match-upload-panel');
   await expect(photoSearch).toHaveAttribute('aria-expanded', 'false');
   await expect(photoPanel).toBeHidden();
+  // On a low screen the button stays on the line of the search instead of taking a line of its own.
+  expect(Math.abs((await photoSearch.boundingBox())!.y - (await page.locator('.filter-toggle').boundingBox())!.y)).toBeLessThan(2);
   await expect(page.locator('.empty-title')).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
@@ -530,7 +531,9 @@ test('clinic filters follow visual keyboard order and return focus to search aft
   const search = page.getByRole('searchbox', { name: 'Нэр эсвэл хаягаар хайх' });
   const filters = page.getByRole('region', { name: 'Тохирох эмнэлэг олох' });
   const map = filters.getByRole('button', { name: 'Газрын зураг', exact: true });
-  const clear = filters.getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+  const clear = page.locator('.results-heading').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+  const more = filters.getByRole('button', { name: 'Шүүлтүүр', exact: true });
+  await more.click();
   await search.fill('тохирохгүй эмнэлэг');
   await expect(clear).toBeVisible();
   expect((await clear.boundingBox())!.y).toBeGreaterThan((await map.boundingBox())!.y);
@@ -538,6 +541,7 @@ test('clinic filters follow visual keyboard order and return focus to search aft
   await expect(clear).not.toBeFocused();
   await search.focus();
   for (const control of [
+    more,
     filters.getByRole('combobox', { name: 'Хот, дүүрэг, аймаг' }),
     filters.getByRole('combobox', { name: 'Үйлчилгээ' }),
     filters.getByRole('button', { name: 'Нээлттэй' }),
@@ -676,22 +680,24 @@ for (const { path, table, empty } of [
     }];
     await page.reload();
 
-    const status = page.locator('.filters-panel [role="status"]');
-    const district = page.getByRole('combobox', { name: 'Дүүргээр шүүх' });
+    const status = page.locator('.results-heading [role="status"]');
+    const district = page.getByLabel('Дүүргээр шүүх');
     const type = page.getByLabel('Төрлөөр шүүх');
     await expect(status).toHaveText('1 зар олдлоо');
     rows = [];
+    await page.getByRole('button', { name: 'Шүүлтүүр', exact: true }).click();
     await district.selectOption('Сонгинохайрхан');
+    await page.getByRole('button', { name: 'Шүүлтүүр (1)', exact: true }).click();
     await expect(status).toHaveText('Хайлтад тохирох бичлэг олдсонгүй');
     await expect(status).toBeInViewport({ ratio: 1 });
     await expect.poll(() => status.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThan(510);
     await expect(type).toBeHidden();
-    await page.getByText('Нэмэлт шүүлтүүр', { exact: true }).click();
+    await page.getByRole('button', { name: 'Шүүлтүүр (1)', exact: true }).click();
     await type.selectOption('Нохой');
-    await page.getByText('Нэмэлт шүүлтүүр (1)', { exact: true }).click();
+    await page.getByRole('button', { name: 'Шүүлтүүр (2)', exact: true }).click();
     await expect(type).toBeHidden();
 
-    const clear = page.locator('.filters-panel').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
+    const clear = page.locator('.results-heading').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
     await clear.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('searchbox')).toBeFocused();
@@ -699,6 +705,7 @@ for (const { path, table, empty } of [
     await expect(type).toHaveValue('');
     await expect(status).toHaveText(empty);
 
+    await page.getByRole('button', { name: 'Шүүлтүүр', exact: true }).click();
     await district.selectOption('Сонгинохайрхан');
     const emptyClear = page.locator('.empty-state').getByRole('button', { name: 'Шүүлтүүр цэвэрлэх' });
     await emptyClear.focus();

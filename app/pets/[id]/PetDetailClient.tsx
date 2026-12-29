@@ -152,7 +152,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         {error === 'load' && <p>{t('report_try_connection')}</p>}
         <div className="detail-actions">
           {error === 'load' && <Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button>}
-          <Button as="link" href={returnPath} onClick={handleReturnToListings} variant="ghost">{t('detail_back_listings')}</Button>
+          <Button as="link" href={returnPath} onClick={handleReturnToListings} variant="secondary">{t('detail_back_listings')}</Button>
         </div>
       </div>
     </div>
@@ -181,7 +181,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           {pet.district && <p className="location-summary"><Icon name="pin" size={17} aria-hidden="true" />{areaName(pet.district, lang)}</p>}
         </header>
 
-        <figure className={`detail-media${pet.resolved ? ' is-resolved' : ''}`}>
+        <figure className={`detail-media${pet.resolved ? ' is-resolved' : ''}${isOwner ? ' is-own' : ''}`}>
           <div className="media-frame">
             {pet.photoURLs.length ? (
               <PetImageGallery expandable images={pet.photoURLs} alt={`${typeLabel}${pet.name ? ', ' + pet.name : ''}${pet.color ? ', ' + pet.color : ''}`} />
@@ -213,8 +213,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
             <section className="info-card" aria-labelledby="pet-info-heading">
               <h2 id="pet-info-heading">{t('detail_info_heading')}</h2>
               <dl className="pet-facts">
+                {pet.color && <div className="wide"><dt>{t('detail_features')}</dt><dd>{pet.color}</dd></div>}
                 <div><dt>{t('detail_type').replace(':', '')}</dt><dd>{typeLabel}</dd></div>
-                {pet.color && <div><dt>{t('detail_features')}</dt><dd>{pet.color}</dd></div>}
                 {pet.breed && <div><dt>{t('detail_breed').replace(':', '')}</dt><dd>{getBreedLabel(pet.breed, lang)}</dd></div>}
                 <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(pet.district, lang)}</dd></div>
                 {pet.place && <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{pet.place}</dd></div>}
@@ -235,7 +235,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
             <section className="owner-panel" aria-labelledby="owner-actions-heading">
               <h2 id="owner-actions-heading">{t('detail_owner_actions')}</h2>
               <div className="owner-actions">
-                <Button variant="ghost" onClick={() => void startEditing()}><Icon name="pencil" size={16} aria-hidden="true" /> {t('detail_edit_btn')}</Button>
+                <Button variant="secondary" onClick={() => void startEditing()}><Icon name="pencil" size={16} aria-hidden="true" /> {t('detail_edit_btn')}</Button>
                 <Button variant="danger" onClick={handleDelete} disabled={deleting} aria-busy={deleting}><Icon name="trash" size={16} aria-hidden="true" /> {deleting ? t('detail_deleting') : t('detail_delete_btn')}</Button>
                 {!pet.resolved && <Button onClick={handleResolve} disabled={resolving} aria-busy={resolving} variant="secondary"><Icon name="check" size={16} aria-hidden="true" /> {resolving ? t('detail_resolving') : t(foundListing ? 'detail_owner_found_btn' : 'detail_resolve_btn')}</Button>}
               </div>
@@ -310,19 +310,17 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           grid-area:actions; display: flex; flex-wrap: wrap; gap: 9px; min-width:0;
         }
         .detail-entry-actions :global(.btn-base), .detail-entry-actions .contact-shortcut {
-          display:inline-flex; flex:1 1 auto; gap:7px; white-space:nowrap; min-height:50px; padding:10px 8px;
-          justify-content:center; align-items:center; border-radius: var(--r-md); margin:0;
-          font-size:var(--text-base); font-weight:700; text-align:center;
+          display:inline-flex; flex:1 1 auto; gap:7px; white-space:nowrap; padding:var(--sp-2);
+          justify-content:center; align-items:center; border-radius: var(--r-sm); margin:0;
+          font-size:var(--text-base); text-align:center;
         }
-        .detail-entry-actions .contact-shortcut {
-          border:1px solid color-mix(in srgb,var(--primary) 40%,var(--border-subtle));
-          background:color-mix(in srgb,var(--primary) 8%,var(--surface-2)); color:var(--text-primary);
-        }
-        .contact-shortcut:hover { background:var(--surface-3); }
+        .contact-shortcut:hover { background:var(--btn-soft-hover); }
         .detail-entry-actions p { flex:1 0 100%; margin:0; color:var(--text-secondary); font-size:var(--text-xs); }
         .detail-media { grid-area:photo; min-width:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0, 1fr); align-self:stretch; }
         /* The photo is at least this tall and grows to end level with the contact card. */
-        .detail-media::before { content:''; grid-area:1 / 1; align-self:start; width:100%; aspect-ratio:1.3; }
+        .detail-media::before { content:''; grid-area:1 / 1; align-self:start; width:100%; aspect-ratio:1.5; }
+        /* An owner has no message button here, so the card and the photo are lower. */
+        @media (min-width: 901px) { .detail-media.is-own::before { aspect-ratio:1.7; } }
         .detail-info { grid-area:facts; }
         .media-frame {
           grid-area: 1 / 1; min-width: 0; position: relative; width: 100%; display: grid; place-items: center;
@@ -343,14 +341,16 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         .info-card > h2, .owner-panel h2 { margin-bottom: 8px; font-size: var(--text-lg); font-weight: 600; }
         .pet-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: var(--sp-6); margin: 0; }
         .pet-facts > div {
-          display: grid; grid-template-columns: minmax(96px, .7fr) minmax(0, 1.3fr); gap: var(--sp-3);
+          display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sp-3);
           padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-subtle);
         }
+        /* A description needs the whole line; the short facts share the lines below. */
+        .pet-facts > .wide { grid-column: 1 / -1; }
         .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
-        .contact-block { grid-area:contact; align-self:stretch; min-width:0; scroll-margin-top:calc(var(--nav-h) + 24px); }
+        .contact-block { grid-area:contact; align-self:stretch; display:flex; flex-direction:column; min-width:0; scroll-margin-top:calc(var(--nav-h) + 24px); }
         .contact-actions { display: grid; margin-top: var(--sp-2); }
-        .contact-block :global(.owner-link) { margin-top: var(--sp-2); }
+        .contact-block :global(.owner-link) { margin-top: auto; }
         .owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }

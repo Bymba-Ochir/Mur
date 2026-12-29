@@ -32,7 +32,7 @@ export default function GuestSightingPhoto({ petId, reportId, defer = false, onL
     };
   }, [petId, reportId, requested]);
 
-  if (!requested) return <Button size="sm" variant="ghost" onClick={() => setRequested(true)}>{t('guest_sighting_photo_show')}</Button>;
+  if (!requested) return <Button size="sm" variant="secondary" onClick={() => setRequested(true)}>{t('guest_sighting_photo_show')}</Button>;
   if (failed) return <p role="status">{t('guest_sighting_photo_error')}</p>;
   if (url === null) return <p role="status">{t('guest_sighting_photo_none')}</p>;
   if (!url) return <p role="status">{t('detail_loading')}</p>;

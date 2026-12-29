@@ -117,7 +117,7 @@ export default function InstallPrompt() {
         .install-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; background:color-mix(in srgb,var(--text-on-accent) 14%,transparent); border-radius:var(--r-md); }
         .install-content p { font-size: var(--text-xs); line-height:1.45; color: color-mix(in srgb, var(--text-on-accent) 82%, transparent); margin-top: 2px; }
         .install-actions { display: flex; gap: 8px; }
-        .install-btn { min-height:var(--touch-target-sm); padding: 8px 16px; border-radius: var(--r-pill); border: none; font-weight: 600; font-size: var(--text-xs); cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+        .install-btn { min-height:var(--touch-target-sm); padding: 8px 16px; border-radius: var(--r-sm); border: none; font-weight: 600; font-size: var(--text-xs); cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
         .primary { background: var(--grad-accent); color: var(--accent-ink); }
         .primary:hover { filter: saturate(1.08); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
         .ghost { background: transparent; color: var(--text-on-accent); border: 1px solid color-mix(in srgb, var(--text-on-accent) 35%, transparent); }

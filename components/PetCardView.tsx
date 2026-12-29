@@ -183,25 +183,22 @@ export default function PetCardView({
         }
         .card-actions :global(.card-sighting) {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--touch-target);
-          padding: var(--sp-1) var(--sp-3); color: var(--text-primary); background: var(--surface-2);
-          border: 1px solid var(--field-border); border-radius: var(--r-md);
+          padding: var(--sp-1) var(--sp-3); color: var(--field-label); background: var(--btn-soft);
+          border: 1px solid transparent; border-radius: var(--r-sm);
           font-size: var(--text-base); font-weight: 600; text-decoration: none;
         }
-        .card-actions :global(.card-sighting:hover) { background: var(--surface-3); }
+        .card-actions :global(.card-sighting:hover) { background: var(--btn-soft-hover); }
         .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--touch-target);
-          color: var(--field-label); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
-          background: var(--eyebrow-bg); border: 1px solid transparent; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-md);
+          color: var(--field-label); font-size: var(--text-base); font-weight: 600; text-decoration: none;
+          background: var(--btn-soft); border: 1px solid transparent; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm);
           transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
         }
-        .phone:hover { background: var(--primary); color: var(--text-on-accent); border-color: var(--primary); }
-        @media (max-width: 480px) {
-          .phone { font-size: var(--text-base); }
-        }
-        @media (min-width: 1025px) {
-          .phone { font-size: var(--text-base); }
-        }
+        .phone:hover { background: var(--btn-soft-hover); }
+        /* One filled button on a card: the number steps back when the sighting button is there. */
+        .card-actions :global(.card-sighting + .phone) { background: transparent; }
+        .card-actions :global(.card-sighting + .phone:hover) { background: var(--btn-soft); }
         .reveal-btn { cursor: pointer; font-family: inherit; width: 100%; }
         .reveal-btn:focus-visible, .phone:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) {

@@ -205,10 +205,10 @@ export default function HomePreview({ firstPhoto }: { firstPhoto?: ReactNode }) 
         .preview-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--sp-2); }
         .preview-actions :global(a) {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--touch-target);
-          padding: var(--sp-1) var(--sp-2); border: 1px solid var(--field-border); border-radius: var(--r-md);
-          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600;
+          padding: var(--sp-1) var(--sp-2); border: 1px solid transparent; border-radius: var(--r-sm);
+          background: var(--btn-soft); color: var(--field-label); font-size: var(--text-base); font-weight: 600;
         }
-        .preview-actions :global(a:hover) { background: var(--surface-3); }
+        .preview-actions :global(a:hover) { background: var(--btn-soft-hover); }
         .preview-actions :global(a:focus-visible) { outline: 2px solid var(--home-link); outline-offset: 2px; }
         .preview-actions :global(svg) { flex: none; }
         @media (max-width: 380px) { .preview-actions :global(a:last-child svg) { display: none; } }

@@ -93,7 +93,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
 
   const unreadTotal = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0);
   const petTypeLabel = (type: PetType) => type === 'Нохой' ? t('type_dog') : type === 'Муур' ? t('type_cat') : t('type_other');
-  const signIn = <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="ghost">{t('messages_browse_action')}</Button></LoginPanel>;
+  const signIn = <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="secondary">{t('messages_browse_action')}</Button></LoginPanel>;
 
   return (
     <div className={`messages-page page-shell page-shell--narrow${tab === 'assistant' ? ' assistant-active' : ''}`}>
@@ -141,7 +141,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
             </div>
           )}
 
-          {hasMore && !loading && !error && <Button variant="ghost" onClick={() => void loadMore()} disabled={moreBusy}>{t('chat_load_more')}</Button>}
+          {hasMore && !loading && !error && <Button variant="secondary" onClick={() => void loadMore()} disabled={moreBusy}>{t('chat_load_more')}</Button>}
           {!authLoading && user && <aside className="privacy-note"><Icon name="shield" size={18} /><p>{t('messages_private_desc')}</p></aside>}
         </section>
       )}

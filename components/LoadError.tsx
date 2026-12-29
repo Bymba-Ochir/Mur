@@ -14,7 +14,7 @@ export default function LoadError({ onRetry }: { onRetry: () => void }) {
       <p className="mb-4 text-sm text-[var(--muted)]">
         {lang === 'mn' ? 'Сүлжээний холболтоо шалгаад дахин оролдоно уу.' : 'Check your connection and try again.'}
       </p>
-      <Button variant="ghost" onClick={onRetry}><RotateCcw size={16} />{lang === 'mn' ? 'Дахин оролдох' : 'Try again'}</Button>
+      <Button variant="secondary" onClick={onRetry}><RotateCcw size={16} />{lang === 'mn' ? 'Дахин оролдох' : 'Try again'}</Button>
     </div>
   );
 }

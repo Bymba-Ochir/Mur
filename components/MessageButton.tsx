@@ -64,10 +64,10 @@ export default function MessageButton(props: { pet: Pick<Pet, 'id' | 'createdBy'
       <style jsx>{`
         .chat-btn {
           width: 100%;
-          padding: 12px;
-          border: 1.5px solid var(--primary);
-          border-radius: var(--r-md);
-          background: transparent;
+          padding: var(--sp-2) var(--sp-3);
+          border: 1px solid transparent;
+          border-radius: var(--r-sm);
+          background: var(--btn-soft);
           color: var(--field-label);
           font-family: var(--font-body);
           font-size: var(--text-base);
@@ -77,12 +77,11 @@ export default function MessageButton(props: { pet: Pick<Pet, 'id' | 'createdBy'
           min-height: var(--touch-target); display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
         }
         .chat-btn:hover:not(:disabled) {
-          background: var(--primary);
-          color: #fff;
+          background: var(--btn-soft-hover);
         }
         .chat-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .chat-btn:focus-visible {
-          outline: 2.5px solid var(--accent); outline-offset: 2px;
+          outline: 2.5px solid var(--border-focus); outline-offset: 2px;
         }
       `}</style>
     </>

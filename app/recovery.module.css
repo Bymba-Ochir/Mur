@@ -51,13 +51,13 @@
   justify-content: center;
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid var(--border-subtle, #e3e5ef);
-  border-radius: var(--r-md, 16px);
-  color: var(--text-primary, #171a2b);
-  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm, 10px);
+  color: var(--field-label, #4a3de0);
+  background: var(--btn-soft, #eeebff);
   font: inherit;
   font-size: var(--text-base, 15px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   text-align: center;
   text-decoration: none;
@@ -71,7 +71,7 @@
   border-color: transparent;
 }
 
-.panel .action:hover { background: var(--surface-2, #f5f4ff); }
+.panel .action:hover { background: var(--btn-soft-hover, #e1dcff); }
 .panel .primary:hover { background: color-mix(in srgb, var(--primary-dark, #4a3de0) 90%, #000); }
 .panel :is(button, a):focus-visible {
   outline: 2px solid var(--border-focus, #625bf6);

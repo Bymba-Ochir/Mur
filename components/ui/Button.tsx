@@ -3,8 +3,8 @@ import Link from 'next/link';
 import styles from './Button.module.css';
 import type { AriaAttributes, CSSProperties, MouseEventHandler, ReactNode } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md';
 export type ButtonAs = 'button' | 'link' | 'anchor' | 'label';
 
 export interface ButtonProps extends AriaAttributes {

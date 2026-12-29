@@ -246,9 +246,9 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       </div>
 
       {ownerPanel && <div className="sighting-views" role="group" aria-label={t('sightings_views_label')}>
-        <Button variant="ghost" size="sm" aria-pressed={!showInbox}
+        <Button variant="secondary" size="sm" aria-pressed={!showInbox}
           aria-controls="sightings-public-panel" onClick={() => setOwnerView(false)}>{t('sightings_public_tab')}</Button>
-        <Button variant="ghost" size="sm" aria-pressed={showInbox}
+        <Button variant="secondary" size="sm" aria-pressed={showInbox}
           aria-controls="sightings-owner-panel" onClick={() => setOwnerView(true)}>{t('guest_sighting_inbox')}</Button>
       </div>}
       {ownerPanel && <div id="sightings-owner-panel" hidden={!showInbox}>{showInbox && ownerPanel}</div>}
@@ -347,7 +347,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
                     <span>{t('sightings_time_posted')} <time dateTime={s.createdAt}>{relativeTime(s.createdAt, lang)}</time></span>
                   </p>
                   {pinId && <div className="sighting-item-map">
-                    <Button size="sm" variant="ghost" onClick={() => onShowOnMap(pinId)}>
+                    <Button size="sm" variant="secondary" onClick={() => onShowOnMap(pinId)}>
                       <Icon name="pin" size={16} aria-hidden="true" /> {t('sightings_map_show')}
                     </Button>
                   </div>}
@@ -360,7 +360,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
           })}
         </div>
       )}
-      {hasMore && <Button type="button" variant="ghost" onClick={() => void loadMore()} disabled={loadingMore} aria-busy={loadingMore}>
+      {hasMore && <Button type="button" variant="secondary" onClick={() => void loadMore()} disabled={loadingMore} aria-busy={loadingMore}>
         {loadingMore ? t('sightings_loading_more') : t('sightings_load_more')}
       </Button>}
       </div>
@@ -370,13 +370,13 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sightings-header h2 { font-size:var(--text-lg); font-weight:600; }
         .sighting-views { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-3); padding-bottom:var(--sp-3); border-bottom:1px solid var(--border-subtle); }
         .sighting-toggle {
-          min-height: var(--touch-target); padding: 4px 12px; color: var(--text-primary); background: var(--surface-2);
-          border: 1px solid var(--border-subtle); border-radius: var(--r-md); font: 600 var(--text-base) var(--font-body); cursor: pointer;
+          min-height: var(--touch-target); padding: 4px 12px; color: var(--field-label); background: var(--btn-soft);
+          border: 1px solid transparent; border-radius: var(--r-sm); font: 600 var(--text-base) var(--font-body); cursor: pointer;
         }
-        .sighting-toggle:hover, .sighting-views :global([aria-pressed="true"]) { background: var(--surface-3); border-color: var(--border-strong); }
+        .sighting-toggle:hover { background: var(--btn-soft-hover); }
         .sighting-error { display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-3); padding:var(--sp-2) var(--sp-3); color:var(--alert); background:color-mix(in srgb,var(--alert) 8%,var(--surface-2)); border-radius:var(--r-md); font-size:var(--text-xs); }
         .sighting-error span { flex:1; }
-        .sighting-error button { min-height:var(--touch-target); padding:0 var(--sp-3); color:var(--alert); background:none; border:1px solid currentColor; border-radius:var(--r-md); font:600 var(--text-xs) var(--font-body); cursor:pointer; }
+        .sighting-error button { min-height:var(--touch-target); padding:0 var(--sp-3); color:var(--alert); background:none; border:1px solid currentColor; border-radius:var(--r-sm); font:600 var(--text-xs) var(--font-body); cursor:pointer; }
         .sighting-photo-consent { display:flex; align-items:flex-start; gap:var(--sp-2); cursor:pointer; }
         .sighting-photo-consent input { flex:none; margin-top:3px; }
         .sighting-form { grid-template-columns: minmax(0, 1fr); scroll-margin-top:calc(var(--nav-h) + 24px); display:grid; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
@@ -387,7 +387,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-question h3 { margin:0; color:var(--text-primary); font-size:var(--text-base); font-weight:600; }
         .sighting-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
         @media (max-width: 374px) { .place-choices { grid-template-columns:minmax(0,1fr); } }
-        .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius: var(--r-md); font:600 var(--text-base)/1.3 var(--font-body); cursor:pointer; }
+        .sighting-form .sighting-choice { display:flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:48px; padding:6px 12px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--field-border); border-radius: var(--r-sm); font:600 var(--text-base)/1.3 var(--font-body); cursor:pointer; }
         .sighting-choice :global(svg) { flex:none; }
         .sighting-choice:hover { background:var(--surface-3); }
         .sighting-choice:focus-visible { outline:2px solid var(--border-focus); outline-offset:2px; }
@@ -400,8 +400,8 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
         .sighting-photo-picker:focus-within { outline:2px solid var(--border-focus); outline-offset:2px; }
         .sighting-photo-picker:has(input:disabled) { opacity:.55; cursor:not-allowed; }
         .sighting-submit { display:flex; justify-content:flex-end; margin-top:var(--sp-1); }
-        .sighting-tools :global(.btn-base) { min-height:var(--touch-target); border-radius: var(--r-md); color:var(--text-primary); }
-        .sighting-submit :global(.btn-base) { background:var(--primary-dark); box-shadow:none; border-radius: var(--r-md); }
+        .sighting-tools :global(.btn-base) { min-height:var(--touch-target); }
+        .sighting-submit :global(.btn-base) { background:var(--primary-dark); box-shadow:none; border-radius: var(--r-sm); }
         .sighting-form label { color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .sighting-form textarea { min-height:64px; resize:vertical; }
         .sighting-form input { min-width:0; }

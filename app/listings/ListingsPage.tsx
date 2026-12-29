@@ -5,6 +5,7 @@ import { fetchPets, fetchPetMatches, rankBySimilarity } from '../../lib/petServi
 import { getImageEmbeddings, getImageHash } from '../../lib/similarity';
 import { HIGH_LISTING_PHOTO_SIMILARITY, MIN_LISTING_PHOTO_SIMILARITY, PRIMARY_LISTING_PHOTO_SIMILARITY } from '../../lib/imageEmbedding';
 import { findSameListingPhotos, prepareListingCover } from '../../lib/listingPhotoMatch';
+import FilterBar, { FilterSelect } from '../../components/FilterBar';
 import PetCard from '../../components/PetCard';
 import ListingInvite from '../../components/ListingInvite';
 import NotifySubscribe from '../../components/NotifySubscribe';
@@ -67,7 +68,6 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
   const [showLogin, setShowLogin] = useState(false);
   const closeLogin = useCallback(() => setShowLogin(false), []);
   const [showPhotoSearch, setShowPhotoSearch] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   const photoWork = useRef<PhotoSearchWork | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
@@ -339,57 +339,28 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
 
       {seen && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
 
-      <section className="filters-panel content-panel" aria-labelledby="listings-filters-heading">
-        <h2 id="listings-filters-heading" className="sr-only">{t('listings_filters_label')}</h2>
-        <div className={`filter-bar${showFilters ? ' open' : ''}`}>
-          <label className="filter-field filter-field--search">
-            <span className="filter-label">{t('listings_search_label')}</span>
-            <span className="search-control">
-              <Icon name="search" size={18} aria-hidden="true" />
-              <input
-                ref={searchInput}
-                type="search"
-                placeholder={t('search_placeholder')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="filter"
-              />
-            </span>
-          </label>
-          <button type="button" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
-            <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
-          </button>
-          <button type="button" className="filter-toggle" aria-expanded={showFilters} aria-controls="listing-status listing-type listing-district" onClick={() => setShowFilters(!showFilters)}>
-            {t('listings_filters_toggle')}{selectedFilters > 0 && ` (${selectedFilters})`}
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </button>
-          <label className="filter-field filter-field--extra">
-            <span className="filter-label">{t('listings_status_label')}</span>
-            <select id="listing-status" className="filter" value={status} onChange={(e) => setStatus(e.target.value as PetStatus | '')}>
-              <option value="">{t('listings_all_statuses')}</option>
-              <option value="lost">{t('filter_lost')}</option>
-              <option value="found">{t('filter_found')}</option>
-            </select>
-          </label>
-          <label className="filter-field filter-field--extra">
-            <span className="filter-label">{t('listings_type_label')}</span>
-            <select id="listing-type" className="filter" value={type} onChange={(e) => setType(e.target.value as PetType | '')}>
-              <option value="">{t('filter_all_types')}</option>
-              <option value="Нохой">{t('type_dog')}</option>
-              <option value="Муур">{t('type_cat')}</option>
-              <option value="Бусад">{t('type_other')}</option>
-            </select>
-          </label>
-          <label className="filter-field filter-field--extra filter-field--district">
-            <span className="filter-label">{t('listings_district_label')}</span>
-            <select id="listing-district" className="filter" value={district} onChange={(e) => setDistrict(e.target.value as District | '')}>
-              {DISTRICTS.map((d) => (
-                <option key={d} value={d}>{d ? areaName(d, lang) : t('filter_all_districts')}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </section>
+      <FilterBar title={t('listings_filters_label')} chosen={selectedFilters}
+        search={{ id: 'listing-search', label: t('listings_search_label'), placeholder: t('search_placeholder'), value: search, onChange: setSearch }} inputRef={searchInput}
+        actions={<Button variant="secondary" className="photo-toggle" aria-expanded={showPhotoSearch} aria-controls="match-upload-panel" onClick={() => setShowPhotoSearch(!showPhotoSearch)}>
+          <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_photo_search')}
+        </Button>}>
+        <FilterSelect id="listing-status" label={t('listings_status_label')} value={status} onChange={(value) => setStatus(value as PetStatus | '')}>
+          <option value="">{t('listings_all_statuses')}</option>
+          <option value="lost">{t('filter_lost')}</option>
+          <option value="found">{t('filter_found')}</option>
+        </FilterSelect>
+        <FilterSelect id="listing-type" label={t('listings_type_label')} value={type} onChange={(value) => setType(value as PetType | '')}>
+          <option value="">{t('filter_all_types')}</option>
+          <option value="Нохой">{t('type_dog')}</option>
+          <option value="Муур">{t('type_cat')}</option>
+          <option value="Бусад">{t('type_other')}</option>
+        </FilterSelect>
+        <FilterSelect id="listing-district" label={t('listings_district_label')} value={district} onChange={(value) => setDistrict(value as District | '')}>
+          {DISTRICTS.map((d) => (
+            <option key={d} value={d}>{d ? areaName(d, lang) : t('filter_all_districts')}</option>
+          ))}
+        </FilterSelect>
+      </FilterBar>
       <section id="match-upload-panel" className={`match-upload${showPhotoSearch ? ' open' : ''}`} aria-labelledby="match-upload-heading">
         <div className="match-heading">
           <div>
@@ -404,7 +375,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           aria-label={t('listings_match_file_label')}
         />
         <div className="match-actions">
-          <Button as="label" htmlFor="match-file" variant="ghost">
+          <Button as="label" htmlFor="match-file" variant="secondary">
             <Icon name="camera" size={16} aria-hidden="true" /> {t('listings_match_file_label')}
           </Button>
         </div>
@@ -421,7 +392,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         {activeMatch?.phase === 'browser' && <p className="match-note">{t('match_browser_fallback')}</p>}
         {photoResults && photoResults.additional.length > 0 && (
           <div className="match-more">
-            <Button variant="ghost" aria-expanded={includeWeaker} aria-controls="listing-results"
+            <Button variant="secondary" aria-expanded={includeWeaker} aria-controls="listing-results"
               onClick={() => setIncludeWeaker(value => !value)}>
               {t(includeWeaker ? 'listings_match_show_less' : 'listings_match_show_more')} ({photoResults.additional.length})
             </Button>
@@ -455,19 +426,22 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
             {hasFilters ? (
               <>
                 <Button variant="primary" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>
-                {seen && <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>}
+                {seen && <Button as="link" href="/report-found" variant="secondary">{t('nav_report_found')}</Button>}
               </>
             ) : (
               <>
                 <Button as="link" href="/report-lost" variant="primary">{t('nav_report_lost')}</Button>
-                <Button as="link" href="/report-found" variant="ghost">{t('nav_report_found')}</Button>
+                <Button as="link" href="/report-found" variant="secondary">{t('nav_report_found')}</Button>
               </>
             )}
           </div>
         </div>
       ) : (
         <>
-          {!hasImageResults && <p className="result-count">{resultCount}</p>}
+          {!hasImageResults && <div className="results-line">
+            <p>{resultCount}</p>
+            {(search.trim() || type || district || (status && !seen)) && <Button variant="ghost" className="reset-filters" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>}
+          </div>}
           {hasImageResults && <p className="match-review">{t('listings_match_review')}</p>}
           <div className={`listings-grid${seen ? ' listings-grid--seen' : ''}`}>
             {visiblePets.map((pet, index) => <PetCard key={pet.id} pet={pet} photoMatchLabel={photoMatchLabel(pet)} priority={index === 0} />)}
@@ -476,7 +450,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           {currentPage?.hasMore && !(hasImageResults && (activeMatch?.phase === 'database' || activeMatch?.phase === 'same-photos')) && (
             <div className="load-more-wrap">
               {loadMoreFailed && <p className="load-more-error" role="alert">{t('listings_more_error')}</p>}
-              <Button onClick={handleLoadMore} disabled={loadingMore || partial} variant="ghost">
+              <Button onClick={handleLoadMore} disabled={loadingMore || partial} variant="secondary">
                 {t(loadingMore ? 'loading_more' : loadMoreFailed ? 'err_retry' : 'load_more')}
               </Button>
             </div>
@@ -506,41 +480,14 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
         .page-header { margin-bottom: var(--sp-4); padding-bottom: var(--sp-4); }
-        .filter-toggle { display: none; }
-        .filter-toggle, .photo-toggle {
-          align-items: center; gap: var(--sp-2); min-height: var(--touch-target);
-          padding: var(--sp-2); cursor: pointer; color: var(--text-primary);
-          border: 1px solid var(--field-border); border-radius: var(--r-sm); background: var(--card);
-          font-size: var(--text-xs); font-weight: 600;
-        }
-        .photo-toggle { display: inline-flex; padding-inline: var(--sp-3); white-space: nowrap; font-size: var(--text-base); border-radius: var(--r-md); }
-        .photo-toggle:hover { border-color: var(--muted); }
         .match-upload:not(.open) { display: none; }
-        .match-actions :global(.btn-base) {
-          min-height: var(--touch-target); border-radius: var(--r-md); color: var(--text-primary);
-        }
-        .filters-panel { margin-bottom: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); box-shadow: none; }
-        .filters-panel .filter-bar {
-          display: grid; grid-template-columns: minmax(220px, 1.6fr) auto repeat(3, minmax(140px, 1fr));
-          align-items: end; gap: var(--sp-2) var(--sp-3); margin: 0;
-        }
-        .filter-field { display: grid; min-width: 0; gap: var(--sp-1); }
-        .filter-label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
-        .filter-field .filter { width: 100%; min-width: 0; margin: 0; }
-        .search-control {
-          display: flex; align-items: center; min-height: var(--touch-target); padding-inline: var(--sp-3);
-          color: var(--text-tertiary); background: var(--card); border: 1px solid var(--field-border);
-          border-radius: var(--r-sm); transition: border-color var(--dur-fast) ease;
-        }
-        .search-control:hover { border-color: var(--muted); }
-        .search-control:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(98, 91, 246, 0.12); }
-        .search-control .filter { min-height: 41px; padding: var(--sp-2); border: 0; background: transparent; box-shadow: none; }
-        .search-control .filter:placeholder-shown { text-overflow: ellipsis; }
-        .search-control .filter:focus-visible { outline: none; box-shadow: none; }
+        .results-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch-target); }
+        .results-line p { margin: 0; color: var(--text-secondary); font-size: var(--text-base); }
         .filter-actions {
           display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
           flex-wrap: wrap; margin: var(--sp-4) 0;
         }
+        .filter-actions :global(.btn-base) { padding-inline: 0; }
         .district-tools { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
@@ -584,17 +531,11 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         .results-section { min-height: 240px; }
         .listings-grid {
           display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-          align-items: stretch; gap: var(--sp-5); margin-top: var(--sp-4);
+          align-items: stretch; gap: var(--sp-5); margin-top: var(--sp-2);
         }
         /* Reporting is the reason for this visit, so its button leads. */
         .listings-grid.listings-grid--seen :global(.card-actions .card-sighting) { color: var(--text-on-accent); background: var(--primary-dark); border-color: var(--primary-dark); }
         .listings-grid.listings-grid--seen :global(.card-actions .card-sighting:hover) { background: color-mix(in srgb, var(--primary-dark) 88%, #000); }
-        @media (max-width: 980px) {
-          .filters-panel .filter-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-          .filter-field--search { grid-column: span 4; }
-          .photo-toggle, .filter-field--extra { grid-column: span 2; }
-          .photo-toggle { justify-content: center; }
-        }
         @media (max-width: 900px) {
           .listings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
           .match-upload { grid-template-columns: 1fr; }
@@ -607,36 +548,11 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .listings-intro { display: none; }
           .page-header h1 { margin: 0; }
-          .filter-toggle { display: inline-flex; }
-          .photo-toggle { padding-inline: var(--sp-2); font-size: var(--text-xs); }
-          .filters-panel { padding: var(--sp-2); }
-          .filters-panel .filter-bar { position: relative; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-          .filter-field--search { flex: 1 1 calc(100% - 290px); }
-          .filter-field--extra { flex: 1 1 30%; }
-          .filter-field select:not([multiple]):not([size]) { padding-inline: var(--sp-2) var(--sp-5); background-position-x: calc(100% - 6px); font-size: var(--text-xs); }
-          .filter-toggle { flex: 0 0 auto; white-space: nowrap; }
-          .filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-          .filter-bar:not(.open) .filter-field--extra { display: none; }
           .filter-actions { gap: var(--sp-1) var(--sp-2); }
-          .filter-actions :global(.btn-base) { padding-inline: var(--sp-2); }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
           .match-status { font-size: var(--text-xs); }
-        }
-        /* On a phone the photo search shares the line of the search label. */
-        @media (max-width: 480px) {
-          .filter-field--search { flex-basis: calc(100% - 150px); gap: 0; }
-          .filter-field--search .filter-label { display: flex; align-items: center; min-height: var(--touch-target); }
-          .photo-toggle { position: absolute; top: 0; right: 0; color: var(--field-label); background: transparent; border-color: transparent; }
-          .filter-field--extra { flex-basis: 40%; }
-          .filter-field--district { flex-basis: 100%; }
-        }
-        @media (max-width: 360px) {
-          .filter-field:not(.filter-field--search) .filter-label {
-            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
-          }
         }
         .empty-state {
           text-align: center; padding: var(--sp-7) var(--sp-5); margin-top: var(--sp-2);

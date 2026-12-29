@@ -43,7 +43,7 @@ export default function VaccinationsSection({ petId, vaccinations, onUpdate }: {
     <section className="record-section" aria-labelledby={`vaccinations-${petId}`}>
       <header className="section-header">
         <div><span className="section-icon"><Icon name="vaccine" size={19} /></span><h3 id={`vaccinations-${petId}`}>{t('health_section_vaccinations')}</h3><span className="count">{vaccinations.length}</span></div>
-        <Button variant="ghost" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_vax_add')}</Button>
+        <Button variant="secondary" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_vax_add')}</Button>
       </header>
       {showForm && <form className="record-form" onSubmit={handleAdd}>
         <p>{t('health_vax_hint')}</p>
@@ -52,7 +52,7 @@ export default function VaccinationsSection({ petId, vaccinations, onUpdate }: {
           <label><span>{t('health_vax_date')}</span><input className="field" type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
           <label className="wide"><span>{t('health_vet_name')}</span><input className="field" value={vetName} onChange={(event) => setVetName(event.target.value)} maxLength={200} /></label>
         </div>
-        <Button type="submit" variant="accent" size="sm" disabled={busy || !name.trim() || !date} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
+        <Button type="submit" variant="secondary" size="sm" disabled={busy || !name.trim() || !date} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
       </form>}
       {vaccinations.length === 0 ? <div className="record-empty"><Icon name="vaccine" size={22} /><p>{t('health_vax_none')}</p></div> : <ul className="record-list">
         {vaccinations.map((item) => <li key={item.id}><div><strong>{item.vaccineName}</strong><small><Icon name="calendar" size={13} />{item.vaccinationDate}{item.vetName ? ` · ${item.vetName}` : ''}</small></div><button type="button" className="delete-button" disabled={deletingId === item.id} onClick={() => void handleDelete(item.id)} aria-label={`${t('health_delete_item')}: ${item.vaccineName}`}><Icon name="trash" size={16} /></button></li>)}

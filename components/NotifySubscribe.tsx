@@ -79,12 +79,12 @@ function DistrictSubscription({ district }: { district: District }) {
         .notify-box { min-height: 48px; }
         .notify-btn {
           min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--sp-2);
-          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1.5px solid var(--primary);
-          background: var(--card); color: var(--primary); font-family: inherit; font-weight: 600; font-size: var(--text-xs);
+          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid transparent;
+          background: var(--btn-soft); color: var(--field-label); font-family: inherit; font-weight: 600; font-size: var(--text-base);
           cursor: pointer; transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
         }
         .notify-btn :global(svg), .notify-copy :global(svg) { flex: none; }
-        .notify-btn:hover { background: var(--primary); color: var(--text-on-accent); }
+        .notify-btn:hover { background: var(--btn-soft-hover); }
         .notify-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .notify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .notify-error { color: var(--alert); font-size: var(--text-xs); margin-top: 6px; }

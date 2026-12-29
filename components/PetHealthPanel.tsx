@@ -77,7 +77,7 @@ export default function PetHealthPanel({ pet, onProfileUpdated, onClose }: { pet
       {loading ? (
         <div className="health-skeleton" aria-live="polite" aria-label={t('health_loading')}>{[0, 1, 2].map((item) => <div className="skeleton-block" key={item} />)}</div>
       ) : loadError ? (
-        <div className="health-error" role="alert"><Icon name="alert" size={22} /><div><strong>{t('health_load_error')}</strong><p>{loadError}</p></div><Button variant="ghost" size="sm" onClick={() => void loadHealth()}>{t('health_retry')}</Button></div>
+        <div className="health-error" role="alert"><Icon name="alert" size={22} /><div><strong>{t('health_load_error')}</strong><p>{loadError}</p></div><Button variant="secondary" size="sm" onClick={() => void loadHealth()}>{t('health_retry')}</Button></div>
       ) : health ? (
         <div className="health-sections">
           <VaccinationsSection petId={pet.id} vaccinations={health.vaccinations} onUpdate={loadHealth} />

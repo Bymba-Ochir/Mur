@@ -36,8 +36,8 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         <div className="phone-fact"><dt>{t('clinics_phone').replace(':', '')}</dt><dd className="phone-list">{(clinic.phones || [clinic.phone]).map((phone) => <a key={phone} href={`tel:${phone}`}><Icon name="phone" size={14} />{phone}</a>)}</dd></div>
       </dl>
       <div className="clinic-actions">
-        {onSelect ? <Button variant={selected ? 'secondary' : 'ghost'} onClick={onSelect} aria-pressed={selected} aria-label={selected ? undefined : `${t('clinics_show_map')}: ${clinic.name}`}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
-        {onBook && <Button variant="ghost" onClick={onBook} aria-describedby="clinic-call-first"><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
+        {onSelect ? <Button variant={selected ? 'secondary' : 'secondary'} onClick={onSelect} aria-pressed={selected} aria-label={selected ? undefined : `${t('clinics_show_map')}: ${clinic.name}`}><Icon name="pin" size={15} />{selected ? t('clinics_selected') : t('clinics_show_map')}</Button> : <a href={clinic.location?.mapUrl ?? clinicMapSearchUrl(clinic)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} />{mapLabel}</a>}
+        {onBook && <Button variant="secondary" onClick={onBook} aria-describedby="clinic-call-first"><Icon name="calendar" size={15} />{t('clinics_book')}</Button>}
         <button type="button" className="clinic-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {t(expanded ? 'clinics_less' : 'clinics_more')}
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -85,7 +85,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .phone-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         a { color: var(--field-label); font-weight: 600; text-decoration: none; }
         a:hover { color: var(--ink); }
-        .phone-list a { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch-target); padding: var(--sp-1) var(--sp-3); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-md); font-weight: 700; }
+        .phone-list a { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch-target); padding: var(--sp-1) var(--sp-3); background: var(--btn-soft); border-radius: var(--r-sm); }
         /* The clinic confirms every visit by phone, so calling is the main action. */
         .phone-list a:first-child { color: var(--text-on-accent); background: var(--primary-dark); }
         .clinic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1.5; }
@@ -94,7 +94,6 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .services { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         .services li { padding: var(--sp-1) var(--sp-3); color: var(--field-label); background: color-mix(in srgb, var(--field-label) 12%, var(--card)); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 600; }
         .clinic-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-        .clinic-actions :global(.btn-base[data-variant='ghost']) { color: var(--field-label); }
         .clinic-actions > a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); font-size: var(--text-base); }
         .clinic-source { border-top: 1px solid var(--line); font-size: var(--text-xs); }
         .clinic-source summary { padding-top: var(--sp-3); color: var(--text-secondary); font-weight: 600; cursor: pointer; }
@@ -124,7 +123,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
           .clinic-card:not(.expanded) .phone-extra,
           .clinic-card:not(.expanded) .phone-list a:not(:first-child),
           .clinic-card:not(.expanded) .clinic-actions > :global(*:not(.clinic-more)) { display: none; }
-          .clinic-more { margin: 0; padding: 0 var(--sp-1); border: 1px solid var(--field-border); border-radius: var(--r-md); }
+          .clinic-more { margin: 0; padding: 0 var(--sp-1); background: var(--btn-soft); border-radius: var(--r-sm); }
           .clinic-actions > :global(*:not(.clinic-more)) { order: 1; }
           .phone-extra { order: 2; }
           .extra { order: 3; }

@@ -70,11 +70,11 @@ export default function ReportButton({ petId }: { petId: string }) {
         .report-panel > p { margin-bottom:var(--sp-2); color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }
         .reason-list { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
         .reason-chip {
-          min-height:36px; font:600 var(--text-xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-md);
-          border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--field-label);
-          transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+          min-height:var(--touch-target); font:600 var(--text-xs) var(--font-body); padding: 4px 10px; border-radius: var(--r-sm);
+          border: 1px solid transparent; background: var(--btn-soft); cursor: pointer; color: var(--field-label);
+          transition: background 0.15s ease;
         }
-        .reason-chip:hover { border-color: var(--accent); background: var(--eyebrow-bg); }
+        .reason-chip:hover { background: var(--btn-soft-hover); }
         .reason-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .reason-chip:disabled { opacity: 0.6; cursor: not-allowed; }
         @media(max-width:560px){.reason-list{display:grid;grid-template-columns:1fr 1fr}.reason-chip{width:100%}}

@@ -325,11 +325,11 @@ function AuthenticatedSittingForm() {
         .remove-photo{align-self:flex-start;min-height:var(--touch-target);padding:var(--sp-2);color:var(--alert);background:transparent;border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--text-base);font-weight:700;cursor:pointer}.remove-photo:hover{background:var(--alert-bg)}
         .field-hint{margin:var(--sp-1) 0;color:var(--muted);font-size:var(--text-xs);line-height:1.5}.field-error{margin:var(--sp-1) 0 0;color:var(--alert);font-size:var(--text-xs);font-weight:600}.optional{color:var(--muted);font-weight:400}.coordinates{margin:var(--sp-1) 0 0;color:var(--muted);font-size:var(--text-xs)}
         .locate-btn {
-          background: var(--eyebrow-bg); border: 1.5px solid var(--line); border-radius: var(--r-sm);
+          background: var(--btn-soft); border: 1px solid transparent; border-radius: var(--r-sm);
           padding: var(--sp-2) var(--sp-3); font-size: var(--text-base); width: 100%; color: var(--field-label); font-weight: 600;
           min-height: var(--touch-target); cursor: pointer; margin-top: var(--sp-4); font-family: var(--font-body);
         }
-        .locate-btn:hover { border-color: var(--accent); }
+        .locate-btn:hover { background: var(--btn-soft-hover); }
         .locate-btn:disabled { opacity: 0.6; cursor: default; }
         .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .form-submit { margin-top: var(--sp-5); }

@@ -87,7 +87,7 @@ describe('page detail safeguards', () => {
   it('listings keeps explicit filter labels and stable responsive grids', () => {
     const listings = source('app/listings/ListingsPage.tsx');
     expect(listings).toContain('listings_search_label');
-    expect(listings).toContain('aria-labelledby="listings-filters-heading"');
+    expect(listings).toContain("<FilterBar title={t('listings_filters_label')}");
     expect(listings).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(listings).toContain('@media (max-width: 900px)');
     expect(listings).toContain('@media (max-width: 600px)');
@@ -168,7 +168,7 @@ describe('page detail safeguards', () => {
   it('adoption listing has labeled filters and stable responsive grids', () => {
     const listing = source('app/adoptions/AdoptionsPage.tsx');
     const card = source('components/AdoptionCard.tsx');
-    expect(listing).toContain('aria-labelledby="adoption-filters-title"');
+    expect(listing).toContain("<FilterBar title={t('adoptions_filters_title')}");
     expect(listing).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(listing).toContain('@media (max-width: 1000px)');
     expect(listing).toContain('@media (max-width: 560px)');
@@ -197,7 +197,7 @@ describe('page detail safeguards', () => {
     const listing = source('app/sitting/SittingPage.tsx');
     const card = source('components/SittingCard.tsx');
     const cardView = source('components/SittingCardView.tsx');
-    expect(listing).toContain('aria-labelledby="sitting-filters-title"');
+    expect(listing).toContain("<FilterBar title={t('sitting_filters_title')}");
     expect(listing).toContain('grid-template-columns:repeat(3,minmax(0,1fr))');
     expect(listing).toContain('@media(max-width:1000px)');
     expect(listing).toContain('@media(max-width:560px)');
@@ -231,7 +231,7 @@ describe('page detail safeguards', () => {
     const list = source('components/VetClinicList.tsx');
     const card = source('components/ClinicCard.tsx');
     const map = source('components/ClinicMap.tsx');
-    expect(list).toContain('aria-labelledby="clinic-filters-title"');
+    expect(list).toContain("<FilterBar title={t('clinics_filters_title')}");
     expect(list).toContain('className="clinic-explorer"');
     expect(list).toContain('@media(max-width:1100px)');
     expect(list).toContain('clinics_data_notice_title');

@@ -64,7 +64,7 @@ export default function GuestSightingInbox({ petId, resolved, onPublicChange, on
   return <section id="guest-sightings" className="guest-inbox" aria-label={t('guest_sighting_inbox')} aria-busy={busy}>
     <div className="guest-inbox-header">
       <p>{t('guest_sighting_inbox_hint')}</p>
-      <Button variant="ghost" size="sm" disabled={busy} onClick={() => void load()}>
+      <Button variant="secondary" size="sm" disabled={busy} onClick={() => void load()}>
         {t('guest_sighting_refresh')}
       </Button>
     </div>
@@ -81,29 +81,29 @@ export default function GuestSightingInbox({ petId, resolved, onPublicChange, on
         {details.place && <p>{details.place}</p>}
         {details.sighted_at && <p>{t('sightings_time_seen')} <time dateTime={details.sighted_at}>{format.format(new Date(details.sighted_at))}</time></p>}
         <div className="guest-inbox-actions">
-          {details.lat != null && details.lng != null && <Button variant="ghost" size="sm" onClick={() => onShowOnMap(details)}>
+          {details.lat != null && details.lng != null && <Button variant="secondary" size="sm" onClick={() => onShowOnMap(details)}>
             <Icon name="pin" size={16} aria-hidden="true" /> {t('sightings_map_show')}
           </Button>}
-          <Button variant="ghost" size="sm" disabled={busy || Boolean(item.useful_at)} onClick={() => void act(item.id, 'useful')}>
+          <Button variant="secondary" size="sm" disabled={busy || Boolean(item.useful_at)} onClick={() => void act(item.id, 'useful')}>
             {t(item.useful_at ? 'guest_sighting_useful_done' : 'guest_sighting_useful')}
           </Button>
-          {item.state !== 'published' && !resolved && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void act(item.id, 'publish')}>
+          {item.state !== 'published' && !resolved && <Button variant="secondary" size="sm" disabled={busy} onClick={() => void act(item.id, 'publish')}>
             {t('guest_sighting_publish')}
           </Button>}
           {details.photo_share_allowed && !details.photoPublic && !resolved && <Button variant="secondary" size="sm" disabled={busy}
             onClick={() => void act(item.id, 'publish_photo')}>{t('guest_sighting_publish_photo')}</Button>}
-          {details.photoPublic && <Button variant="ghost" size="sm" disabled={busy}
+          {details.photoPublic && <Button variant="secondary" size="sm" disabled={busy}
             onClick={() => void act(item.id, 'hide_photo')}>{t('guest_sighting_hide_photo')}</Button>}
-          {item.state !== 'hidden' && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void act(item.id, 'hide')}>
+          {item.state !== 'hidden' && <Button variant="secondary" size="sm" disabled={busy} onClick={() => void act(item.id, 'hide')}>
             {t('guest_sighting_hide')}
           </Button>}
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDetails(null)}>{t('sightings_close')}</Button>
         </div>
-      </> : <Button variant="ghost" size="sm" disabled={busy} onClick={() => void act(item.id, 'view')}>
+      </> : <Button variant="secondary" size="sm" disabled={busy} onClick={() => void act(item.id, 'view')}>
         {t(item.first_viewed_at ? 'guest_sighting_view' : 'guest_sighting_view_new')}
       </Button>}
     </article>)}
-    {hasMore && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void load(items.at(-1))}>{t('sightings_load_more')}</Button>}
+    {hasMore && <Button variant="secondary" size="sm" disabled={busy} onClick={() => void load(items.at(-1))}>{t('sightings_load_more')}</Button>}
     <style jsx>{`
       .guest-inbox { scroll-margin-top:7rem; display:grid; gap:var(--sp-3); }
       .guest-inbox p { color:var(--text-secondary); font-size:var(--text-base); }

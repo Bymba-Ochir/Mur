@@ -23,12 +23,12 @@ export default function ShareMenu({ url, title, children }: { url: string; title
       </div>
       <style jsx>{`
         .share-menu :global(.share-btn) {
-          border: 1px solid var(--border-subtle); border-radius: var(--r-md);
-          background: var(--surface-2); color: var(--text-primary);
+          border: 1px solid transparent; border-radius: var(--r-sm);
+          background: var(--btn-soft); color: var(--field-label); font-size: var(--text-base);
           transition: background-color var(--dur-fast) var(--ease-out);
         }
-        .share-menu :global(.share-btn:hover) { background: var(--surface-3); transform: none; box-shadow: none; filter: none; }
-        .share-menu :global(.btn-base) { border-radius: var(--r-md); }
+        .share-menu :global(.share-btn:hover) { background: var(--btn-soft-hover); transform: none; box-shadow: none; filter: none; }
+        .share-menu :global(.btn-base) { border-radius: var(--r-sm); }
         @media (max-width: 560px) { .share-menu :global(.btn-base) { width: 100%; } }
         @media (prefers-reduced-motion: reduce) { .share-menu :global(.share-btn) { transition: none; } }
       `}</style>

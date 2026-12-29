@@ -71,7 +71,7 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
         .share-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
         .share-btn {
           min-height:var(--touch-target); display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
-          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: none; cursor: pointer;
+          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: none; cursor: pointer;
           font-family:var(--font-body); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
           transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
         }

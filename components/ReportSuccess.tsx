@@ -79,10 +79,10 @@ export default function ReportSuccess({ petId, status, onAddAnother }: { petId: 
         li:nth-child(2) > p { margin-bottom: 0; }
         li:nth-child(2) > .poster-later { margin-block: var(--sp-3) var(--sp-4); }
         .next-steps :global(.share-btn), .next-steps :global(.btn-base), .next-steps :global(.notify-btn) {
-          padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
-          background: var(--surface-2); color: var(--text-primary); font-size: var(--text-xs); font-weight: 600;
+          padding: var(--sp-2) var(--sp-3); border: 1px solid transparent; border-radius: var(--r-sm);
+          background: var(--btn-soft); color: var(--field-label); font-size: var(--text-base); font-weight: 600;
         }
-        .next-steps :global(.share-btn:hover), .next-steps :global(.btn-base:hover), .next-steps :global(.notify-btn:hover) { background: var(--surface-3); color: var(--text-primary); transform: none; box-shadow: none; filter: none; }
+        .next-steps :global(.share-btn:hover), .next-steps :global(.btn-base:hover), .next-steps :global(.notify-btn:hover) { background: var(--btn-soft-hover); color: var(--field-label); transform: none; box-shadow: none; filter: none; }
         .next-steps :global(.share-btn.fb) { border-color: transparent; background: var(--primary-dark); color: #fff; }
         .next-steps :global(.share-btn.fb:hover) { background: var(--primary-dark); color: #fff; filter: brightness(1.08); }
         .next-steps :global(.account-alerts + .notify-box) { margin-top: var(--sp-2); }

@@ -95,7 +95,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
     }
   }
 
-  if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('adoption_detail_error_title')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} variant="ghost">{t('adoptions_back_to_list')}</Button></div></div></div>;
+  if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('adoption_detail_error_title')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} variant="secondary">{t('adoptions_back_to_list')}</Button></div></div></div>;
   if (!adoption) return <div className="page-shell page-shell--narrow"><div className="detail-skeleton" aria-busy="true" aria-label={t('detail_loading')}><span className="skeleton-media" /><div className="skeleton-lines"><span /><span /><span /><span /></div><style jsx>{`.detail-skeleton{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(18rem,.9fr);gap:var(--sp-6)}.skeleton-media,.skeleton-lines{min-height:24rem;border-radius:var(--r-lg);background:var(--surface-3);animation:pulse 1.4s ease-in-out infinite}.skeleton-lines{display:grid;align-content:start;gap:var(--sp-4);padding:var(--sp-6)}.skeleton-lines span{height:2.5rem;border-radius:var(--r-sm);background:var(--line)}.skeleton-lines span:first-child{width:62%}@keyframes pulse{50%{opacity:.58}}@media(max-width:900px){.detail-skeleton{grid-template-columns:1fr}.skeleton-media{min-height:18rem}.skeleton-lines{min-height:16rem}}@media(prefers-reduced-motion:reduce){.skeleton-media,.skeleton-lines{animation:none}}`}</style></div></div>;
 
   return (
@@ -157,7 +157,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
 
             {isOwner && (
               <div className="owner-actions">
-                <Button variant="ghost" onClick={() => void startEditing()}>{t('detail_edit_btn')}</Button>
+                <Button variant="secondary" onClick={() => void startEditing()}>{t('detail_edit_btn')}</Button>
                 <Button variant="danger" onClick={handleDelete} disabled={deleting}>
                   {deleting ? t('detail_deleting') : t('detail_delete_btn')}
                 </Button>
@@ -207,7 +207,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         .phone-section { margin-top: var(--sp-4); }
         .phone-link {
           display: inline-flex; align-items: center; gap: var(--sp-2); min-height:var(--touch-target);padding:var(--sp-2) var(--sp-3);
-          font-size: var(--text-base); font-weight: 700; color: var(--field-label); background:var(--eyebrow-bg);border-radius:var(--r-sm);text-decoration: none;
+          font-size: var(--text-base); font-weight: 600; color: var(--field-label); background:var(--btn-soft);border-radius:var(--r-sm);text-decoration: none;
         }
         .owner-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
         .owner-actions :global(.btn-base) { flex: 1; min-height: var(--touch-target); }

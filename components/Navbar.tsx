@@ -1,9 +1,8 @@
 'use client';
-import { Suspense, useEffect, useState, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { isSeenVisit } from '../lib/listingFilters';
+import { usePathname } from 'next/navigation';
+import { SEEN_HREF, withSeenVisit } from './SeenVisit';
 import { useAuth } from '../lib/useAuth';
 import { isAdmin } from '../lib/adminService';
 import ThemeToggle from './ThemeToggle';
@@ -22,16 +21,6 @@ function truncateEmail(email: string): string {
   const [local] = email.split('@');
   if (!local) return email;
   return local.length > 10 ? `${local.slice(0, 9)}…` : local;
-}
-
-const SEEN_HREF = '/listings?status=lost&seen=1';
-
-/** Both listing links open one page; only the address says which of them is current. */
-function SeenVisit({ children }: { children: (seen: boolean) => ReactNode }) {
-  return children(isSeenVisit(useSearchParams().toString()));
-}
-function withSeenVisit(children: (seen: boolean) => ReactNode) {
-  return <Suspense fallback={children(false)}><SeenVisit>{children}</SeenVisit></Suspense>;
 }
 
 export default function Navbar() {

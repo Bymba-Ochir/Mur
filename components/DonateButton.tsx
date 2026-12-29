@@ -15,7 +15,7 @@ export default function DonateButton({ bankTransfer }: { bankTransfer?: BankTran
   const label = t('donate_btn');
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)} aria-haspopup="dialog">{label}</Button>
+      <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog">{label}</Button>
       {open && (bankTransfer ? (
         <Modal open onClose={close} title={t('donate_title')} closeLabel={t('donate_close')} width="sm">
           <p>{t('donate_transfer_hint')}</p>

@@ -42,7 +42,7 @@ export default function ConditionsSection({ petId, conditions, onUpdate }: { pet
     <section className="record-section" aria-labelledby={`conditions-${petId}`}>
       <header className="section-header">
         <div><span className="section-icon"><Icon name="cross" size={19} /></span><h3 id={`conditions-${petId}`}>{t('health_section_conditions')}</h3><span className="count">{conditions.length}</span></div>
-        <Button variant="ghost" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_condition_add')}</Button>
+        <Button variant="secondary" size="sm" onClick={() => setShowForm((open) => !open)} aria-expanded={showForm}><Icon name={showForm ? 'close' : 'plus'} size={15} />{showForm ? t('health_cancel_add') : t('health_condition_add')}</Button>
       </header>
       {showForm && <form className="record-form" onSubmit={handleAdd}>
         <p>{t('health_condition_hint')}</p>
@@ -51,7 +51,7 @@ export default function ConditionsSection({ petId, conditions, onUpdate }: { pet
           <label><span>{t('health_diagnosis_date')}</span><input className="field" type="date" value={diagnosisDate} onChange={(event) => setDiagnosisDate(event.target.value)} /></label>
           <label className="wide"><span>{t('health_condition_notes')}</span><textarea className="field" value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={1000} /></label>
         </div>
-        <Button type="submit" variant="accent" size="sm" disabled={busy || !name.trim()} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
+        <Button type="submit" variant="secondary" size="sm" disabled={busy || !name.trim()} aria-busy={busy}>{busy ? t('health_saving') : t('health_add_details')}</Button>
       </form>}
       {conditions.length === 0 ? <div className="record-empty"><Icon name="cross" size={22} /><p>{t('health_condition_none')}</p></div> : <ul className="record-list">
         {conditions.map((item) => <li key={item.id}><div><strong>{item.conditionName}</strong>{(item.diagnosisDate || item.notes) && <small>{item.diagnosisDate && <><Icon name="calendar" size={13} />{item.diagnosisDate}</>}{item.diagnosisDate && item.notes ? ' · ' : ''}{item.notes}</small>}</div><button type="button" className="delete-button" disabled={deletingId === item.id} onClick={() => void handleDelete(item.id)} aria-label={`${t('health_delete_item')}: ${item.conditionName}`}><Icon name="trash" size={16} /></button></li>)}

@@ -15,10 +15,10 @@ export default function AnalyticsPreferences() {
       <h2 id={titleId}>{t('analytics_preferences_title')}</h2>
       <p>{t('analytics_preferences_description')}</p>
       <div className="consent-actions" role="group" aria-labelledby={titleId}>
-        <Button size="sm" variant={consent === 'accepted' ? 'primary' : 'ghost'} aria-pressed={consent === 'accepted'} onClick={() => setConsentStatus('accepted')}>
+        <Button size="sm" variant={consent === 'accepted' ? 'primary' : 'secondary'} aria-pressed={consent === 'accepted'} onClick={() => setConsentStatus('accepted')}>
           {t('consent_accept')}
         </Button>
-        <Button size="sm" variant={consent === 'declined' ? 'primary' : 'ghost'} aria-pressed={consent === 'declined'} onClick={() => setConsentStatus('declined')}>
+        <Button size="sm" variant={consent === 'declined' ? 'primary' : 'secondary'} aria-pressed={consent === 'declined'} onClick={() => setConsentStatus('declined')}>
           {t('consent_decline')}
         </Button>
       </div>

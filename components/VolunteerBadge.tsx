@@ -64,10 +64,10 @@ function DistrictVolunteers({ district, userId }: { district: District; userId: 
       {loadError ? (
         <>
           <p className="volunteer-error" role="alert">{t('listings_volunteer_load_error')}</p>
-          <Button onClick={retry} variant="ghost" size="sm">{t('err_retry')}</Button>
+          <Button onClick={retry} variant="secondary" size="sm">{t('err_retry')}</Button>
         </>
       ) : (
-        <Button onClick={handleToggle} disabled={busy || count === null} aria-busy={busy || count === null} variant={joined ? 'ghost' : 'primary'} size="sm">
+        <Button onClick={handleToggle} disabled={busy || count === null} aria-busy={busy || count === null} variant={joined ? 'secondary' : 'primary'} size="sm">
           {count === null ? t('listings_volunteer_loading') : joined ? t('listings_volunteer_leave') : t('listings_volunteer_join')}
         </Button>
       )}
@@ -78,10 +78,10 @@ function DistrictVolunteers({ district, userId }: { district: District; userId: 
         .volunteer-box {
           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
           min-height: 58px; padding: var(--sp-2) var(--sp-3); color: var(--primary);
-          background: var(--eyebrow-bg); border: 1px solid var(--glass-border); border-radius: var(--r-md);
+          background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
         }
         .volunteer-copy { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--text-xs); line-height: 1.45; }
-        .volunteer-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; background: var(--surface-2); border-radius: 50%; }
+        .volunteer-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; background: var(--eyebrow-bg); border-radius: 50%; }
         @media (max-width: 560px) {
           .volunteer-box { align-items: stretch; flex-direction: column; padding: var(--sp-3); }
           .volunteer-box :global(.btn-base) { width: 100%; }

@@ -44,11 +44,11 @@ export default function AnalyticsNotice() {
         .analytics-notice a :global(svg) { display: inline; vertical-align: -2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
-          min-height: var(--touch-target); border: none; border-radius: var(--r-md); padding: 8px 14px;
+          min-height: var(--touch-target); border: none; border-radius: var(--r-sm); padding: 8px 14px;
           font-weight: 600; font-size: var(--text-xs); cursor: pointer;
         }
         .accept { background: var(--primary-dark); color: var(--text-on-accent); }
-        .decline { background: transparent; color: var(--text-primary); border: 1px solid var(--field-border); }
+        .decline { background: var(--btn-soft); color: var(--field-label); }
         .analytics-actions button:focus-visible,.analytics-notice a:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         @media (max-width: 767px) {
           .analytics-notice {

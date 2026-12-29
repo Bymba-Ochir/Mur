@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className={styles.desc}>{t('err_desc')}</p>
       <div className={styles.actions}>
         <Button className={styles.action + ' ' + styles.primary} onClick={reset}>{t('err_retry')}</Button>
-        <Button as="link" href="/" className={styles.action} variant="ghost">{t('nf_home')}</Button>
+        <Button as="link" href="/" className={styles.action} variant="secondary">{t('nf_home')}</Button>
       </div>
     </section>
   );

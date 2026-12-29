@@ -21,23 +21,21 @@ export default function PetDetailSkeleton({ photo }: { photo?: ReactNode }) {
         .detail-skeleton {
           display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(365px, 1fr); grid-template-rows:auto auto 1fr auto;
           grid-template-areas:"photo title" "photo actions" "photo contact" "facts facts"; gap:18px clamp(20px, 3vw, 36px); align-items:start;
-          padding-top:44px; margin-bottom:var(--sp-5);
+          padding-top:52px; margin-bottom:var(--sp-5);
         }
         .heading { grid-area:title; display:grid; gap:10px; }
         .line, .photo, .facts, .contact { background:var(--thumb-bg); border-radius:var(--r-sm); }
         .status { width:55%; height:32px; }
         .title { width:75%; height:36px; }
         .place { width:40%; height:20px; }
-        .photo { grid-area:photo; aspect-ratio:1.3; border-radius:var(--r-lg); }
+        .photo { grid-area:photo; aspect-ratio:1.5; border-radius:var(--r-lg); }
         .photo :global(img) { object-fit:cover; }
-        .actions { grid-area:actions; height:50px; border-radius:var(--r-md); }
+        .actions { grid-area:actions; height:var(--touch-target); border-radius:var(--r-sm); }
         .facts { grid-area:facts; height:200px; border-radius:var(--r-md); }
         .contact { grid-area:contact; align-self:stretch; min-height:256px; border-radius:var(--r-md); }
         .sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-        /* The back button above is taller on touch screens. */
-        @media (pointer: coarse) { .detail-skeleton { padding-top:52px; } }
         @media (max-width: 900px) {
-          .detail-skeleton { grid-template-columns:minmax(0, 1fr); grid-template-areas:"title" "photo" "actions" "facts" "contact"; grid-template-rows:auto; gap:var(--sp-4); padding-top:46px; }
+          .detail-skeleton { grid-template-columns:minmax(0, 1fr); grid-template-areas:"title" "photo" "actions" "facts" "contact"; grid-template-rows:auto; gap:var(--sp-4); }
           .heading { gap:6px; }
           .title { height:26px; }
           .place { display:none; }

@@ -9,7 +9,7 @@ export default function EmptyLinks() {
   return (
     <div className="empty-links">
       <Button as="link" href="/listings" variant="secondary"><Icon name="search" size={16} />{t('empty_try_listings')}</Button>
-      <Button as="link" href="/clinics" variant="ghost"><Icon name="cross" size={16} />{t('empty_try_clinics')}</Button>
+      <Button as="link" href="/clinics" variant="secondary"><Icon name="cross" size={16} />{t('empty_try_clinics')}</Button>
       <style jsx>{`
         .empty-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
         .empty-links :global(.btn-base) { min-height: var(--touch-target); }

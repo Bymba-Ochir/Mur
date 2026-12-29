@@ -24,7 +24,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <p className={styles.desc}>{err_desc}</p>
           <div className={styles.actions}>
             <Button className={styles.action + ' ' + styles.primary} onClick={reset}>{err_retry}</Button>
-            <Button as="anchor" href="/" className={styles.action} variant="ghost">{nf_home}</Button>
+            <Button as="anchor" href="/" className={styles.action} variant="secondary">{nf_home}</Button>
           </div>
         </main>
       </body>
