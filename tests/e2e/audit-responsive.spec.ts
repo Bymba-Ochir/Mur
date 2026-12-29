@@ -128,7 +128,7 @@ for (const { width, height } of [
   { width: 320, height: 568 }, { width: 360, height: 640 },
   { width: 375, height: 667 }, { width: 390, height: 844 },
 ]) {
-  test(`listings results stay visible with the consent notice at ${width}px`, async ({ page }) => {
+  test(`the consent notice waits below the listings results at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.addInitScript(() => {
       localStorage.setItem('mur-onboarding-v2-seen', '1');
@@ -138,7 +138,7 @@ for (const { width, height } of [
     await page.route('http://127.0.0.1:54321/rest/v1/pets?**', route => route.fulfill({ json: [] }));
     await page.goto('/listings?status=found');
 
-    const notice = page.locator('[data-floating-notice="analytics"]');
+    const notice = page.locator('.analytics-notice');
     const emptyTitle = page.locator('.empty-title');
     const filters = page.locator('.filters-panel');
     const resultsStatus = page.locator('.results-status');
@@ -157,7 +157,7 @@ for (const { width, height } of [
       emptyTitle.boundingBox(),
       filters.boundingBox(),
     ]);
-    expect(text!.width).toBeGreaterThan(noticeBox!.width - 24);
+    expect(text!.width).toBeGreaterThan(noticeBox!.width - 28);
     expect(text!.y + text!.height).toBeLessThan(buttons!.y);
     expect(title!.y).toBeLessThan(filtersBox!.y + filtersBox!.height + 48);
     expect(title!.y + title!.height).toBeLessThan(noticeBox!.y);

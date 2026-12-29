@@ -5,7 +5,8 @@ import Icon from './ui/icons';
 
 // Апп cookie хэрэглэдэггүй тул энэ нь "cookie" баннер биш — зөвхөн нэргүй
 // статистик (Vercel Analytics/Speed Insights) цуглуулдгийг мэдэгдэх,
-// хэрэглэгчид зөвшөөрөх/татгалзах боломж өгөх хөнгөн мэдэгдэл юм.
+// хэрэглэгчид зөвшөөрөх/татгалзах боломж өгөх хөнгөн мэдэгдэл юм. Хуудасны төгсгөлд,
+// хөл хэсгийн өмнө байрладаг тул товч, талбарыг халхлахгүй.
 export default function AnalyticsNotice() {
   const { t } = useLanguage();
   // localStorage-тэй синхрончлогдсон зөвшөөрөл — useSyncExternalStore.
@@ -20,7 +21,7 @@ export default function AnalyticsNotice() {
   if (!visible) return null;
 
   return (
-    <div className="analytics-notice" data-floating-notice="analytics" role="region" aria-label={t('consent_text')}>
+    <div className="analytics-notice" role="region" aria-label={t('consent_text')}>
       <span className="notice-icon" aria-hidden="true"><Icon name="info" size={19} /></span>
       <p>{t('consent_text')} <a href="/privacy">{t('footer_privacy')}<Icon name="arrowRight" size={14} /></a></p>
       <div className="analytics-actions">
@@ -30,12 +31,10 @@ export default function AnalyticsNotice() {
 
       <style jsx>{`
         .analytics-notice {
-          position: fixed; bottom: calc(var(--sp-3) + var(--safe-bottom)); left: 50%; z-index: 145;
-          width: min(760px, calc(100vw - 32px)); transform:translateX(-50%);
+          width: min(760px, calc(100% - 32px)); margin: 0 auto var(--sp-6);
           display: grid; grid-template-columns:36px minmax(0,1fr) auto; align-items: center; gap: var(--sp-3);
           background: var(--card); color: var(--ink);
           border: 1px solid var(--line); border-radius:var(--r-lg);
-          box-shadow: var(--shadow-lift);
           padding: var(--sp-3) var(--sp-4);
           font-size: var(--text-base);
         }
@@ -45,25 +44,23 @@ export default function AnalyticsNotice() {
         .analytics-notice a :global(svg) { display: inline; vertical-align: -2px; }
         .analytics-actions { display: flex; gap: var(--sp-2); }
         .analytics-actions button {
-          min-height:var(--touch-target-sm); border: none; border-radius: var(--r-md); padding: 8px 14px;
+          min-height: var(--touch-target); border: none; border-radius: var(--r-md); padding: 8px 14px;
           font-weight: 600; font-size: var(--text-xs); cursor: pointer;
         }
         .accept { background: var(--primary-dark); color: var(--text-on-accent); }
-        .decline { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+        .decline { background: transparent; color: var(--text-primary); border: 1px solid var(--field-border); }
         .analytics-actions button:focus-visible,.analytics-notice a:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         @media (max-width: 767px) {
           .analytics-notice {
-            bottom: calc(var(--sp-2) + var(--safe-bottom));
-            width: calc(100% - 16px);
             grid-template-columns: minmax(0, 1fr);
             gap: 8px;
-            padding: 8px 10px;
+            padding: var(--sp-3);
             border-radius: var(--r-md);
             font-size: var(--text-xs);
           }
           .notice-icon { display: none; }
           .analytics-notice p { line-height: 1.3; }
-          .analytics-actions button { flex: 1; min-height: var(--touch-target); padding: 6px 8px; font-size: var(--text-xs); }
+          .analytics-actions button { flex: 1; }
         }
       `}</style>
     </div>

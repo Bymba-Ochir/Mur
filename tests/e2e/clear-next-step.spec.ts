@@ -37,6 +37,31 @@ test('a found animal on the home page does not ask for sightings', async ({ page
   await expect(page.locator('.preview-actions a')).toHaveCount(1);
 });
 
+for (const [width, height] of [[1280, 620], [1024, 768], [390, 664], [320, 568]]) {
+  test(`first-visit notices cover nothing at ${width}x${height}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('mur-onboarding-v2-seen', '1'));
+    await withPet(page);
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const consent = page.locator('.analytics-notice');
+    await expect(consent).toBeVisible();
+    const footer = (await page.locator('footer').first().boundingBox())!;
+    const main = (await page.locator('#main-content').boundingBox())!;
+    const box = (await consent.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(main.y + main.height);
+    expect(box.y + box.height).toBeLessThanOrEqual(footer.y);
+    if (width > 640) {
+      await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
+      const install = page.locator('.install-banner');
+      await expect(install).toBeVisible();
+      expect((await install.boundingBox())!.y).toBeGreaterThanOrEqual(main.y + main.height);
+      await expect(install).toHaveCSS('position', 'static');
+    }
+    await consent.getByRole('button', { name: 'Татгалзах' }).click();
+    await expect(consent).toHaveCount(0);
+  });
+}
+
 const accountPages = ['/messages', '/notifications', '/activity', '/my-pets', '/saved', '/settings', '/profile', '/profile/edit', '/adoptions/new', '/sitting/new'];
 
 test('account pages ask a visitor to sign in before the scripts arrive', async ({ page }) => {
@@ -81,5 +106,11 @@ for (const [path, table] of [['/adoptions', 'adoptions'], ['/sitting', 'sitting_
     const recent = page.getByRole('region', { name: 'Сүүлийн алдсан, олдсон зар' });
     await expect(recent.getByRole('heading', { name: /Бамбар/ })).toBeVisible();
     await expect(recent).toHaveAttribute('aria-busy', 'false');
+    // One listing leaves room for the next step, so the row reaches the end of the page.
+    if (page.viewportSize()!.width > 900) {
+      const invite = (await recent.getByRole('complementary').boundingBox())!;
+      const row = (await recent.boundingBox())!;
+      expect(Math.abs(invite.x + invite.width - row.x - row.width)).toBeLessThanOrEqual(1);
+    }
   });
 }

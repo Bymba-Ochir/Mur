@@ -35,15 +35,13 @@ describe('page detail safeguards', () => {
     expect(globals).toContain('grid-template-columns: 17px minmax(0, 1fr)');
   });
 
-  it('stacks floating notices and uses SVG fallbacks', () => {
+  it('leaves room for the install notice and uses SVG fallbacks', () => {
     const globals = source('app/globals.css');
     const install = source('components/InstallPrompt.tsx');
-    const analytics = source('components/AnalyticsNotice.tsx');
     const avatar = source('components/ui/Avatar.tsx');
     const onboarding = source('components/Onboarding.tsx');
-    expect(globals).toContain("body:has([data-floating-notice='analytics'])");
+    expect(globals).toContain("body:has([data-floating-notice='install']) .toast-stack");
     expect(install).toContain('data-floating-notice="install"');
-    expect(analytics).toContain('data-floating-notice="analytics"');
     expect(avatar).toContain('<Icon name="paw"');
     expect(onboarding).toContain('<UiIcon name="check"');
     expect(`${install}${avatar}${onboarding}`).not.toMatch(/🐾|⬆️|✓/);
@@ -56,7 +54,7 @@ describe('page detail safeguards', () => {
     const analytics = source('components/AnalyticsNotice.tsx');
     expect(globals).toContain('overflow-x:clip');
     expect(globals).toContain('font-size:16px');
-    expect(globals).toContain("body:has([data-floating-notice='analytics']) main");
+    expect(globals).toContain("body:has([data-floating-notice='install']) main");
     expect(`${toast}${install}${analytics}`).not.toMatch(/bottom:\s*(?:58px|76px)/);
   });
 

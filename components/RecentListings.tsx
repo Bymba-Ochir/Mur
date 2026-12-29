@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { fetchPets } from '../lib/petService';
 import { useLanguage } from '../lib/i18n';
 import type { Pet } from '../lib/types';
+import ListingInvite from './ListingInvite';
 import PetCard from './PetCard';
 import SkeletonCard from './SkeletonCard';
 
@@ -29,6 +30,7 @@ export default function RecentListings() {
       <h2 id="recent-listings-title">{t('recent_listings_title')}</h2>
       <div className="recent-grid">
         {pets ? pets.map(pet => <PetCard key={pet.id} pet={pet} />) : Array.from({ length: COUNT }, (_, index) => <SkeletonCard key={index} />)}
+        {pets && pets.length < COUNT && <ListingInvite beside={pets.length} />}
       </div>
       <style jsx>{`
         .recent { margin-top: var(--sp-6); }

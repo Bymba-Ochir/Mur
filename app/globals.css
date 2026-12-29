@@ -645,17 +645,9 @@ textarea.field { min-height: 90px; resize: vertical; }
 
 ::selection { background: var(--primary); color: var(--text-on-accent); }
 
-/* Fixed notices share one safe stack instead of covering each other. */
-body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
-  bottom: calc(var(--sp-3) + var(--safe-bottom) + 92px);
-}
+/* The install notice stays above the page, so the page and the messages leave room for it. */
 @media (max-width: 640px) {
-  body:has([data-floating-notice='analytics']) [data-floating-notice='install'] {
-    bottom: calc(var(--safe-bottom) + 124px);
-  }
-  body:has([data-floating-notice='analytics']) main { padding-bottom:calc(var(--sp-8) + 112px + var(--safe-bottom)); }
   body:has([data-floating-notice='install']) main { padding-bottom:calc(var(--sp-8) + 104px + var(--safe-bottom)); }
-  body:has([data-floating-notice='analytics']) .toast-stack,
   body:has([data-floating-notice='install']) .toast-stack { bottom:calc(var(--safe-bottom) + 120px); }
 }
 

@@ -78,11 +78,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <FeedbackProvider>
                   <Navbar />
                   <main id="main-content"><PageTransition>{children}</PageTransition></main>
+                  <InstallPrompt />
+                  <AnalyticsProvider />
                   <Footer bankTransfer={bankTransfer} donationsEnabled={getQPayDonationConfig() !== null} />
                 </FeedbackProvider>
-                <InstallPrompt />
                 <Onboarding />
-                <AnalyticsProvider />
               </ToastProvider>
             </LanguageProvider>
           </AuthProvider>

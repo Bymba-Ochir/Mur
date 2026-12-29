@@ -90,17 +90,18 @@ export default function InstallPrompt() {
 
       <style jsx>{`
         .install-banner {
-          position: fixed; bottom: calc(var(--sp-3) + var(--safe-bottom)); left: 50%; z-index: 140;
-          width: min(680px, calc(100vw - 32px)); transform: translateX(-50%);
+          width: min(760px, calc(100% - 32px)); margin: 0 auto var(--sp-6);
           background: var(--brand); color: var(--text-on-accent); padding: 12px 14px;
           display: flex; align-items: center; justify-content: space-between; gap: 12px;
           border: 1px solid color-mix(in srgb, var(--text-on-accent) 20%, transparent);
-          border-radius: var(--r-lg); box-shadow: var(--shadow-lift);
+          border-radius: var(--r-lg);
         }
+        /* Phones keep it in sight; wider screens show it before the footer, where it covers nothing. */
         @media (max-width: 640px) {
           .install-banner {
-            bottom:calc(var(--sp-2) + var(--safe-bottom));
-            width:calc(100vw - 16px);
+            position:fixed; bottom:calc(var(--sp-2) + var(--safe-bottom)); left:50%; z-index:140;
+            width:calc(100vw - 16px); margin:0; transform:translateX(-50%);
+            box-shadow:var(--shadow-lift);
             align-items:center;
             padding:10px;
             border-radius:var(--r-md);
