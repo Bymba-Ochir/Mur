@@ -47,7 +47,7 @@ export default function AdoptionCardView({
 
   return (
     <div className={`pet-card${staticClass}${interactive && detailHref ? ' listing-card--linked' : ''}`} {...containerProps}>
-      <div className="thumb">
+      <div className="thumb listing-media">
         <span className="badge">{badgeLabel}</span>
         {imageNode ?? (
           <span className="emoji" aria-hidden="true"><PetIcon type={type} size={56} /></span>
@@ -95,16 +95,8 @@ export default function AdoptionCardView({
         .pet-card.static { cursor: default; }
         .pet-card.static:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line); }
         .thumb {
-          height: 152px; background: var(--thumb-bg); position: relative;
+          background: var(--thumb-bg); position: relative;
           display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
-        }
-        @media (min-width: 1025px) { .thumb { height: 200px; } }
-        @media (max-width: 640px) { .thumb { height: 180px; } }
-        @media (max-width: 400px) { .thumb { height: 160px; } }
-        .thumb::after {
-          content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
-          background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 100%);
-          pointer-events: none; z-index: 1;
         }
         .thumb :global(img) { transition: transform 0.4s cubic-bezier(.16,1,.3,1); object-fit: cover; width: 100%; height: 100%; }
         .emoji {
@@ -115,16 +107,12 @@ export default function AdoptionCardView({
         }
         @media (min-width: 1025px) { .emoji { width: 96px; height: 96px; } }
         .badge {
-          position: absolute; bottom: 10px; left: 10px; z-index: 2; font-size:var(--text-xs);
+          position: absolute; bottom: 12px; left: 12px; z-index: 2; font-size:var(--text-xs);
           padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); font-weight: 600;
-          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
           background: var(--surface-2); color: var(--text-primary);
           border: 1px solid var(--border-subtle);
-          box-shadow: var(--shadow-xs);
+          display: inline-flex; align-items: center; gap: var(--sp-2);
         }
-        @media (max-width: 480px) { .badge { font-size:var(--text-xs); padding: var(--sp-1) var(--sp-3); bottom: 12px; left: 12px; } }
-        @media (min-width: 1025px) { .badge { font-size:var(--text-xs); padding: var(--sp-1) var(--sp-3); bottom: 14px; left: 14px; } }
-        .badge { display: inline-flex; align-items: center; gap: var(--sp-2); }
         .badge::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
         .info { padding: var(--sp-3) var(--sp-4); flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); }
         @media (max-width: 480px) { .info { padding: var(--sp-3); } }

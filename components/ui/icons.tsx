@@ -11,6 +11,7 @@ export type IconName =
   | 'home'
   | 'bot'
   | 'message'
+  | 'bulb'
   | 'cross'
   | 'heart'
   | 'vaccine'
@@ -91,6 +92,10 @@ const ICONS: Record<IconName, { viewBox: string; paths: ReactNode }> = {
   message: {
     viewBox: '0 0 24 24',
     paths: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  },
+  bulb: {
+    viewBox: '0 0 24 24',
+    paths: <path d="M9 18h6M10 22h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1.2-1 2V18h-5v-1.5c0-.8-.4-1.5-1-2Z" />,
   },
   cross: {
     viewBox: '0 0 24 24',

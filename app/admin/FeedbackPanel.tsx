@@ -72,7 +72,7 @@ export default function FeedbackPanel() {
 
   return (
     <>
-      {result.items.length === 0 && <EmptyState icon={<Icon name="message" size={30} />} title={t('feedback_admin_empty')} />}
+      {result.items.length === 0 && <EmptyState icon={<Icon name="bulb" size={30} />} title={t('feedback_admin_empty')} />}
       <ul className="feedback-list">
         {result.items.map((item) => (
           <li key={item.id}>

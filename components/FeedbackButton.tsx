@@ -20,7 +20,7 @@ export default function FeedbackButton({ fullWidth = false, onOpen }: { fullWidt
 
   return (
     <Button variant="ghost" size="sm" fullWidth={fullWidth} aria-haspopup="dialog" aria-expanded={feedback.open} onClick={() => { onOpen?.(); feedback.show(); }}>
-      <Icon name="message" size={16} aria-hidden="true" />
+      <Icon name="bulb" size={16} aria-hidden="true" />
       {t('feedback_title')}
     </Button>
   );

@@ -70,14 +70,52 @@ test('every card names its kind the same way', async ({ page }) => {
   const looks: string[] = [];
   for (const [path, label] of [['/listings', 'Алдсан'], ['/adoptions', 'Үрчлүүлэх'], ['/sitting', 'Асрах']]) {
     await page.goto(path);
+    // The server's own rows show first, so wait for the example.
+    await expect(page.locator('.listing-card-link').first()).toHaveText(/Бамбар|Жишээ зар/, { timeout: 15_000 });
     const badge = page.locator('.thumb .badge').first();
     await expect(badge).toHaveText(label);
     looks.push(await badge.evaluate(element => {
       const style = getComputedStyle(element);
       return [style.color, style.backgroundColor, style.fontFamily, style.fontSize, style.fontWeight, style.borderRadius, style.textTransform].join(' | ');
     }));
+    // Same photo shape, label place and no shade over the photo.
+    expect(await page.locator('.thumb').first().evaluate(element => {
+      const frame = element.getBoundingClientRect(), label = element.querySelector('.badge')!.getBoundingClientRect();
+      return [Math.round(frame.height / frame.width * 100), Math.round(label.left - frame.left), Math.round(frame.bottom - label.bottom), getComputedStyle(element, '::after').backgroundImage];
+    }), path).toEqual([75, 12, 12, 'none']);
   }
   expect(new Set(looks).size, looks.join('\n')).toBe(1);
+});
+
+for (const width of [1440, 1280, 1024, 920]) {
+  test(`a listing leaves no empty space under its photo at ${width}px`, async ({ page }) => {
+    await prepare(page);
+    await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: route.request().headers().accept?.includes('object') ? row : [row] }));
+    await page.route('**/rest/v1/pet_photos?*', route => route.fulfill({ json: [] }));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/pets/${id}`);
+    await expect(page.locator('.detail-status')).toHaveText('Алдсан');
+    await expect(page.locator('.contact-block')).toBeVisible();
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    await expect(async () => {
+      const [photo, title, contact, facts] = [await box('.media-frame'), await box('.detail-heading'), await box('.contact-block'), await box('.detail-info')];
+      expect(photo.x + photo.width).toBeLessThan(title.x);
+      expect(Math.abs(photo.y + photo.height - contact.y - contact.height)).toBeLessThanOrEqual(1);
+      expect(facts.y - photo.y - photo.height).toBeLessThanOrEqual(24);
+      expect(facts.x).toBeCloseTo(photo.x, 0);
+    }).toPass({ timeout: 5000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test('messages and suggestions have different icons', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const paths = await page.locator('header').evaluate(header => ['a[href="/messages"]', 'button[aria-haspopup="dialog"]']
+    .map(selector => header.querySelector(`:is(${selector}) svg`)?.innerHTML));
+  expect(paths.every(Boolean)).toBe(true);
+  expect(paths[0]).not.toBe(paths[1]);
 });
 
 const accountPages = ['/messages', '/notifications', '/activity', '/my-pets', '/saved', '/settings', '/profile', '/profile/edit', '/adoptions/new', '/sitting/new'];
