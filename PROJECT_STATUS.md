@@ -25,7 +25,7 @@
 
 Нийтлээгүй, локал ажил. Өгөгдлийн сангийн өөрчлөлт, шинэ dependency байхгүй.
 
-- **Утасны гурван үйлдэл.** `PetDetailClient.tsx`: 640 px хүртэл туслах хоёр товчны дүрс нуугдана, 389 px хүртэл гол товчныхоо ч нуугдана, 340 px хүртэл үсэг 13 px.
+- **Утасны гурван үйлдэл.** `PetDetailClient.tsx`: 640 px хүртэл туслах хоёр товчны дүрс нуугдана, 430 px хүртэл гол товчныхоо ч нуугдана, 340 px хүртэл үсэг 13 px.
 - **Чагттай сонголт.** `.filter-choice` (`app/globals.css`) талбарын хүрээ, чагтны нүдтэй. «Надад ойр» `aria-pressed`-тэй, дахин дарахад байршлыг орхино. 340 px хүртэл нүд нуугдана.
 - **Зөвлөгөө.** Шинэ `components/ui/Notice.tsx` гурван газрын тусдаа загварыг орлосон.
 - **Хоосон карт.** `EmptyState`, `.state-panel`, Мэдэгдэл, Хадгалсан, эрүүл мэндийн бүртгэл: энгийн хүрээ, `--r-md`. Тасархай хүрээ зөвхөн зураг оруулах хэсэгт.
@@ -532,7 +532,7 @@ Supabase SQL Editor дээр функц, багана, trigger-ийн тодор
 3. **Таблетын тест** `tests/e2e/sticky-sidebar.spec.ts` өмнө нь 768, 1100 px дээр зураг үргэлж жагсаалтын дээр харагдана гэж хүлээж байв. Локалд хоёр браузерын горимд энэ алдаа давтагдсан. `components/VetClinicList.tsx`-ийн одоогийн дүрмээр 1100 px хүртэл товчоор нээгдэж, 1101 px дээр хажууд шилжихийг шалгадаг болгосон. GitHub-ийн алдааны бүрэн логгүй тул CI-ийн яг ижил шалтгаан болохыг батлаагүй.
 4. **Ажлын баримт** нь шинэчилсэн `AGENTS.md`, `CLAUDE.md` болон шинэ `PROJECT_STATUS.md`, `ROADMAP.md`, `DESIGN_SYSTEM.md`, `CHANGELOG.md`. OneDrive дахь чатын заавар, Founder-ийн материал, Excel хүснэгт тусдаа хадгалагдана.
 5. **Claude Code** [дөрвөн командын тайлбар](CLAUDE.md) болон `.claude/skills/mur-{check,review,release,update}/SKILL.md`. `.gitignore` зөвхөн эдгээр дөрвөн зааврыг зөвшөөрнө. Хувийн тохиргоо, бусад локал skill Git-д ороогүй.
-6. **Багцууд, CI** `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, `vercel.json`. Vite 7.3.8, glob 14.0.9, minimatch 11.0.19, Transformers-ийн ONNX Runtime Node 1.22.0 болон adm-zip 0.6.1. CI ба Vercel нэмэлт GPU файлуудыг алгасахдаа `ONNXRUNTIME_NODE_INSTALL=skip` ашиглана.
+6. **Багцууд, CI** `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, `vercel.json`. Vite 7.3.8, glob 14.0.9, minimatch 11.0.31, Transformers-ийн ONNX Runtime Node 1.22.0 болон adm-zip 0.6.1. CI ба Vercel нэмэлт GPU файлуудыг алгасахдаа `ONNXRUNTIME_NODE_INSTALL=skip` ашиглана.
 7. **Давтан E2E** [docs/TESTING.md](docs/TESTING.md)-д локал хүсэлтийн хязгаарын тайлбар, ижил сан дээр дараалан шалгахад гарах 429-ийг ялгах дарааллыг нэмсэн.
 
 ## 12-р сарын 20-ны локал шалгалт

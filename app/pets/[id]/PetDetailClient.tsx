@@ -382,7 +382,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: auto; }
           .detail-section { margin-top: var(--sp-4); }
         }
-        @media (max-width: 389px) {
+        @media (max-width: 430px) {
           .detail-entry-actions > :global(.btn-base svg) { display: none; }
           .detail-entry-actions > :global(.btn-base), .detail-entry-actions .contact-shortcut { padding-inline: var(--sp-1); }
         }
