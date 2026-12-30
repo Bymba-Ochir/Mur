@@ -85,7 +85,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
         .phone-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         a { color: var(--field-label); font-weight: 600; text-decoration: none; }
         a:hover { color: var(--ink); }
-        .phone-list a { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch-target); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm); }
+        .phone-list a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--touch-target); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm); }
         /* The clinic confirms every visit by phone, so its first number is the only filled button of the card. */
         .phone-list a:first-child { background: var(--btn-soft); }
         @media (hover: hover) and (pointer: fine) { .phone-list a:hover { background: var(--btn-soft); } .phone-list a:first-child:hover { background: var(--btn-soft-hover); } }

@@ -515,7 +515,7 @@ test('the report preview stands right beside the form and ends level with the pa
 
 test('saving a search says what it is for and stays on one line on a phone', async ({ page }) => {
   await prepare(page);
-  await page.goto('/listings');
+  await page.goto('/listings?status=lost');
   const box = page.locator('.filter-actions');
   await expect(box).toContainText('Хайлтаа хадгалбал тохирох шинэ зар гарахад мэдэгдэнэ.');
   // Letters are a little wider on some devices, so the second round spaces them out.
@@ -528,4 +528,38 @@ test('saving a search says what it is for and stays on one line on a phone', asy
     expect(saved.x - save.x - save.width, String(width)).toBeGreaterThanOrEqual(8);
     expect(save.height, `${width} the button keeps one line`).toBeLessThanOrEqual(46);
   }
+});
+
+test('a search can be saved only once there is one', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/listings');
+  const box = page.locator('.filter-actions');
+  const save = box.getByRole('button');
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(box).toContainText('Шүүлтүүр сонговол хайлтаа хадгалж, тохирох шинэ зарын мэдэгдэл авах боломжтой.');
+    await expect(save, String(width)).toHaveCount(0);
+    const [words, saved] = await Promise.all([box.locator('p'), box.locator('.saved-link')].map(async item => (await item.boundingBox())!));
+    // On a phone the link stands alone under the words, so it starts where they start.
+    if (width < 700) expect(Math.abs(saved.x - words.x), String(width)).toBeLessThanOrEqual(1);
+    expect(await overflow(page), String(width)).toBe(0);
+  }
+  await page.getByRole('searchbox').fill('цагаан');
+  await expect(save).toHaveText('Хайлтыг хадгалах');
+  await expect(box).toContainText('Хайлтаа хадгалбал тохирох шинэ зар гарахад мэдэгдэнэ.');
+  await page.getByRole('searchbox').fill('');
+  await expect(save).toHaveCount(0);
+});
+
+test('the phone sign stands clear of the clinic number', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/clinics');
+  const phone = page.locator('.clinic-card .phone-list a').first();
+  await expect(phone).toBeVisible();
+  const gap = await phone.evaluate(link => {
+    const words = document.createRange();
+    words.selectNodeContents(link.lastChild!);
+    return words.getBoundingClientRect().x - link.querySelector('svg')!.getBoundingClientRect().right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8 - 0.1);
 });

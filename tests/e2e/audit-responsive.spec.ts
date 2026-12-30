@@ -241,13 +241,8 @@ for (const { width, height } of [
     for (const action of await page.locator('.empty-actions a').all()) await expect(action).toBeVisible();
     const saveSearch = page.getByRole('button', { name: 'Хайлтыг хадгалах', exact: true });
     const login = page.getByRole('dialog', { name: 'Нэвтрэх' });
-    if (width === 320) {
-      await saveSearch.click();
-      const hint = page.locator('.toast-stack').getByText('Эхлээд нэгээс доошгүй шүүлтүүр сонгоно уу.', { exact: true });
-      await expect(hint).toBeVisible();
-      await expect(login).toHaveCount(0);
-      await hint.click();
-    }
+    await expect(saveSearch).toHaveCount(0);
+    await expect(page.locator('.filter-actions')).toContainText('Шүүлтүүр сонговол хайлтаа хадгалж');
     await district.selectOption('Сонгинохайрхан');
     await expect(district).toHaveValue('Сонгинохайрхан');
     await expectFullSelectLabel(district);

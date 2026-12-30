@@ -227,10 +227,6 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
   }
 
   async function handleSaveSearch() {
-    if (!hasFilters) {
-      showToast(t('listings_save_filter_required'), 'info');
-      return;
-    }
     if (!user) {
       setShowLogin(true);
       return;
@@ -460,12 +456,13 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
       )}
       </section>
 
-      <div className="filter-actions">
-        <p>{t('listings_save_hint')}</p>
-        <Button variant="secondary" onClick={() => void handleSaveSearch()} disabled={savingSearch} aria-busy={savingSearch}>
+      {/* Without a filter there is no search to keep, so the words say how to start one instead of a button that refuses. */}
+      <div className={`filter-actions${hasFilters ? '' : ' no-search'}`}>
+        <p>{t(hasFilters ? 'listings_save_hint' : 'listings_save_hint_empty')}</p>
+        {hasFilters && <Button variant="secondary" onClick={() => void handleSaveSearch()} disabled={savingSearch} aria-busy={savingSearch}>
           <Icon name="heart" size={16} aria-hidden="true" />
           {savingSearch ? t('listings_saving_search') : t('listings_save_search')}
-        </Button>
+        </Button>}
         <Link href="/saved" className="text-link saved-link">{t('listings_saved_link')}<Icon name="arrowRight" size={16} /></Link>
       </div>
       {district && (
@@ -552,6 +549,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           .filter-actions { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-3); }
           .filter-actions :global(.btn-base) { padding-inline: var(--sp-3); white-space: nowrap; }
           .filter-actions :global(.saved-link) { justify-self: end; }
+          .filter-actions.no-search :global(.saved-link) { justify-self: start; }
           .filter-actions p { grid-column: 1 / -1; }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }

@@ -167,6 +167,11 @@ for (const [path, table] of [['/adoptions', 'adoptions'], ['/sitting', 'sitting_
       const invite = (await recent.getByRole('complementary').boundingBox())!;
       const row = (await recent.boundingBox())!;
       expect(Math.abs(invite.x + invite.width - row.x - row.width)).toBeLessThanOrEqual(1);
+      await expect(recent.getByRole('link', { name: 'Амьтнаа алдсан', exact: true })).toBeVisible();
     }
+    // Posting here is the point of the page, so nothing below competes with that button.
+    const solid = page.locator("#main-content .btn-base[data-variant='primary']:visible");
+    await expect(solid).toHaveCount(1);
+    await expect(solid).toHaveAttribute('href', `${path}/new`);
   });
 }

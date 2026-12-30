@@ -30,7 +30,7 @@ export default function RecentListings() {
       <h2 id="recent-listings-title">{t('recent_listings_title')}</h2>
       <div className="recent-grid">
         {pets ? pets.map(pet => <PetCard key={pet.id} pet={pet} />) : Array.from({ length: COUNT }, (_, index) => <SkeletonCard key={index} />)}
-        {pets && pets.length < COUNT && <ListingInvite beside={pets.length} />}
+        {pets && pets.length < COUNT && <ListingInvite beside={pets.length} quiet />}
       </div>
       <style jsx>{`
         .recent { margin-top: var(--sp-6); }
