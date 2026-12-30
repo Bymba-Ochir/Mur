@@ -480,3 +480,45 @@ test('a clinic choice is a tick that can be taken off again', async ({ page, con
   await near.click();
   await expect(near).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('the ways to reach the owner line up and the map buttons are easy to press', async ({ page }) => {
+  await prepare(page);
+  const placed = { ...listing, lat: 47.92, lng: 106.95 };
+  await page.route('http://127.0.0.1:54321/rest/v1/pets**', route => route.request().method() === 'GET'
+    ? route.fulfill({ json: (route.request().headers().accept ?? '').includes('vnd.pgrst.object') ? placed : [placed] }) : route.continue());
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/pets/${listing.id}`);
+    const icons = page.locator('#listing-contact').locator('.chat-btn svg, .favorite-button svg, .owner-link svg');
+    await expect(icons).toHaveCount(3);
+    const lefts = await icons.evaluateAll(all => all.map(item => { const r = item.getBoundingClientRect(); return r.left + r.width / 2; }));
+    expect(Math.max(...lefts) - Math.min(...lefts), String(width)).toBeLessThanOrEqual(1.5);
+    await page.locator('.map-section').scrollIntoViewIfNeeded();
+    const zoom = page.locator('.map-section .leaflet-bar a');
+    await expect(zoom).toHaveCount(2);
+    for (const box of await zoom.evaluateAll(all => all.map(item => item.getBoundingClientRect().toJSON()))) {
+      expect(Math.min(box.width, box.height), String(width)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test('the report preview stands right beside the form and ends level with the page', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/report-lost');
+  const card = page.locator('.preview-col .pet-card');
+  await expect(card).toBeVisible();
+  const [form, preview, shell] = await Promise.all([page.locator('.pet-form'), card, page.locator('.form-layout')].map(async item => (await item.boundingBox())!));
+  expect(preview.x - form.x - form.width).toBeLessThanOrEqual(40);
+  expect(Math.abs(preview.x + preview.width - shell.x - shell.width)).toBeLessThanOrEqual(1);
+});
+
+test('saving a search says what it is for and stays on one line on a phone', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/listings');
+  const box = page.locator('.filter-actions');
+  await expect(box).toContainText('Хайлтаа хадгалбал тохирох шинэ зар гарахад мэдэгдэнэ.');
+  const [save, saved] = await Promise.all([box.locator('.btn-base'), box.locator('.saved-link')].map(async item => (await item.boundingBox())!));
+  expect(Math.abs(save.y + save.height / 2 - saved.y - saved.height / 2)).toBeLessThanOrEqual(1);
+});

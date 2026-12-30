@@ -190,7 +190,7 @@ export default function PetCardView({
         .card-actions :global(.card-sighting:hover) { background: var(--btn-soft-hover); }
         .card-actions :global(.card-sighting:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .phone {
-          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--touch-target);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--touch-target);
           color: var(--field-label); font-size: var(--text-base); font-weight: 600; text-decoration: none;
           background: var(--btn-soft); border: 1px solid transparent; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm);
           transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;

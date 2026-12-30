@@ -459,7 +459,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
       {login !== 'closed' && <LoginModal onClose={() => setLogin('closed')} description={t(login === 'saved' ? 'report_guest_login' : 'report_guest_login_unsaved')} />}
 
       <style jsx>{`
-        .form-layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(17rem, 20rem); justify-content: space-between; align-items: start; gap: var(--sp-6); width: 100%; }
+        .form-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); align-items: start; gap: var(--sp-6); width: 100%; }
         .pet-form { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
         .draft-status { margin: var(--sp-3) 0 0; text-align: center; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
         .draft-status[role="alert"] { color: var(--alert); }

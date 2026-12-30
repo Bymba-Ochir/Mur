@@ -158,8 +158,8 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
             )}
 
             <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'adoption', id: adoption.id, ownerId: adoption.createdBy }} phone={adoption.phone} hidden={adoption.phoneHidden} /></div>
-            {adoption.createdBy && <Link href={`/users/${adoption.createdBy}`} className="text-link">{t('adoption_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
-            <Link href={`/profiles/adoption/${adoption.id}`} className="text-link">{t('adoption_view_profile')}<Icon name="arrowRight" size={16} /></Link>
+            {adoption.createdBy && <Link href={`/users/${adoption.createdBy}`} className="text-link text-link--icon"><Icon name="user" size={17} aria-hidden="true" />{t('adoption_owner_profile')}</Link>}
+            <Link href={`/profiles/adoption/${adoption.id}`} className="text-link text-link--icon"><Icon name="paw" size={17} aria-hidden="true" />{t('adoption_view_profile')}</Link>
 
             {isOwner && (
               <div className="owner-actions">

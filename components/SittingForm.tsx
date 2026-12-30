@@ -290,7 +290,7 @@ function AuthenticatedSittingForm() {
 
       <style jsx>{`
         .preview-label { margin: 0 0 var(--sp-2); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
-        .form-layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(17rem, 20rem); justify-content: space-between; align-items: start; gap: var(--sp-8); width: 100%; }
+        .form-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); align-items: start; gap: var(--sp-6); width: 100%; }
         .preview-col { position: sticky; top: 6.5rem; width: 100%; min-width: 0; }
         @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; } .preview-col { display: none; } }
         .pet-form {

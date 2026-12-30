@@ -248,7 +248,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
             <h2 id="pet-contact-heading">{t('detail_contact_heading')}</h2>
             <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
             {!isOwner && <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>}
-            {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link owner-link">{t('detail_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
+            {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link text-link--icon owner-link"><Icon name="user" size={17} aria-hidden="true" />{t('detail_owner_profile')}</Link>}
           </section>
         )}
       </div>
@@ -348,8 +348,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         .pet-facts dt { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
         .pet-facts dd { margin: 0; color: var(--text-primary); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
         .contact-block { grid-area:contact; align-self:stretch; display:flex; flex-direction:column; min-width:0; scroll-margin-top:calc(var(--nav-h) + 24px); }
-        .contact-actions { display: grid; margin-top: var(--sp-2); }
-        .contact-block :global(.owner-link) { margin-top: auto; }
+        .contact-actions { display: grid; }
         .owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
         .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: 1 / -1; }
         .detail-section { margin-top: var(--sp-5); }

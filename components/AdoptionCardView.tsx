@@ -125,7 +125,7 @@ export default function AdoptionCardView({
         @media (min-width: 1025px) { p { font-size: var(--text-base); margin: var(--sp-1) 0; line-height: 1.5; } }
         .card-actions { display: grid; margin-top: auto; padding-top: var(--sp-3); }
         .phone {
-          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); font-size: var(--text-base);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: var(--text-base);
           color: var(--field-label); font-weight: 600; text-decoration: none; min-height: var(--touch-target);
           background: var(--btn-soft); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-sm);
           transition: background 0.15s ease, color 0.15s ease;

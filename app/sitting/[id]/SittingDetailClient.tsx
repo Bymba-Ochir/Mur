@@ -89,7 +89,7 @@ function SittingDetailClientContent({ id }: { id: string }) {
               <div><dt>{t('detail_district').replace(':', '')}</dt><dd>{areaName(listing.district, lang)}</dd></div>{listing.place && <div><dt>{t('detail_place').replace(':', '')}</dt><dd>{listing.place}</dd></div>}<div><dt>{t('sitting_detail_price').replace(':', '')}</dt><dd>{listing.price == null ? (lang === 'mn' ? 'Үнэ тохиролцоно' : 'Price negotiable') : listing.price === 0 ? t('sitting_price_free') : `₮ ${listing.price.toLocaleString(lang === 'mn' ? 'mn-MN' : 'en-US')} ${t('sitting_price_per_day')}`}</dd></div></dl>
             {listing.description && <section className="description-block"><h3>{t('detail_description').replace(':', '')}</h3><p>{listing.description}</p></section>}
             <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'sitting', id: listing.id, ownerId: listing.userId }} phone={listing.phone} hidden={listing.phoneHidden} /></div>
-            <Link href={`/users/${listing.userId}`} className="text-link">{t('sitting_provider_profile')}<Icon name="arrowRight" size={16} /></Link>
+            <Link href={`/users/${listing.userId}`} className="text-link text-link--icon"><Icon name="user" size={17} aria-hidden="true" />{t('sitting_provider_profile')}</Link>
             {isOwner && <div className="owner-actions"><Button variant="secondary" onClick={() => void startEditing()}><Icon name="pencil" size={16} aria-hidden="true" />{t('detail_edit_btn')}</Button><Button variant="danger" onClick={handleDelete} disabled={deleting}><Icon name="trash" size={16} aria-hidden="true" />{deleting ? t('detail_deleting') : t('detail_delete_btn')}</Button></div>}
           </section>
         </div>

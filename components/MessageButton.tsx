@@ -15,7 +15,7 @@ import Icon from './ui/icons';
  * Амьтны дэлгэрэнгүй хуудаснаас эзэнтэй холбогдох товч.
  * Зөвхөн бусад хэрэглэгчдэд харагдана (эзэн болон нэвтэрээгүй бол нуугдана).
  */
-export default function MessageButton(props: ({ pet: Pick<Pet, 'id' | 'createdBy'> } | { listing: ContactListing }) & { /** Without a fill, below a stronger action such as the phone number. */ quiet?: boolean }) {
+export default function MessageButton(props: ({ pet: Pick<Pet, 'id' | 'createdBy'> } | { listing: ContactListing }) & { /** A plain row below a stronger action such as the phone number, level with the links under it. */ quiet?: boolean }) {
   const listing: ContactListing = 'listing' in props ? props.listing : { kind: 'pet', id: props.pet.id, ownerId: props.pet.createdBy };
   const router = useRouter();
   const { user } = useAuth();
@@ -79,8 +79,8 @@ export default function MessageButton(props: ({ pet: Pick<Pet, 'id' | 'createdBy
         .chat-btn:hover:not(:disabled) {
           background: var(--btn-soft-hover);
         }
-        .chat-btn.quiet { background: none; }
-        .chat-btn.quiet:hover:not(:disabled) { background: var(--btn-soft); }
+        .chat-btn.quiet, .chat-btn.quiet:hover:not(:disabled) { justify-content: flex-start; padding-inline: 0; background: none; }
+        .chat-btn.quiet:hover:not(:disabled) { color: var(--text-primary); }
         .chat-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .chat-btn:focus-visible {
           outline: 2.5px solid var(--border-focus); outline-offset: 2px;

@@ -461,7 +461,8 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
       </section>
 
       <div className="filter-actions">
-        <Button variant="ghost" onClick={() => void handleSaveSearch()} disabled={savingSearch} aria-busy={savingSearch}>
+        <p>{t('listings_save_hint')}</p>
+        <Button variant="secondary" onClick={() => void handleSaveSearch()} disabled={savingSearch} aria-busy={savingSearch}>
           <Icon name="heart" size={16} aria-hidden="true" />
           {savingSearch ? t('listings_saving_search') : t('listings_save_search')}
         </Button>
@@ -485,10 +486,10 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         .results-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch-target); }
         .results-line p { margin: 0; color: var(--text-secondary); font-size: var(--text-base); }
         .filter-actions {
-          display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-          flex-wrap: wrap; margin: var(--sp-4) 0;
+          display: flex; align-items: center; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap;
+          margin: var(--sp-5) 0 var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border-subtle);
         }
-        .filter-actions :global(.btn-base) { padding-inline: 0; }
+        .filter-actions p { flex: 1 1 20rem; margin: 0; color: var(--text-secondary); font-size: var(--text-base); }
         .district-tools { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
         .match-upload {
           display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
@@ -547,7 +548,8 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .listings-intro { display: none; }
           .page-header h1 { margin: 0; }
-          .filter-actions { gap: var(--sp-1) var(--sp-2); }
+          .filter-actions { justify-content: space-between; }
+          .filter-actions p { flex-basis: 100%; }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
