@@ -142,7 +142,7 @@ export default function AdoptionsPage({ startsEmpty = false, startQuery = '' }: 
       </>}
 
       {pending && !nothingPosted ? (
-        <div className="adoption-grid" aria-busy="true" aria-label={t('adoptions_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
+        <div role="status" className="adoption-grid" aria-busy="true" aria-label={t('adoptions_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
       ) : loadError ? (
         <div className="state-panel state-panel--error" role="alert">
           <span className="state-panel__icon"><Icon name="alert" size={28} /></span>

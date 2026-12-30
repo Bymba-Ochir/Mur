@@ -10,15 +10,15 @@ const outside = (pattern: RegExp, allowed: RegExp) => sources.flatMap(({ name, c
 
 describe('one design scale', () => {
   it('uses the shared text sizes', () => {
-    // 16px stays written out once: phones zoom into smaller fields.
-    expect(outside(/font-size: ?([^;}"`]+)/g, /^(var\(--(text-(xs|base|lg|xl|2xl|display)|page-title)(, [\d.]+(px|rem))?\)|0|inherit|16px)$/)).toEqual([]);
+    // 16px stays written out once, and the touch rule for fields uses !important: phones zoom into smaller fields.
+    expect(outside(/font-size: ?([^;}"`]+)/g, /^(var\(--(text-(xs|base|lg|xl|2xl|display)|page-title)(, [\d.]+(px|rem))?\)|0|inherit|16px|var\(--text-lg\) !important)$/)).toEqual([]);
   });
   it('uses three text weights', () => {
     expect(outside(/font-weight: ?([^;}"`]+)/g, /^(400|600|700|inherit)$/)).toEqual([]);
     expect(outside(/font: ?(\d+) /g, /^(400|600|700)$/)).toEqual([]);
   });
   it('uses four corner sizes', () => {
-    // 2px belongs to the three thin lines of the menu icon.
+    // 2px belongs to the three thin lines of the menu icon and the small tick box.
     expect(outside(/border-radius: ?([^;}"`]+)/g, /^((0|var\(--r-(sm|md|lg|pill)(, \d+px)?\)) ?)+$|^(50%|inherit|2px)$/)).toEqual([]);
   });
   it('gives every form field a border that can be seen', () => {
@@ -34,4 +34,10 @@ it('keeps the faint grey for icons and edges, not for words', () => {
   const faint = sources.flatMap(({ name, css }) => [...css.matchAll(/\{[^{}]*[ ;{]color: ?var\(--text-tertiary\)[^{}]*\}/g)]
     .filter(([rule]) => rule.includes('font-size')).map(() => name));
   expect(faint).toEqual([]);
+});
+
+it('keeps the button purple off words, where dark mode makes it hard to read', () => {
+  const pale = sources.flatMap(({ name, css }) => [...css.matchAll(/\{[^{}]*[ ;{]color: ?var\(--primary\)[^{}]*\}/g)]
+    .filter(([rule]) => /font-(size|weight)/.test(rule)).map(() => name));
+  expect(pale).toEqual([]);
 });

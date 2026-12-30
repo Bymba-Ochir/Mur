@@ -42,6 +42,7 @@
 :root {
   color-scheme: light;
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6078' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5 9-11'/%3E%3C/svg%3E");
   --brand-primary: #625BF6;
   --brand-wordmark: #342C68;
   --brand-action: #FF6B6B;
@@ -216,7 +217,7 @@
   --field-border: var(--text-tertiary);
   --field-label: var(--primary-light);
   --btn-soft: color-mix(in srgb, var(--primary) 18%, var(--card));
-  --btn-soft-hover: color-mix(in srgb, var(--primary) 25%, var(--card));
+  --btn-soft-hover: color-mix(in srgb, var(--primary) 22%, var(--card));
   --danger: var(--alert-light);
   --alert-bg: rgba(232, 122, 138, 0.12);
   --surface-subtle: var(--surface-3);
@@ -485,7 +486,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   display:grid; justify-items:center; gap:var(--sp-2); width:100%;
   padding:clamp(28px, 6vw, 52px) var(--sp-4); text-align:center;
   color:var(--text-secondary); background:var(--surface-2);
-  border:1px solid var(--border-subtle); border-radius:var(--r-lg); box-shadow:var(--shadow-xs);
+  border:1px solid var(--border-subtle); border-radius:var(--r-md); box-shadow:var(--shadow-xs);
 }
 .state-panel h1, .state-panel h2 { font-size:var(--text-lg); font-weight:700; line-height:var(--lh-tight); color:var(--text-primary); text-wrap:balance; }
 .state-panel__actions { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2); margin-top:var(--sp-3); }
@@ -515,7 +516,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .page-header p { font-size: var(--text-base); line-height: 1.6; }
   .page-header--split,.section-heading { align-items:stretch; flex-direction:column; }
   .detail-actions > .btn-base { flex:1 1 100%; }
-  .detail-surface,.state-panel { border-radius:var(--r-md); }
+  .detail-surface { border-radius:var(--r-md); }
 }
 @media (max-width: 480px) {
   .page-header { margin-bottom: var(--sp-3); }
@@ -671,7 +672,7 @@ textarea.field { min-height: 90px; resize: vertical; }
   text-decoration: none;
 }
 .navbar-wrap .nav-tool-link:hover,
-.navbar-wrap .nav-tool-link[aria-current='page'] { background: var(--surface-3); color: var(--primary); }
+.navbar-wrap .nav-tool-link[aria-current='page'] { background: var(--surface-3); color: var(--field-label); }
 .navbar-wrap .nav-feedback { --btn-edge: var(--border-subtle); flex: 0 0 auto; }
 .navbar-wrap .nav-feedback .btn-base { height: var(--touch-target); white-space: nowrap; }
 .navbar-wrap .nav-report { position: relative; display: none; flex: 0 0 auto; }
@@ -935,11 +936,11 @@ textarea.field { min-height: 90px; resize: vertical; }
 .ui-modal-sm { max-width: 360px; }
 .ui-modal-md { max-width: 440px; }
 .ui-modal-lg { max-width: 600px; }
-.ui-modal-title { margin: 0 0 var(--sp-4); padding-right: 44px; color: var(--text-primary); font-family: var(--font-display); font-size: var(--text-xl); }
+.ui-modal-title { margin: 0 0 var(--sp-4); padding-right: 48px; color: var(--text-primary); font-family: var(--font-display); font-size: var(--text-xl); }
 .ui-modal-close {
-  position: absolute; top: 12px; right: 12px; z-index: 2;
+  position: absolute; top: 10px; right: 10px; z-index: 2;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; padding: 0; color: var(--text-secondary);
+  width: var(--touch-target); height: var(--touch-target); padding: 0; color: var(--text-secondary);
   background: var(--surface-3); border: 0; border-radius: var(--r-pill); cursor: pointer;
 }
 .ui-modal-close:hover { color: var(--text-primary); background: var(--border-subtle); }
@@ -1069,6 +1070,15 @@ textarea.field { min-height: 90px; resize: vertical; }
 .results-heading h2 { margin: 0 auto 0 0; color: var(--text-primary); font-size: var(--text-xl); }
 .results-heading p { margin: 0; color: var(--text-secondary); font-size: var(--text-base); }
 .btn-base.reset-filters { padding-inline: 0; white-space: nowrap; }
+/* A filter that is on or off looks like a field with a tick box, so it is not taken for a button that opens something. */
+.filter-bar .btn-base.filter-choice { gap: var(--sp-2); color: var(--text-primary); background: var(--surface-2); border-color: var(--field-border); font-weight: 400; }
+.filter-bar .btn-base.filter-choice::before { content: ''; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--field-border); border-radius: 2px; }
+.filter-bar .btn-base.filter-choice[aria-pressed='true'] { color: var(--field-label); background: var(--btn-soft); border-color: var(--field-label); }
+.filter-bar .btn-base.filter-choice[aria-pressed='true']::before { background: var(--check-mark) center / 12px no-repeat var(--primary-dark); border-color: var(--primary-dark); }
+/* Advice above a list or a form (components/ui/Notice.tsx). */
+.notice { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-base); line-height: 1.45; }
+.notice > svg { flex: none; margin-top: 1px; color: var(--field-label); }
+.notice > div { min-width: 0; }
 /* The finer choices wait behind one button, so the first result starts higher. */
 @media (max-width: 767px), (orientation: landscape) and (max-height: 480px) {
   .filters-panel { margin-bottom: var(--sp-2); padding: var(--sp-2); }
@@ -1083,6 +1093,7 @@ textarea.field { min-height: 90px; resize: vertical; }
   .filter-fields .filter-field:first-child:nth-last-child(2), .filter-fields .filter-field:first-child:nth-last-child(2) + .filter-field { flex-basis: 11rem; }
   .filter-bar .filter-buttons { flex: 1 0 100%; }
   .filter-bar .filter-buttons .btn-base { flex: 1 1 auto; padding-inline: var(--sp-2); }
+  .filter-bar .btn-base.filter-choice { gap: var(--sp-1); }
   .results-heading h2 { font-size: var(--text-lg); }
   /* With a filter set: the title on its own line, then the number and the way to clear. */
   .results-heading:has(.reset-filters) h2 { flex: 1 0 100%; }
@@ -1096,12 +1107,20 @@ textarea.field { min-height: 90px; resize: vertical; }
   .filter-bar .filter-buttons .btn-base { padding-inline: var(--sp-3); }
   .filter-bar .filter-fields.open { display: flex; order: 1; flex: 1 0 100%; gap: var(--sp-2); }
 }
+/* Two choices and the map button share one line on an upright phone. */
+@media (max-width: 440px) {
+  .filter-buttons:has(.filter-choice) .btn-base { font-size: var(--text-xs); }
+}
 @media (max-width: 360px) {
   .filter-bar .filter-buttons { gap: var(--sp-1); }
   .filter-bar .filter-buttons .btn-base { padding-inline: var(--sp-1); font-size: var(--text-xs); }
   .search-control svg { display: none; }
   .filter-bar .filter-toggle { gap: var(--sp-1); padding-inline: var(--sp-2); font-size: var(--text-xs); }
   .filter-field--search { flex-basis: calc(100% - 8.5rem); }
+}
+/* The narrowest phones have no room for the tick box; the tone and the edge still show the choice. */
+@media (max-width: 340px) {
+  .filter-bar .btn-base.filter-choice::before { display: none; }
 }
 
 /* ═══════════════════════════════════════
@@ -1193,3 +1212,18 @@ details[open] > summary::after { transform: rotate(180deg); }
 .auth-outline { display: contents; }
 .auth-guest, [data-guest] .auth-outline { display: none; }
 [data-guest] .auth-guest { display: contents; }
+
+/* The way back on a listing page, level with the text below it. */
+.detail-back { margin-bottom:var(--sp-2); }
+.detail-back .btn-base.btn-base { padding-inline:0; border-color:transparent; color:var(--text-secondary); }
+/* The two things to do with an adoption or sitting listing, right under its photo. */
+.media-actions { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
+.media-actions > * { gap:var(--sp-2); margin:0; }
+.media-actions > .contact-shortcut { color:#fff; background:var(--primary-dark); }
+.media-actions > .contact-shortcut:hover { filter:brightness(1.08); }
+@media(max-width:900px) { .media-actions > * { flex:1 1 auto; justify-content:center; } }
+@media(max-width:900px) { .media-actions > .contact-shortcut, .media-actions > .btn-base.btn-base { padding-inline:var(--sp-2); } }
+@media(max-width:360px) { .media-actions svg { display:none; } }
+
+/* iPhones enlarge the whole page when a field below 16px is tapped, so every field is 16px on touch screens. */
+@media(pointer:coarse) { input, select, textarea { font-size:var(--text-lg) !important; } }

@@ -6,6 +6,7 @@ import { DISTRICT_COORDS } from '../lib/districtCoords';
 import { useLanguage } from '../lib/i18n';
 import { areaName } from '../lib/areaNames';
 import Button from './ui/Button';
+import Notice from './ui/Notice';
 import Icon from './ui/icons';
 import ReportSuccess from './ReportSuccess';
 import LocationMap from './LocationMap';
@@ -290,7 +291,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
       {locked && <p className="sr-only" role="status">{t('form_draft_loading')}</p>}
       <form inert={locked} ref={formRef} onSubmit={handleSubmit} className="pet-form" aria-label={status === 'lost' ? t('form_lost_aria') : t('form_found_aria')}>
         {!online && <p className="connection-warning" role="alert">{t('form_offline')}</p>}
-        {step === 0 && !userId && <p className="guest-note"><Icon name="info" size={18} aria-hidden="true" /><span>{t('report_guest_note')}</span></p>}
+        {step === 0 && !userId && <Notice className="guest-note">{t('report_guest_note')}</Notice>}
         {userId && step === 0 && status === 'lost' && <Suspense fallback={null}><MyPetReportPicker onSelect={selectMyPet} /></Suspense>}
         {step === 0 && savedPhotoError && <p className="field-error" role="alert">{t('form_mypet_photo_error')}</p>}
         <PawTrail labels={steps} current={step} ariaLabel={t('form_steps_aria')} />
@@ -407,7 +408,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         {step === 2 && (
           <fieldset className="form-step" disabled={submit.submitting}>
             <legend className="sr-only">{steps[2]}</legend>
-            {signedInWithReport && <p className="guest-note" role="status"><Icon name="check" size={18} aria-hidden="true" /><span>{t('report_signed_in_note')}</span></p>}
+            {signedInWithReport && <Notice className="guest-note" icon="check" role="status">{t('report_signed_in_note')}</Notice>}
             <p className="report-summary">{form.type && typeLabels[form.type]} · {form.color}<br />{form.district} · {publicPlace(form.place)}</p>
             {status === 'lost' && (
               <>
@@ -435,7 +436,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
             )}
             {submit.error && online && <p className="submit-error" role="alert"><Icon name="alert" size={17} />{submit.error}</p>}
 
-            {!userId && <p className="guest-note"><Icon name="info" size={18} aria-hidden="true" /><span>{t('report_guest_publish_note')}</span></p>}
+            {!userId && <Notice className="guest-note">{t('report_guest_publish_note')}</Notice>}
             <Button type="submit" disabled={submit.submitting || photo.compressing || !online} variant="primary" fullWidth className="form-submit" aria-busy={submit.submitting || photo.compressing}>
               {!userId ? t('report_guest_publish') : submit.submitting ? submit.statusMsg || t('submitting') : submit.similarId ? t('form_post_new') : submit.error ? t('err_retry') : status === 'lost' ? t('submit_lost') : t('submit_found')}
             </Button>
@@ -474,12 +475,6 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .species-option:hover { background: var(--surface-3); }
         .species-option:has(input:checked) { color: #fff; background: var(--primary-dark); border-color: var(--primary-dark); }
         .species-option:has(input:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
-        .pet-form :global(.paw.active), .pet-form :global(.paw.done) {
-          background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); box-shadow: none;
-        }
-        .pet-form :global(.paw.active) { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
-        .pet-form :global(.trail-line.filled) { background: var(--primary-dark); }
-        .pet-form :global(.trail-label) { font-size: var(--text-xs); }
         label { display: block; margin-top: var(--sp-5); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }
         .form-step > label:first-of-type { margin-top: 0; }
         input, select { width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--card); border: 1px solid var(--field-border); border-radius: var(--r-sm); font: inherit; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
@@ -500,7 +495,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .photo-remove:hover { background: var(--alert); }
         .photo-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .photo-quality { margin: 8px 0 4px; color: var(--text-secondary); font-size: var(--text-xs); }
-        .pq-title { padding: 8px 0; min-height: 36px; color: var(--text-primary); font-weight: 600; cursor: pointer; }
+        .pq-title { padding: var(--sp-3) 0; min-height: var(--touch-target); color: var(--text-primary); font-weight: 600; cursor: pointer; }
         .pq-title:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .photo-quality ul { display: grid; gap: var(--sp-1); margin: 0; padding-left: var(--sp-5); }
         .photo-quality li { margin: 0; line-height: 1.5; }
@@ -509,9 +504,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .extra-details label { margin: var(--sp-3) 0 var(--sp-1); }
         .extra-details summary { font-size: var(--text-base); min-height: var(--touch-target); }
         .report-summary, .similar-report, .connection-warning { padding: var(--sp-3); background: var(--surface-3); border-radius: var(--r-md); color: var(--ink); font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
-        .guest-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-md); font-size: var(--text-base); line-height: 1.45; }
-        .guest-note :global(svg) { flex: 0 0 auto; margin-top: 1px; color: var(--field-label); }
-        .form-step > .guest-note:not(:first-of-type) { margin: var(--sp-5) 0 var(--sp-3); }
+        .form-step > :global(.guest-note:not([role])) { margin: var(--sp-5) 0 var(--sp-3); }
         .report-summary { margin-block: var(--sp-3) var(--sp-2); }
         .connection-warning, .similar-report { margin: var(--sp-3) 0; border-inline-start: 3px solid var(--alert); }
         .pet-form :global(#map-toggle) { align-self: flex-start; margin: var(--sp-4) 0 var(--sp-3); height: auto; white-space: normal; text-align: left; }

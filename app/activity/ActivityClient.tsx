@@ -17,7 +17,7 @@ import type { AdoptionApplication, SittingBooking, WorkflowStatus } from '../../
 const STATUS_KEY: Record<WorkflowStatus, TranslationKey> = { pending: 'workflow_pending', accepted: 'workflow_accepted', rejected: 'workflow_rejected', completed: 'workflow_completed', cancelled: 'workflow_cancelled' };
 
 function ActivitySkeleton({ label }: { label: string }) {
-  return <div className="activity-skeleton" aria-busy="true" aria-label={label}><span className="sr-only">{label}</span>{[0, 1].map((group) => <div className="skeleton-group" key={group}><span className="skeleton-heading" />{[0, 1, 2].map((item) => <span className="skeleton-row" key={item} />)}</div>)}<style jsx>{`
+  return <div role="status" className="activity-skeleton" aria-busy="true" aria-label={label}><span className="sr-only">{label}</span>{[0, 1].map((group) => <div className="skeleton-group" key={group}><span className="skeleton-heading" />{[0, 1, 2].map((item) => <span className="skeleton-row" key={item} />)}</div>)}<style jsx>{`
     .activity-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}.skeleton-group{display:grid;gap:10px;padding:var(--sp-5);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}.skeleton-heading,.skeleton-row{display:block;background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:220% 100%;border-radius:var(--r-md);animation:activity-shimmer 1.4s infinite}.skeleton-heading{width:55%;height:24px}.skeleton-row{height:92px}@keyframes activity-shimmer{to{background-position:-220% 0}}@media(max-width:760px){.activity-skeleton{grid-template-columns:1fr}.skeleton-group:last-child{display:none}}@media(prefers-reduced-motion:reduce){.skeleton-heading,.skeleton-row{animation:none}}
   `}</style></div>;
 }
@@ -108,7 +108,7 @@ export default function ActivityClient() {
   return <div className="page-shell page-shell--detail activity-page">
     <header className="page-header activity-hero">
       <div><p className="eyebrow">{t('activity_eyebrow')}</p><h1>{t('activity_title')}</h1><p>{t('activity_desc')}</p></div>
-      <div className="activity-summary" aria-label={t('activity_summary')}><div><Icon name="calendar" size={19} /><strong>{allItems.length}</strong><span>{t('activity_total')}</span></div><div><Icon name="bell" size={19} /><strong>{pending}</strong><span>{t('activity_pending')}</span></div><div><Icon name="check" size={19} /><strong>{active}</strong><span>{t('activity_active')}</span></div></div>
+      <div role="group" className="activity-summary" aria-label={t('activity_summary')}><div><Icon name="calendar" size={19} /><strong>{allItems.length}</strong><span>{t('activity_total')}</span></div><div><Icon name="bell" size={19} /><strong>{pending}</strong><span>{t('activity_pending')}</span></div><div><Icon name="check" size={19} /><strong>{active}</strong><span>{t('activity_active')}</span></div></div>
     </header>
 
     {error ? <div className="error-state" role="alert"><span><Icon name="alert" size={22} /></span><div><strong>{t('activity_load_error')}</strong><p>{error}</p></div><Button variant="secondary" size="sm" onClick={() => void load()}>{t('activity_retry')}</Button></div>

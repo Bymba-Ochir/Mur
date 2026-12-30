@@ -172,7 +172,7 @@ export default function BreedSelect({
         }
         .breed-list { max-height: min(270px, 42vh); overflow-y: auto; padding: 6px 2px 1px; overscroll-behavior: contain; }
         .breed-option {
-          width: 100%; min-height: 40px; padding: var(--sp-2) var(--sp-3); display: flex;
+          width: 100%; min-height: var(--touch-target); padding: var(--sp-2) var(--sp-3); display: flex;
           align-items: center; justify-content: space-between; gap: var(--sp-3); color: var(--text-secondary);
           background: transparent; border: 0; border-radius: var(--r-sm); font: inherit;
           font-size: var(--text-base); font-weight: 400; text-align: left; cursor: pointer;

@@ -13,6 +13,7 @@ import VolunteerBadge from '../../components/VolunteerBadge';
 import SkeletonCard from '../../components/SkeletonCard';
 import LoginModal from '../../components/LoginModal';
 import Button from '../../components/ui/Button';
+import Notice from '../../components/ui/Notice';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/i18n';
 import { areaName } from '../../lib/areaNames';
@@ -337,7 +338,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         <p className="listings-intro">{t(seen ? 'listings_seen_desc' : 'listings_desc')}</p>
       </div>
 
-      {seen && <p className="seen-hint"><Icon name="eye" size={20} aria-hidden="true" /><span>{t('listings_seen_hint')}</span></p>}
+      {seen && <Notice icon="eye" className="seen-hint">{t('listings_seen_hint')}</Notice>}
 
       <FilterBar title={t('listings_filters_label')} chosen={selectedFilters}
         search={{ id: 'listing-search', label: t('listings_search_label'), placeholder: t('search_placeholder'), value: search, onChange: setSearch }} inputRef={searchInput}
@@ -517,8 +518,6 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         }
         .file-input:focus-visible ~ .match-actions :global(label) { outline: 2.5px solid var(--border-focus); outline-offset: 2px; }
         .file-input:disabled ~ .match-actions :global(label) { opacity: 0.55; cursor: not-allowed; }
-        .seen-hint { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3); color: var(--text-primary); background: var(--surface-3); border-radius: var(--r-sm); font-size: var(--text-base); line-height: 1.5; }
-        .seen-hint :global(svg) { flex: none; }
         .match-status {
           display: flex; align-items: center; min-height: 36px; padding: var(--sp-2) var(--sp-3);
           color: var(--text-secondary); background: var(--surface-2); border-radius: var(--r-sm);
@@ -576,7 +575,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         @media (max-width: 480px) {
           .empty-icon { margin-bottom: var(--sp-3); }
         }
-        .empty-title { font-weight: 700; color: var(--primary); font-size: var(--text-lg); margin-bottom: var(--sp-2); position: relative; }
+        .empty-title { font-weight: 700; color: var(--ink); font-size: var(--text-lg); margin-bottom: var(--sp-2); position: relative; }
         @media (max-width: 480px) {
           .empty-title { font-size: var(--text-lg); }
         }

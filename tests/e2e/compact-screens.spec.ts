@@ -1,6 +1,12 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
+const listing = {
+  id: '9d4f2c10-5b7e-4a63-8f21-3c6d7e8f9a10', type: 'Нохой', name: 'Банди', breed: null, color: 'Хар, цээж цагаан', status: 'lost',
+  district: 'Баянзүрх', place: 'Туршилтын талбай', phone: '99112233', phone_hidden: false, photo_url: null, photo_urls: [], lat: null, lng: null,
+  reward: null, resolved: false, created_by: '11111111-1111-4111-8111-111111111111', created_at: '2026-12-01T03:00:00Z',
+};
+
 async function prepare(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('mur-lang', 'mn');
@@ -393,4 +399,36 @@ test('the footer marks the page the visitor is on', async ({ page }) => {
   await expect(marked).toHaveText('Амьтан харсан');
   await page.goto('/listings');
   await expect(marked).toHaveText('Бүх зар');
+});
+
+test('on a phone the clinic choices and the pet actions each stay on one line inside the page', async ({ page }) => {
+  await prepare(page);
+  await page.route('http://127.0.0.1:54321/rest/v1/pets**', route => route.request().method() === 'GET'
+    ? route.fulfill({ json: (route.request().headers().accept ?? '').includes('vnd.pgrst.object') ? listing : [listing] }) : route.continue());
+  for (const [path, box, buttons] of [
+    ['/clinics', '.filters-panel', '.filter-buttons .btn-base'],
+    [`/pets/${listing.id}`, '.detail-entry-actions', '.detail-entry-actions > .btn-base, .detail-entry-actions > .contact-shortcut'],
+  ]) for (const width of [320, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    await expect(page.locator(buttons)).toHaveCount(3);
+    const edge = (await page.locator(box).boundingBox())!;
+    const boxes = await page.locator(buttons).evaluateAll(all => all.map(item => { const r = item.getBoundingClientRect(); return { top: r.top, right: r.right, cut: item.scrollWidth > item.clientWidth + 1 }; }));
+    expect(new Set(boxes.map(item => Math.round(item.top))).size, `${path} ${width}`).toBe(1);
+    expect(Math.max(...boxes.map(item => item.right)), `${path} ${width}`).toBeLessThanOrEqual(edge.x + edge.width + 1);
+    expect(boxes.some(item => item.cut), `${path} ${width}`).toBe(false);
+  }
+});
+
+test('a clinic choice is a tick that can be taken off again', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 47.918, longitude: 106.917 });
+  await prepare(page);
+  await page.goto('/clinics');
+  const near = page.getByRole('button', { name: 'Надад ойр' });
+  await expect(near).toHaveAttribute('aria-pressed', 'false');
+  await near.click();
+  await expect(near).toHaveAttribute('aria-pressed', 'true');
+  await near.click();
+  await expect(near).toHaveAttribute('aria-pressed', 'false');
 });

@@ -111,7 +111,7 @@ export default function InstallPrompt() {
           .install-content b{font-size:var(--text-xs)}
           .install-content p{display:-webkit-box;overflow:hidden;font-size:var(--text-xs);-webkit-box-orient:vertical;-webkit-line-clamp:2}
           .install-actions{flex:0 0 auto;gap:4px}
-          .install-btn{min-height:36px;padding:6px 9px;font-size:var(--text-xs)}
+          .install-btn{min-height:var(--touch-target);padding:6px 9px;font-size:var(--text-xs)}
         }
         .install-content { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
         .install-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; background:color-mix(in srgb,var(--text-on-accent) 14%,transparent); border-radius:var(--r-md); }

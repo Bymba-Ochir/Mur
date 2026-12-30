@@ -71,15 +71,13 @@ export default function ShareButtons({ url: inputUrl, title }: { url: string; ti
         .share-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
         .share-btn {
           min-height:var(--touch-target); display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
-          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: none; cursor: pointer;
-          font-family:var(--font-body); font-size: var(--text-xs); font-weight: 600; text-decoration: none;
-          transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+          padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid transparent; cursor: pointer;
+          background: var(--btn-soft); color: var(--field-label);
+          font-family:var(--font-body); font-size: var(--text-base); font-weight: 600; text-decoration: none;
+          transition: background-color var(--dur-fast) var(--ease-out);
         }
-        .share-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); filter: brightness(1.05); }
+        .share-btn:hover:not(:disabled) { background: var(--btn-soft-hover); }
         .share-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
-        .native { background: var(--brand); color: var(--text-on-accent); }
-        .fb { background: #1877F2; color: #fff; }
-        .copy { background: var(--eyebrow-bg); color: var(--field-label); }
         @media(max-width:560px){.share-row{display:grid;grid-template-columns:1fr}.share-btn{width:100%}}
         @media(prefers-reduced-motion:reduce){.share-btn{transition:none}}
       `}</style>

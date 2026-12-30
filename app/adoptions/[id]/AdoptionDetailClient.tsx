@@ -10,7 +10,7 @@ import PetImageGallery from '../../../components/PetImageGallery';
 import Button from '../../../components/ui/Button';
 import AdoptionEditForm from '../../../components/AdoptionEditForm';
 import type { AdoptionEditValues } from '../../../components/AdoptionEditForm';
-import ShareButtons from '../../../components/ShareButtons';
+import ShareMenu from '../../../components/ShareMenu';
 import { useAuth } from '../../../lib/useAuth';
 import { useToast } from '../../../components/Toast';
 import { useLanguage } from '../../../lib/i18n';
@@ -53,7 +53,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
-  const isOwner = user && adoption && adoption.createdBy === user.id;
+  const isOwner = Boolean(user && adoption && adoption.createdBy === user.id);
 
   const genderLabel = adoption?.gender === 'Эрэгтэй' ? t('gender_male')
     : adoption?.gender === 'Эмэгтэй' ? t('gender_female')
@@ -96,18 +96,17 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
   }
 
   if (error) return <div className="page-shell page-shell--narrow"><div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('adoption_detail_error_title')}</h2><p>{error}</p><div className="detail-actions"><Button variant="secondary" onClick={() => void load()}>{t('err_retry')}</Button><Button as="link" href={returnPath} variant="secondary">{t('adoptions_back_to_list')}</Button></div></div></div>;
-  if (!adoption) return <div className="page-shell page-shell--narrow"><div className="detail-skeleton" aria-busy="true" aria-label={t('detail_loading')}><span className="skeleton-media" /><div className="skeleton-lines"><span /><span /><span /><span /></div><style jsx>{`.detail-skeleton{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(18rem,.9fr);gap:var(--sp-6)}.skeleton-media,.skeleton-lines{min-height:24rem;border-radius:var(--r-lg);background:var(--surface-3);animation:pulse 1.4s ease-in-out infinite}.skeleton-lines{display:grid;align-content:start;gap:var(--sp-4);padding:var(--sp-6)}.skeleton-lines span{height:2.5rem;border-radius:var(--r-sm);background:var(--line)}.skeleton-lines span:first-child{width:62%}@keyframes pulse{50%{opacity:.58}}@media(max-width:900px){.detail-skeleton{grid-template-columns:1fr}.skeleton-media{min-height:18rem}.skeleton-lines{min-height:16rem}}@media(prefers-reduced-motion:reduce){.skeleton-media,.skeleton-lines{animation:none}}`}</style></div></div>;
+  if (!adoption) return <div className="page-shell page-shell--narrow"><div role="status" className="detail-skeleton" aria-busy="true" aria-label={t('detail_loading')}><span className="skeleton-media" /><div className="skeleton-lines"><span /><span /><span /><span /></div><style jsx>{`.detail-skeleton{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(18rem,.9fr);gap:var(--sp-6)}.skeleton-media,.skeleton-lines{min-height:24rem;border-radius:var(--r-lg);background:var(--surface-3);animation:pulse 1.4s ease-in-out infinite}.skeleton-lines{display:grid;align-content:start;gap:var(--sp-4);padding:var(--sp-6)}.skeleton-lines span{height:2.5rem;border-radius:var(--r-sm);background:var(--line)}.skeleton-lines span:first-child{width:62%}@keyframes pulse{50%{opacity:.58}}@media(max-width:900px){.detail-skeleton{grid-template-columns:1fr}.skeleton-media{min-height:18rem}.skeleton-lines{min-height:16rem}}@media(prefers-reduced-motion:reduce){.skeleton-media,.skeleton-lines{animation:none}}`}</style></div></div>;
 
   return (
     <div className="page-shell page-shell--detail">
-      <div className="back-row"><Button as="link" href={returnPath} variant="ghost"><Icon name="arrowLeft" size={18} />{t('adoptions_back_to_list').replace('← ', '')}</Button></div>
+      <div className="detail-back"><Button as="link" href={returnPath} variant="ghost" size="sm"><Icon name="arrowLeft" size={16} />{t('adoptions_back_to_list').replace('← ', '')}</Button></div>
       <header className="page-header detail-header">
         <p className="eyebrow">{t('adoptions_eyebrow')}</p>
         <h1>{typeLabel}{adoption.name ? ` — ${adoption.name}` : ''}</h1>
         <p className="detail-meta"><Icon name="calendar" size={14} aria-hidden="true" /> {relativeTime(adoption.createdAt, lang)}</p>
       </header>
 
-      {!editing && <a className="contact-shortcut" href="#listing-contact">{t('detail_show_phone')}</a>}
       {editing ? (
         <AdoptionEditForm
           initial={{
@@ -127,7 +126,8 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         />
       ) : (
         <div className="detail-grid">
-          <div className="media-box">
+          <div>
+            <div className="media-box">
             {(adoption.photoURLs?.length || adoption.photoURL) ? (
               <PetImageGallery
                 images={adoption.photoURLs?.length ? adoption.photoURLs : [adoption.photoURL!]}
@@ -136,6 +136,11 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
             ) : (
               <span className="pet-placeholder"><PetIcon type={adoption.type} size={72} /></span>
             )}
+            </div>
+            <div className="media-actions">
+              {!isOwner && <a className="contact-shortcut" href="#listing-contact"><Icon name="message" size={18} aria-hidden="true" />{t('detail_contact_heading')}</a>}
+              <ShareMenu url={url} title={`${t('nav_adoptions')} ${typeLabel}${adoption.name ? ' — ' + adoption.name : ''}`} primary={isOwner} />
+            </div>
           </div>
 
           <section className="info-card" aria-labelledby="adoption-facts-title">
@@ -154,12 +159,13 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
 
             <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'adoption', id: adoption.id, ownerId: adoption.createdBy }} phone={adoption.phone} hidden={adoption.phoneHidden} /></div>
             {adoption.createdBy && <Link href={`/users/${adoption.createdBy}`} className="text-link">{t('adoption_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
+            <Link href={`/profiles/adoption/${adoption.id}`} className="text-link">{t('adoption_view_profile')}<Icon name="arrowRight" size={16} /></Link>
 
             {isOwner && (
               <div className="owner-actions">
-                <Button variant="secondary" onClick={() => void startEditing()}>{t('detail_edit_btn')}</Button>
+                <Button variant="secondary" onClick={() => void startEditing()}><Icon name="pencil" size={16} aria-hidden="true" />{t('detail_edit_btn')}</Button>
                 <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-                  {deleting ? t('detail_deleting') : t('detail_delete_btn')}
+                  <Icon name="trash" size={16} aria-hidden="true" />{deleting ? t('detail_deleting') : t('detail_delete_btn')}
                 </Button>
               </div>
             )}
@@ -167,18 +173,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="profile-action">
-        <Button as="link" href={`/profiles/adoption/${adoption.id}`} variant="secondary">
-          {t('adoption_view_profile')}
-        </Button>
-      </div>
-
       <AdoptionApplicationPanel adoptionId={adoption.id} ownerId={adoption.createdBy} />
-
-      <div className="share-section">
-        <ShareButtons url={url} title={`${t('nav_adoptions')} ${typeLabel}${adoption.name ? ' — ' + adoption.name : ''}`} />
-        <p className="share-hint">{t('detail_share_hint')}</p>
-      </div>
 
       <style jsx>{`
         .detail-header { margin-bottom: var(--sp-6); }
@@ -202,7 +197,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         dt { color:var(--muted);font-size:var(--text-xs);font-weight:700; }
         dd {color:var(--ink);font-size:var(--text-base);font-weight:600; }
         .description-block { padding-top:var(--sp-3);border-top:1px solid var(--line); }
-        .description-block h3 { margin:0 0 var(--sp-2);color:var(--primary);font-size:var(--text-base); }
+        .description-block h3 { margin:0 0 var(--sp-2);color:var(--ink);font-size:var(--text-base); }
         .description-block p { margin:0;color:var(--muted);font-size:var(--text-base);line-height:1.7;white-space:pre-wrap; }
         .phone-section { margin-top: var(--sp-4); }
         .phone-link {
@@ -211,10 +206,6 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
         }
         .owner-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
         .owner-actions :global(.btn-base) { flex: 1; min-height: var(--touch-target); }
-        .back-row { margin-bottom: var(--sp-3); }
-        .profile-action { display:flex;justify-content:center;margin-top:var(--sp-5); }
-        .share-section { margin-top: var(--sp-6); text-align: center; }
-        .share-hint { font-size: var(--text-xs); color: var(--muted); margin-top: var(--sp-2); }
         @media(max-width:900px){.detail-grid{grid-template-columns:1fr}.media-box{aspect-ratio:16/11}.info-card{padding:var(--sp-5)}}
         @media(max-width:520px){.owner-actions{flex-direction:column}.owner-actions :global(.btn-base){width:100%}}
       `}</style>

@@ -101,7 +101,7 @@ function PetOptions({ presetId, onSelect }: { presetId: string | null; onSelect:
         .pet-option:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
         .option-icon{display:grid;place-items:center;flex-shrink:0;color:var(--primary)}
         .option-copy{display:flex;flex:1;min-width:0;flex-direction:column;overflow-wrap:anywhere}
-        .option-use{display:flex;align-items:center;gap:4px;max-width:8rem;color:var(--primary);font-size:var(--text-xs);font-weight:600}
+        .option-use{display:flex;align-items:center;gap:4px;max-width:8rem;color:var(--field-label);font-size:var(--text-xs);font-weight:600}
         .option-copy strong{font-size:var(--text-base)}
         .option-copy>span{font-size:var(--text-xs);color:var(--muted)}
         .picker-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--text-xs)}

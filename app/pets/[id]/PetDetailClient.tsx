@@ -161,7 +161,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
 
   const typeLabel = pet.type === 'Нохой' ? t('type_dog') : pet.type === 'Муур' ? t('type_cat') : t('type_other');
   const title = `${pet.status === 'lost' ? t('nav_lost') : t('nav_found')} ${typeLabel}${pet.name ? ' — ' + pet.name : ''}`;
-  const isOwner = user && pet.createdBy && user.id === pet.createdBy;
+  const isOwner = Boolean(user && pet.createdBy && user.id === pet.createdBy);
   const guestReportKey = pet.createdBy && !pet.resolved ? guestSightingSiteKey : undefined;
 
   return (
@@ -195,14 +195,14 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         </figure>
 
         <div className="detail-entry-actions">
-          {!pet.resolved && (user || guestReportKey) && <Button variant="primary"
+          {!pet.resolved && (user || guestReportKey) && <Button variant={isOwner ? 'secondary' : 'primary'}
             onClick={() => sightingsForm.current?.open()}>
             <Icon name="eye" size={18} aria-hidden="true" /> {t('sightings_title')}
           </Button>}
-          {!editing && <a className="contact-shortcut" href="#listing-contact">
+          {!editing && !isOwner && <a className="contact-shortcut" href="#listing-contact">
             <Icon name="message" size={18} aria-hidden="true" /> {t('detail_contact_heading')}
           </a>}
-          <ShareMenu url={url} title={title}>
+          <ShareMenu url={url} title={title} primary={isOwner && !pet.resolved}>
             <ListingPoster pet={pet} english={lang === 'en'} />
           </ShareMenu>
           {!user && guestReportKey && <p>{t('sightings_guest_hint')}</p>}
@@ -247,7 +247,7 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           <section className="info-card contact-block" id="listing-contact" aria-labelledby="pet-contact-heading" tabIndex={-1}>
             <h2 id="pet-contact-heading">{t('detail_contact_heading')}</h2>
             <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
-            <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>
+            {!isOwner && <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>}
             {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link owner-link">{t('detail_owner_profile')}<Icon name="arrowRight" size={16} /></Link>}
           </section>
         )}
@@ -277,8 +277,6 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
 
       <style jsx>{`
         .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-        .detail-back { margin-bottom: 8px; }
-        .detail-back :global(.btn-base) { padding-inline: 0; border-color: transparent; color: var(--text-secondary); }
         .page-shell--detail { width: min(100%, var(--container-xl)); }
         .detail-grid {
           display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(365px, 1fr);
@@ -373,6 +371,9 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         @media (max-width: 640px) {
           .detail-grid { gap: var(--sp-3); margin-bottom: var(--sp-4); }
           .detail-media::before { aspect-ratio: 1.08; }
+          /* All three actions stay on one line; the words matter more than the icons. */
+          .detail-entry-actions { gap: var(--sp-2); }
+          .detail-entry-actions .contact-shortcut :global(svg), .detail-entry-actions > :global(.btn-base[data-variant="secondary"] svg) { display: none; }
           .placeholder-icon { width: 96px; height: 96px; }
           .info-card, .owner-panel, .detail-section { padding: var(--sp-3); border-radius: var(--r-md); }
           .pet-facts > div { grid-template-columns: minmax(76px, .75fr) minmax(0, 1.25fr); gap: 8px; }
@@ -380,6 +381,13 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           .owner-actions :global(.btn-base) { width: 100%; }
           .owner-actions :global(.btn-base:last-child:nth-child(3)) { grid-column: auto; }
           .detail-section { margin-top: var(--sp-4); }
+        }
+        @media (max-width: 389px) {
+          .detail-entry-actions > :global(.btn-base svg) { display: none; }
+          .detail-entry-actions > :global(.btn-base), .detail-entry-actions .contact-shortcut { padding-inline: var(--sp-1); }
+        }
+        @media (max-width: 340px) {
+          .detail-entry-actions > :global(.btn-base), .detail-entry-actions .contact-shortcut { font-size: var(--text-xs); }
         }
       `}</style>
     </div>

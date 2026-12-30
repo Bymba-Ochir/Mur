@@ -13,8 +13,8 @@ import { vaccineStatus } from '../lib/vaccineService';
 import PetIcon from './PetIcon';
 import Button from './ui/Button';
 import ReportLostPetButton from './ReportLostPetButton';
-import { Icon, type IconName } from './ui';
-import ShareButtons from './ShareButtons';
+import Icon, { type IconName } from './ui/icons';
+import ShareMenu from './ShareMenu';
 import type { PetProfileData, VaccineStatus } from '../lib/types';
 
 const VAX_STATUS: Record<VaccineStatus, { label: TranslationKey; icon: IconName }> = {
@@ -51,6 +51,7 @@ export default function PetProfileLayout({
 
   return (
     <div className="profile-page">
+      <div className="detail-back"><Button as="link" href={data.kind === 'mypet' ? '/my-pets' : `/adoptions/${data.id}`} variant="ghost" size="sm"><Icon name="arrowLeft" size={16} />{t(data.kind === 'mypet' ? 'profiles_back_to_pets' : 'profiles_back_to_listing')}</Button></div>
       {/* Header */}
       <div className="profile-header">
         <div className="avatar">
@@ -148,18 +149,15 @@ export default function PetProfileLayout({
       {/* Contact (adoption only) */}
       {data.kind === 'adoption' && (data.ownerId || data.phone || data.district || data.place) && (
         <div className="contact-card">
-          <h3 className="section-title">{t('profiles_contact_title')}</h3>
+          <h2 className="section-title">{t('profiles_contact_title')}</h2>
           {data.district && <p><strong>{t('detail_district')}</strong> {areaName(data.district, lang)}</p>}
           {data.place && <p><strong>{t('detail_place')}</strong> {data.place}</p>}
           <div className="phone-row"><ListingContact listing={{ kind: 'adoption', id: data.id, ownerId: data.ownerId ?? null }} phone={data.phone ?? ''} hidden={data.phoneHidden} /></div>
         </div>
       )}
 
-      {/* Share */}
-      <div className="share-section">
-        <ShareButtons url={url} title={shareTitle} />
-        <p className="share-hint">{t('detail_share_hint')}</p>
-      </div>
+      {/* Only the owner can open a private record, so there is nothing to share from it. */}
+      {data.kind === 'adoption' && <div className="share-section"><ShareMenu url={url} title={shareTitle} /></div>}
 
       {data.kind === 'mypet' && (
         <p className="owner-notice">{t('profiles_owner_only')}</p>
@@ -183,7 +181,7 @@ export default function PetProfileLayout({
         .avatar :global(.avatar-image){border-radius:50%}
         .profile-name {
           font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700;
-          color: var(--field-label); margin-bottom: 4px;
+          color: var(--ink); margin-bottom: 4px;
         }
         .profile-type { font-size: var(--text-base); color: var(--muted); margin-bottom: var(--sp-2); }
         .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -192,16 +190,16 @@ export default function PetProfileLayout({
           background: var(--surface-3); border-radius: var(--r-pill);
           color: var(--field-label); font-weight: 600;
         }
-        .vax-status { margin-top: var(--sp-2); font-size: var(--text-xs); font-family: var(--font-mono); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
-        .vax-status span{color:var(--muted);font-weight:400}
-        .vax-overdue{color:var(--alert)}.vax-soon{color:var(--accent)}.vax-ok{color:var(--success)}.vax-none{color:var(--muted)}
+        .vax-status { margin-top: var(--sp-3); padding: 4px 12px; border-radius: var(--r-pill); background: var(--surface-3); font-size: var(--text-xs); font-weight: 600; display: inline-flex; align-items: center; gap: var(--sp-1); }
+        .vax-status span{font-weight:400}
+        .vax-overdue,.vax-soon{color:var(--danger);background:var(--alert-bg)}.vax-ok{color:var(--success);background:var(--success-bg)}.vax-none{color:var(--muted)}
 
         .tab-bar {
           display: flex; gap: 2px; margin-bottom: var(--sp-4);
-          background: var(--eyebrow-bg);border-radius:var(--r-md); padding: 3px;
+          background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px;
         }
         .tab {
-          flex: 1; padding: 8px 12px; border: none; border-radius: var(--r-pill);
+          flex: 1; min-height: var(--touch-target); padding: 8px 12px; border: none; border-radius: var(--r-sm);
           background: transparent; font-family: var(--font-body); font-size: var(--text-xs);
           font-weight: 600; color: var(--muted); cursor: pointer;
           transition: all 0.15s ease;
@@ -215,7 +213,7 @@ export default function PetProfileLayout({
           border-radius: var(--r-lg); overflow: hidden; position: relative;
           display: flex; align-items: center; justify-content: center;
         }
-        .photo-box.placeholder { color: var(--field-label); }
+        .photo-box.placeholder { aspect-ratio: 16/9; color: var(--field-label); }
         .description { margin-top: var(--sp-3); font-size: var(--text-base); color: var(--muted); line-height: 1.6; white-space: pre-wrap; }
 
         .history-card {
@@ -229,13 +227,12 @@ export default function PetProfileLayout({
           padding: var(--sp-4); background: var(--card); border: 1px solid var(--line);
           border-radius: var(--r-lg); margin-bottom: var(--sp-4);
         }
-        .section-title { font-size: var(--text-base); font-weight: 600; color: var(--field-label); margin-bottom: var(--sp-2); }
+        .section-title { font-size: var(--text-base); font-weight: 600; color: var(--ink); margin-bottom: var(--sp-2); }
         .contact-card p { font-size: var(--text-xs); margin: 4px 0; }
         .phone-link { font-size: var(--text-base); font-weight: 600; color: var(--field-label); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
         .phone-row{margin-top:var(--sp-2)}
 
         .share-section { text-align: center; margin: var(--sp-4) 0; }
-        .share-hint { font-size: var(--text-xs); color: var(--muted); margin-top: var(--sp-2); }
 
         .owner-notice { text-align: center; font-size: var(--text-xs); color: var(--muted); margin-top: var(--sp-4); }
         @media(max-width:640px){
@@ -247,13 +244,12 @@ export default function PetProfileLayout({
           .chips{gap:5px}
           .chip{padding:4px 9px;font-size:var(--text-xs)}
           .vax-status{max-width:100%;align-items:flex-start;flex-wrap:wrap;justify-content:center;line-height:1.45}
-          .tab-bar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:8;margin-inline:calc(var(--sp-3) * -1);padding:4px var(--sp-3);overflow-x:auto;border-radius:0;background:var(--surface-1);scrollbar-width:none}
+          .tab-bar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:8;overflow-x:auto;scrollbar-width:none}
           .tab{min-width:max-content;min-height:var(--touch-target);padding-inline:var(--sp-3)}
-          .photo-box{aspect-ratio:1;border-radius:var(--r-md)}
+          .photo-box{border-radius:var(--r-md)}.photo-box:not(.placeholder){aspect-ratio:1}
           .description,.history-card,.contact-card{font-size:var(--text-base)}
           .history-card,.contact-card{padding:var(--sp-3);border-radius:var(--r-md)}
           .phone-link,.phone-row :global(.reveal-phone){width:100%;justify-content:center;min-height:var(--touch-target)}
-          .share-section :global(.share-buttons){justify-content:center}
         }
         @media(max-width:380px){.tab{font-size:var(--text-xs)}.profile-header{padding-top:var(--sp-2)}}
       `}</style>

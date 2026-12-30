@@ -7,7 +7,8 @@ const files = ['app', 'components'].flatMap(root =>
 
 it('no page gives the shared button its own corner radius', () => {
   const wrong = files.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/([^{}]*\.btn-base[^{}]*)\{([^{}]*)\}/g)]
-    .filter(([, , body]) => /border-radius:/.test(body) && !/border-radius: ?var\(--r-sm\)/.test(body))
+    // The tick box drawn inside a filter button is not the button's own corner.
+    .filter(([, selector, body]) => !/::before\s*$/.test(selector) && /border-radius:/.test(body) && !/border-radius: ?var\(--r-sm\)/.test(body))
     .map(([, selector]) => `${file}: ${selector.trim()}`));
   expect(wrong).toEqual([]);
 });

@@ -147,7 +147,8 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
         .hero-actions :global([data-variant="primary"]) small { color: #fff; }
         .guide-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
         .guide-row :global(a:focus-visible), .how-guide:focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; }
-        .hero-actions :global(svg) { flex: none; }
+        .hero-actions :global(svg) { flex: none; color: var(--field-label); }
+        .hero-actions :global([data-variant="primary"] svg) { color: inherit; }
 
         .services, .home-faq {
           padding: clamp(24px, 4vw, 56px) 0;

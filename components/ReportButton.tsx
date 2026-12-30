@@ -64,7 +64,7 @@ export default function ReportButton({ petId }: { petId: string }) {
 
       <style jsx>{`
         .report-wrap { margin-top:var(--sp-3); padding-top:var(--sp-3); border-top:1px solid var(--border-subtle); }
-        .report-link { min-height:40px; display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; background:none; border:0; color:var(--text-secondary); font:600 var(--text-xs) var(--font-body); cursor:pointer; transition:color 0.15s ease; }
+        .report-link { min-height:var(--touch-target); display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) 0; background:none; border:0; color:var(--text-secondary); font:600 var(--text-xs) var(--font-body); cursor:pointer; transition:color 0.15s ease; }
         .report-link:hover { color: var(--alert); }
         .report-panel { margin-top:var(--sp-2); padding:var(--sp-3); background:color-mix(in srgb,var(--alert) 4%,var(--card)); border:1px solid color-mix(in srgb,var(--alert) 20%,var(--border-subtle)); border-radius:var(--r-md); }
         .report-panel > p { margin-bottom:var(--sp-2); color:var(--text-secondary); font-size:var(--text-xs); font-weight:600; }

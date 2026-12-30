@@ -14,6 +14,7 @@ import LoginModal from './LoginModal';
 import FilterBar, { FilterSelect, ResultsHeading } from './FilterBar';
 import EmptyState from './ui/EmptyState';
 import Button from './ui/Button';
+import Notice from './ui/Notice';
 import Icon from './ui/icons';
 import Modal from './ui/Modal';
 import type { CheckedVetClinic, VetClinic, VetService } from '../lib/types';
@@ -72,6 +73,7 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
   }
 
   function handleLocation() {
+    if (userCoords) { setUserCoords(null); setVisibleCount(PAGE_SIZE); setSelectedId(null); return; }
     if (!navigator.geolocation) { showToast(t('clinics_nearby_none'), 'error'); return; }
     setLocating(true); navigator.geolocation.getCurrentPosition((position) => { setUserCoords([position.coords.latitude, position.coords.longitude]); setVisibleCount(PAGE_SIZE); setSelectedId(null); setLocating(false); }, () => { setLocating(false); showToast(t('clinics_nearby_none'), 'error'); }, { timeout: 10000, maximumAge: 60000 });
   }
@@ -89,13 +91,13 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
   return (
     <div className={embedded ? 'clinic-embedded' : 'clinic-directory page-shell'}>
       {!embedded && <header className="page-header"><h1>{t('clinics_title')}</h1><p>{t('clinics_desc')}</p></header>}
-      <aside className="data-notice" aria-labelledby="clinic-notice-title"><span><Icon name="info" size={20} /></span><div><h2 id="clinic-notice-title">{t('clinics_data_notice_title')}</h2><p id="clinic-call-first"><span className="notice-full">{t('clinics_data_notice_desc')}</span><span className="notice-short" aria-hidden="true">{t('clinics_data_notice_short')}</span></p></div></aside>
+      <aside className="data-notice" aria-labelledby="clinic-notice-title"><Notice><h2 id="clinic-notice-title">{t('clinics_data_notice_title')}</h2><p id="clinic-call-first"><span className="notice-full">{t('clinics_data_notice_desc')}</span><span className="notice-short" aria-hidden="true">{t('clinics_data_notice_short')}</span></p></Notice></aside>
 
       <FilterBar title={t('clinics_filters_title')} chosen={[district, service].filter(Boolean).length}
         search={{ id: 'clinic-search', label: t('clinics_search_label'), placeholder: lang === 'mn' ? 'Нэр, хаяг, утас' : 'Name or address', value: query, onChange: (value) => updateFilters({ query: value }) }} inputRef={searchInput}
         actions={<>
-          <Button variant={openNow ? 'primary' : 'secondary'} aria-pressed={openNow} onClick={() => updateFilters({ openNow: !openNow })}>{t('clinics_open_now')}</Button>
-          <Button variant="secondary" onClick={handleLocation} disabled={locating} aria-busy={locating}>{locating ? t('clinics_locating') : t('clinics_use_location')}</Button>
+          <Button variant="secondary" className="filter-choice" aria-pressed={openNow} onClick={() => updateFilters({ openNow: !openNow })}>{t('clinics_open_now')}</Button>
+          <Button variant="secondary" className="filter-choice" aria-pressed={!!userCoords} onClick={handleLocation} disabled={locating} aria-busy={locating}>{locating ? t('clinics_locating') : t('clinics_use_location')}</Button>
           {compact && <Button variant="secondary" aria-haspopup="dialog" onClick={() => setShowMap(true)}>{t('clinics_view_map')}</Button>}
         </>}>
         <FilterSelect id="clinic-district" label={t('clinics_district_label')} value={district} onChange={(value) => updateFilters({ district: value })}>
@@ -150,14 +152,13 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
       <style jsx>{`
         .clinic-directory .page-header { margin-bottom: var(--sp-3); padding-bottom: var(--sp-3); }
         .clinic-directory .page-header p { max-width: none; }
-        .data-notice{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3);padding:var(--sp-2) var(--sp-3);color:var(--primary);background:color-mix(in srgb,var(--clinic) 10%,var(--card));border:1px solid color-mix(in srgb,var(--clinic) 28%,var(--line));border-radius:var(--r-lg)}.data-notice>span{display:flex;padding:var(--sp-1);color:var(--clinic);background:var(--card);border-radius:var(--r-sm)}.data-notice h2{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}.notice-short{display:none}.data-notice p{margin:0;color:var(--muted);font-size:var(--text-base);line-height:1.6}
+        .data-notice :global(.notice){padding-block:var(--sp-2)}.data-notice h2{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}.notice-short{display:none}.data-notice p{margin:0}
         h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}
         .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;max-height:calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4));padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel :global(.clinic-map){min-height:0;flex-shrink:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
         @media(max-width:1100px){.clinic-explorer{grid-template-columns:1fr}.map-panel{display:none}}
         @media (max-width: 640px), (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .map-panel { display: none; }
-          .data-notice { padding: var(--sp-2); }
         }
         /* On an upright phone the first clinic comes before the finer choices. */
         @media (max-width: 640px) and (orientation: portrait) {
@@ -165,12 +166,12 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
           .clinic-directory .page-header h1 { margin-bottom: 0; }
           .notice-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
           .notice-short { display: inline; }
-          .data-notice { margin-bottom: var(--sp-2); padding-block: var(--sp-1); }
+          .data-notice :global(.notice) { margin-bottom: var(--sp-2); }
         }
         @media (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header h1 { margin-bottom: 0; font-size: var(--text-xl); }
           .clinic-directory .page-header p { display: none; }
-          .data-notice { margin-bottom: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
+          .data-notice :global(.notice) { margin-bottom: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
         }
         @media (max-width: 640px) and (orientation: landscape) and (max-height: 400px) {
           .clinic-directory, .clinic-embedded { display: flex; flex-direction: column; }

@@ -95,7 +95,7 @@ export default function FeedbackPanel() {
         ))}
       </ul>
       {(page > 0 || result.hasMore) && (
-        <div className="feedback-pagination" aria-label={t('feedback_title')}>
+        <div role="group" className="feedback-pagination" aria-label={t('feedback_title')}>
           <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => goTo(page - 1)}>{t('feedback_admin_previous')}</Button>
           <span>{page + 1}</span>
           <Button size="sm" variant="secondary" disabled={!result.hasMore} onClick={() => goTo(page + 1)}>{t('feedback_admin_next')}</Button>
@@ -120,7 +120,7 @@ export default function FeedbackPanel() {
         .feedback-row, .feedback-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
         .feedback-row { justify-content: space-between; }
         .feedback-meta { color: var(--text-secondary); }
-        .feedback-list strong { color: var(--primary); }
+        .feedback-list strong { color: var(--field-label); }
         .feedback-list time { font-size: var(--text-xs); }
         .feedback-list p { margin-top: var(--sp-2); white-space: pre-wrap; overflow-wrap: anywhere; }
         .feedback-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); }

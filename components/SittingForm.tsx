@@ -183,7 +183,7 @@ function AuthenticatedSittingForm() {
     <div className="form-layout">
       <form onSubmit={handleSubmit} className="pet-form" aria-label={t('sitting_form_aria')} noValidate>
         <PawTrail labels={STEPS} current={step} />
-        <p className="progress-text" aria-live="polite">{step + 1}/{STEPS.length}: {STEPS[step]}</p>
+        <h2 className="sr-only" aria-live="polite">{step + 1}/{STEPS.length}: {STEPS[step]}</h2>
 
         {step === 0 && (
           <>
@@ -194,7 +194,7 @@ function AuthenticatedSittingForm() {
                 <Image src={photoPreview} alt={t('photo_preview_alt')} width={640} height={420} unoptimized />
               ) : <span className="upload-status"><Icon name="camera" size={20} />{t('sitting_photo_choose')}</span>}
             </div>
-            <input id="sitting-photo-input" className="sr-file" type="file" accept="image/*" onChange={handlePhoto} aria-describedby="sitting-photo-help" />
+            <input id="sitting-photo-input" className="sr-file" type="file" accept="image/*" onChange={handlePhoto} aria-label={t('sitting_photo_label')} aria-describedby="sitting-photo-help" />
             {photoPreview && <button type="button" className="remove-photo" onClick={removePhoto}><Icon name="trash" size={15} />{t('sitting_photo_remove')}</button>}
           </>
         )}
@@ -258,14 +258,15 @@ function AuthenticatedSittingForm() {
         )}
 
         <div className="nav-row">
-          {step > 0 && <Button type="button" onClick={() => setStep(step - 1)} variant="secondary">{t('form_back_plain')}</Button>}
+          {step > 0 && <Button type="button" onClick={() => setStep(step - 1)} variant="secondary"><Icon name="arrowLeft" size={18} />{t('form_back_plain')}</Button>}
           {step < STEPS.length - 1 && (
-            <Button type="button" onClick={goNext} variant="primary">{t('form_next_plain')}</Button>
+            <Button type="button" onClick={goNext} variant="primary">{t('form_next_plain')}<Icon name="arrowRight" size={18} /></Button>
           )}
         </div>
       </form>
 
-      <div className="preview-col">
+      <aside className="preview-col" aria-label={t('preview_label')}>
+        <p className="preview-label">{t('preview_label')}</p>
         <SittingCardView
           badgeLabel={t('sitting_badge')}
           petType={petType}
@@ -285,22 +286,19 @@ function AuthenticatedSittingForm() {
           language={lang}
           imageNode={photoPreview ? <Image src={photoPreview} alt="" width={640} height={420} unoptimized /> : undefined}
         />
-      </div>
+      </aside>
 
       <style jsx>{`
-        .form-layout { display: flex; gap: var(--sp-5); align-items: flex-start; }
-        @media (max-width: 860px) { .form-layout { gap: 0; } }
-        @media (min-width: 1200px) { .form-layout { gap: var(--sp-8); } }
-        .preview-col { display: none; position: sticky; top: 100px; }
-        @media (min-width: 860px) { .preview-col { display: block; } }
+        .preview-label { margin: 0 0 var(--sp-2); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+        .form-layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(17rem, 20rem); justify-content: space-between; align-items: start; gap: var(--sp-8); width: 100%; }
+        .preview-col { position: sticky; top: 6.5rem; width: 100%; min-width: 0; }
+        @media (max-width: 900px) { .form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; } .preview-col { display: none; } }
         .pet-form {
-          display: flex; flex-direction: column; gap: var(--sp-1); max-width: 440px; flex: 1; min-width: 0;
+          display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0;
           background: var(--card); border: 1px solid var(--line);border-radius:var(--r-lg);padding:clamp(16px, 4vw, 28px);
         }
-        @media (min-width: 1025px) { .pet-form { max-width: 520px; } }
-        @media (max-width: 640px) { .pet-form { border-radius: var(--r-lg); max-width: 100%; } }
         @media (max-width: 480px) { .pet-form { border-radius: var(--r-md); } }
-        label { font-size: var(--text-xs); font-weight: 600; color: var(--field-label); margin-top: var(--sp-4); display: block; }
+        label { font-size: var(--text-base); font-weight: 600; color: var(--ink); margin-top: var(--sp-4); display: block; }
         label:first-child { margin-top: 0; }
         input, select, textarea {
           padding: var(--sp-2) var(--sp-3); border: 1px solid var(--field-border); border-radius: var(--r-sm);
@@ -309,8 +307,8 @@ function AuthenticatedSittingForm() {
         }
         textarea { resize: vertical; min-height: 80px; }
         input:focus-visible, select:focus-visible, textarea:focus-visible {
-          outline: none; border-color: var(--accent);
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+          outline: none; border-color: var(--border-focus);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
         }
         .upload-zone {
           border: 1.5px dashed var(--field-label); border-radius: var(--r-md); padding: var(--sp-5); font-weight: 700;
@@ -331,12 +329,11 @@ function AuthenticatedSittingForm() {
         }
         .locate-btn:hover { background: var(--btn-soft-hover); }
         .locate-btn:disabled { opacity: 0.6; cursor: default; }
-        .locate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .locate-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
         .form-submit { margin-top: var(--sp-5); }
         .error { color: var(--alert); font-size: var(--text-xs); margin-top: var(--sp-2); }
         .success-box { padding: var(--sp-6); background: var(--success-bg); border-radius: var(--r-lg); text-align: center; border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
         .success-action{display:flex;justify-content:center;margin-top:var(--sp-4)}
-        .progress-text { font-family: var(--font-mono); font-size:var(--text-xs); color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); text-align: center; }
         .nav-row { display: flex; gap: 10px; margin-top: var(--sp-5); }
         .nav-row :global(.btn-base) { flex: 1; justify-content: center; }
       `}</style>

@@ -102,7 +102,7 @@ export default function SittingPage({ startsEmpty = false }: { startsEmpty?: boo
         <ResultsHeading id="sitting-results-title" title={t('sitting_results_title')} count={resultStatus} onReset={hasFilters ? resetFilters : undefined} />
       </>}
 
-      {pending && !nothingPosted ? <div className="sitting-grid" aria-busy="true" aria-label={t('sitting_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
+      {pending && !nothingPosted ? <div role="status" className="sitting-grid" aria-busy="true" aria-label={t('sitting_loading_label')}>{Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}</div>
         : loadError ? <div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('sitting_load_error_title')}</h2><p>{loadError}</p><Button variant="secondary" onClick={() => void load(0)}>{t('err_retry')}</Button></div>
         : nothingPosted || listings.length === 0 ? <><EmptyState icon={<Icon name="home" size={30} />} title={nothingPosted ? emptyTitle : undefined} description={hasFilters ? t('empty_no_results_desc') : t('sitting_empty_desc')}>{hasFilters ? <Button variant="secondary" onClick={resetFilters}>{t('sitting_clear_filters')}</Button> : <EmptyLinks />}</EmptyState>
         {nothingPosted && <><HowItWorks title={t('sitting_how_title')} steps={[

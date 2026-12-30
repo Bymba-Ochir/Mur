@@ -56,6 +56,7 @@ export default function MyPetProfileClient({ id }: { id: string }) {
 
   const healthSection = health ? (
     <div className="health-stack">
+      <h2 className="sr-only">{t('profiles_tab_health')}</h2>
       <VaccinationsSection petId={pet.id} vaccinations={health.vaccinations} onUpdate={load} />
       <ConditionsSection petId={pet.id} conditions={health.conditions} onUpdate={load} />
       <MedicationsSection petId={pet.id} medications={health.medications} onUpdate={load} />

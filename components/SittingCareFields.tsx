@@ -40,7 +40,7 @@ export default function SittingCareFields({ id, value, onChange, timeError }: {
         onChange={availableTime => onChange({ availableTime })} />
       <style jsx>{`
         .care-fields { display:grid; gap:var(--sp-2); }
-        .care-fields > label { color:var(--primary); font-size:var(--text-base); font-weight:700; }
+        .care-fields > label { color:var(--ink); font-size:var(--text-base); font-weight:600; margin-top:var(--sp-2); }
         .care-fields > .beginner-choice { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--touch-target); color:var(--ink); cursor:pointer; }
         .beginner-choice input { width:20px; height:20px; margin:0; accent-color:var(--primary); }
         .beginner-choice input:focus-visible { outline:2px solid var(--border-focus); outline-offset:2px; }

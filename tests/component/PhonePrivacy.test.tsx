@@ -1,11 +1,13 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 vi.mock('../../lib/i18n', () => ({ useLanguage: () => ({ t: (key: string) => key }) }));
+const account = vi.hoisted(() => ({ user: null as { id: string } | null }));
+vi.mock('../../lib/useAuth', () => ({ useAuth: () => account }));
 vi.mock('../../components/MessageButton', () => ({ default: () => <button>Chat</button> }));
 import ListingContact from '../../components/ListingContact';
 import PhonePrivacyField from '../../components/PhonePrivacyField';
 import { cleanup } from '@testing-library/react';
-beforeEach(() => cleanup());
+beforeEach(() => { cleanup(); account.user = null; });
 
 it('never renders a hidden number or tel link even when a caller passes the original number', () => {
   const { container } = render(<ListingContact listing={{ kind: 'adoption', id: 'listing', ownerId: 'owner' }} phone="88112233" hidden />);
@@ -37,4 +39,10 @@ it('associates a phone validation error with its input', () => {
   expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
   expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', 'phone-hint phone-error');
   expect(screen.getByRole('alert')).toHaveTextContent('Invalid number');
+});
+it('tells owners that their own number is hidden instead of asking them to use chat', () => {
+  account.user = { id: 'owner' };
+  render(<ListingContact listing={{ kind: 'sitting', id: 'listing', ownerId: 'owner' }} phone="" hidden />);
+  expect(screen.getByText('contact_own_hidden')).toBeVisible();
+  expect(screen.queryByText('contact_chat_only')).toBeNull();
 });

@@ -29,11 +29,11 @@ export default function EmptyState({
           text-align: center;
           padding: var(--sp-6) var(--sp-4);
           background: var(--card);
-          border: 1px dashed var(--line);
-          border-radius: var(--r-lg);
+          border: 1px solid var(--line);
+          border-radius: var(--r-md);
         }
         @media (max-width: 480px) {
-          .empty-state { padding: var(--sp-5) var(--sp-3); border-radius: var(--r-md); }
+          .empty-state { padding: var(--sp-5) var(--sp-3); }
         }
         .empty-icon {
           width: 72px; height: 72px; margin: 0 auto var(--sp-3);
