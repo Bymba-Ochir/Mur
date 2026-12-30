@@ -548,13 +548,17 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
           .listings-intro { display: none; }
           .page-header h1 { margin: 0; }
-          .filter-actions { justify-content: space-between; }
-          .filter-actions p { flex-basis: 100%; }
+          /* Two columns, so the actions share a line however wide the letters are. */
+          .filter-actions { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-3); }
+          .filter-actions :global(.btn-base) { padding-inline: var(--sp-3); white-space: nowrap; }
+          .filter-actions :global(.saved-link) { justify-self: end; }
+          .filter-actions p { grid-column: 1 / -1; }
           .match-upload { padding: var(--sp-3); border-radius: var(--r-md); }
           .match-actions { align-items: stretch; flex-direction: column; }
           .match-actions :global(.btn-base) { width: 100%; white-space: normal; text-align: center; }
           .match-status { font-size: var(--text-xs); }
         }
+        @media (max-width: 430px) { .filter-actions :global(.btn-base svg) { display: none; } }
         .empty-state {
           text-align: center; padding: var(--sp-7) var(--sp-5); margin-top: var(--sp-2);
           background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);

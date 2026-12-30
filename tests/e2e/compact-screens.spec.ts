@@ -515,10 +515,17 @@ test('the report preview stands right beside the form and ends level with the pa
 
 test('saving a search says what it is for and stays on one line on a phone', async ({ page }) => {
   await prepare(page);
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/listings');
   const box = page.locator('.filter-actions');
   await expect(box).toContainText('Хайлтаа хадгалбал тохирох шинэ зар гарахад мэдэгдэнэ.');
-  const [save, saved] = await Promise.all([box.locator('.btn-base'), box.locator('.saved-link')].map(async item => (await item.boundingBox())!));
-  expect(Math.abs(save.y + save.height / 2 - saved.y - saved.height / 2)).toBeLessThanOrEqual(1);
+  // Letters are a little wider on some devices, so the second round spaces them out.
+  for (const wide of [false, true]) for (const width of [320, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await box.evaluate((element, on) => element.querySelectorAll<HTMLElement>('*').forEach(item => { item.style.letterSpacing = on ? '.04em' : ''; }), wide);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), String(width)).toBe(0);
+    const [save, saved] = await Promise.all([box.locator('.btn-base'), box.locator('.saved-link')].map(async item => (await item.boundingBox())!));
+    expect(Math.abs(save.y + save.height / 2 - saved.y - saved.height / 2), String(width)).toBeLessThanOrEqual(1);
+    expect(saved.x - save.x - save.width, String(width)).toBeGreaterThanOrEqual(8);
+    expect(save.height, `${width} the button keeps one line`).toBeLessThanOrEqual(46);
+  }
 });
