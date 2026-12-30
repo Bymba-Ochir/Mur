@@ -147,6 +147,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
   // Someone who came to report an animal they saw, not to look for their own.
   const seen = isSeenVisit(query);
   const emptyTitle = t(hasFilters ? 'empty_no_results_title' : 'empty_no_posts_title');
+  const showInvite = !selectedPhoto && (seen || (!currentPage?.hasMore && visiblePets.length < 3));
   const resultCount = `${visiblePets.length} ${t(visiblePets.length === 1 ? 'results_count_one' : 'results_count')}`;
   const photoError = activeMatch?.phase === 'error' ? t('listings_match_error') : '';
   const photoStatus = matching ? photoProgress || t('listings_match_searching')
@@ -440,9 +441,9 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
             {(search.trim() || type || district || (status && !seen)) && <Button variant="ghost" className="reset-filters" onClick={handleClearFilters}>{t('listings_clear_filters')}</Button>}
           </div>}
           {hasImageResults && <p className="match-review">{t('listings_match_review')}</p>}
-          <div className={`listings-grid${seen ? ' listings-grid--seen' : ''}`}>
+          <div className={`listings-grid${seen ? ' listings-grid--seen' : ''}${showInvite && visiblePets.length === 1 ? ' listings-grid--one' : ''}`}>
             {visiblePets.map((pet, index) => <PetCard key={pet.id} pet={pet} photoMatchLabel={photoMatchLabel(pet)} priority={index === 0} />)}
-            {!selectedPhoto && (seen || (!currentPage?.hasMore && visiblePets.length < 3)) && <ListingInvite beside={visiblePets.length} seen={seen} />}
+            {showInvite && <ListingInvite beside={visiblePets.length} seen={seen} />}
           </div>
           {currentPage?.hasMore && !(hasImageResults && (activeMatch?.phase === 'database' || activeMatch?.phase === 'same-photos')) && (
             <div className="load-more-wrap">
@@ -529,6 +530,13 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
         .listings-grid {
           display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
           align-items: stretch; gap: var(--sp-5); margin-top: var(--sp-2);
+        }
+        /* One listing lies on its side, so the row is full and nothing below it is empty. */
+        @media (min-width: 901px) {
+          .listings-grid--one :global(.pet-card) { flex-direction: row; grid-column: span 2; align-self: stretch; }
+          .listings-grid--one :global(.pet-card .thumb) { width: 50%; }
+          .listings-grid--one :global(.pet-card .info) { flex: 1; }
+          .listings-grid--one :global(.pet-card .card-actions) { margin-top: auto; padding-top: var(--sp-3); }
         }
         /* Reporting is the reason for this visit, so its button leads. */
         .listings-grid.listings-grid--seen :global(.card-actions .card-sighting) { color: var(--text-on-accent); background: var(--primary-dark); border-color: var(--primary-dark); }

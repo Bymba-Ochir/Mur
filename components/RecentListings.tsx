@@ -1,37 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { fetchPets } from '../lib/petService';
 import { useLanguage } from '../lib/i18n';
 import type { Pet } from '../lib/types';
-import ListingInvite from './ListingInvite';
 import PetCard from './PetCard';
-import SkeletonCard from './SkeletonCard';
 
-const COUNT = 3;
-
-/** The newest lost and found animals under a page that has no listing of its own yet. Without any, it takes no room. */
-export default function RecentListings() {
+/** The newest lost and found animals under a page that has no listing of its own yet. Without a full row, it takes no room. */
+export default function RecentListings({ pets }: { pets: Pet[] }) {
   const { t } = useLanguage();
-  const [pets, setPets] = useState<Pet[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchPets({ pageSize: COUNT }).then(
-      result => { if (active) setPets(result.pets); },
-      () => { if (active) setPets([]); },
-    );
-    return () => { active = false; };
-  }, []);
-
-  if (pets?.length === 0) return null;
+  if (!pets.length) return null;
   return (
-    <section className="recent" aria-labelledby="recent-listings-title" aria-busy={!pets}>
+    <section className="recent" aria-labelledby="recent-listings-title">
       <h2 id="recent-listings-title">{t('recent_listings_title')}</h2>
-      <div className="recent-grid">
-        {pets ? pets.map(pet => <PetCard key={pet.id} pet={pet} />) : Array.from({ length: COUNT }, (_, index) => <SkeletonCard key={index} />)}
-        {pets && pets.length < COUNT && <ListingInvite beside={pets.length} quiet />}
-      </div>
+      <div className="recent-grid">{pets.map(pet => <PetCard key={pet.id} pet={pet} />)}</div>
       <style jsx>{`
         .recent { margin-top: var(--sp-6); }
         h2 { margin: 0 0 var(--sp-4); color: var(--text-primary); font-family: var(--font-display); font-size: var(--text-xl); }

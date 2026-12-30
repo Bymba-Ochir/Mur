@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { firstListings, nothingPosted, searchString } from '../../lib/firstListings';
+import { firstListings, latestListings, nothingPosted, searchString } from '../../lib/firstListings';
 import { maskPhone } from '../../lib/utils';
 
 const fetchPets = vi.hoisted(() => vi.fn());
@@ -47,6 +47,17 @@ it('calls a section empty only when the database says so', async () => {
   expect(await nothingPosted(async () => [])).toBe(true);
   expect(await nothingPosted(async () => [1])).toBe(false);
   expect(await nothingPosted(async () => { throw new Error('offline'); })).toBe(false);
+});
+
+it('offers the latest listings only as a full row and without a phone number', async () => {
+  fetchPets.mockResolvedValue({ pets: [pet, pet], hasMore: false });
+  expect(await latestListings()).toEqual([]);
+  fetchPets.mockResolvedValue({ pets: [pet, pet, pet], hasMore: true });
+  const latest = await latestListings();
+  expect(latest).toHaveLength(3);
+  expect(latest[0]).toMatchObject({ name: 'Бамбар', phone: '', place: '', lat: null });
+  fetchPets.mockRejectedValue(new Error('offline'));
+  expect(await latestListings()).toEqual([]);
 });
 
 it('keeps an already masked number as it is', () => { expect(maskPhone('99****00')).toBe('99****00'); });

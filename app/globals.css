@@ -598,7 +598,7 @@ textarea.field { min-height: 90px; resize: vertical; }
   min-height: var(--nav-h);
   margin-inline: auto;
 }
-.navbar-wrap .brand { display: inline-flex; align-items: center; flex: 0 0 auto; text-decoration: none; }
+.navbar-wrap .brand { display: inline-flex; align-items: center; min-height: var(--touch-target); flex: 0 0 auto; text-decoration: none; }
 .mur-logo {
   display: inline-flex;
   align-items: center;

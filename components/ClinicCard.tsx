@@ -24,7 +24,7 @@ export default function ClinicCard({ clinic, now, distanceKm, selected, onSelect
     : t(opening.inDays === 0 ? 'clinics_opens_today' : opening.inDays === 1 ? 'clinics_opens_tomorrow' : 'clinics_opens_day')
       .replace('{day}', t('clinics_weekdays').split(',')[opening.day]).replace('{time}', opening.opens));
   // Without a schedule there is no open or closed, so the wording itself takes that line.
-  const writtenHours = lang === 'en' ? clinic.hoursEn || 'Hours not confirmed' : clinic.hours;
+  const writtenHours = lang === 'en' ? clinic.hoursEn || 'Call for opening hours' : clinic.hours;
   const scheduled = Boolean(parseClinicHours(clinic.hoursEn));
   const mapLabel = t(clinic.location ? 'clinics_open_maps' : 'clinics_search_maps');
   return (

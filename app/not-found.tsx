@@ -7,7 +7,7 @@ import Icon from '../components/ui/icons';
 import styles from './recovery.module.css';
 
 const routes = [
-  { href: '/listings', label: 'nf_listings' },
+  { href: '/listings', label: 'view_all_listings' },
   { href: '/report-lost', label: 'nf_report_lost' },
   { href: '/report-found', label: 'nf_report_found' },
 ] as const;

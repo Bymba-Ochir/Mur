@@ -10,7 +10,7 @@ import { useLanguage } from '../../lib/i18n';
 import { areaName } from '../../lib/areaNames';
 import { DISTRICTS as DISTRICT_VALUES } from '../../lib/districts';
 import type { District } from '../../lib/districts';
-import type { Adoption, AdoptionGender, PetType } from '../../lib/types';
+import type { Adoption, AdoptionGender, Pet, PetType } from '../../lib/types';
 import EmptyState from '../../components/ui/EmptyState';
 import EmptyLinks from '../../components/ui/EmptyLinks';
 import RecentListings from '../../components/RecentListings';
@@ -20,7 +20,7 @@ import { getErrorMessage } from '../../lib/utils';
 
 const TYPE_VALUES: PetType[] = ['Нохой', 'Муур', 'Бусад'];
 
-export default function AdoptionsPage({ startsEmpty = false, startQuery = '' }: { startsEmpty?: boolean; startQuery?: string }) {
+export default function AdoptionsPage({ startsEmpty = false, latest = [], startQuery = '' }: { startsEmpty?: boolean; latest?: Pet[]; startQuery?: string }) {
   const { t, lang } = useLanguage();
   const { type, setType, gender, setGender, district, setDistrict, search, setSearch, query, clearAdoptionFilters } = useListingFilters(startQuery);
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
@@ -158,7 +158,7 @@ export default function AdoptionsPage({ startsEmpty = false, startQuery = '' }: 
           { title: t('adoptions_how_1'), text: t('adoptions_how_1_text') },
           { title: t('adoptions_how_2'), text: t('adoptions_how_2_text') },
           { title: t('adoptions_how_3'), text: t('adoptions_how_3_text') },
-        ]} /><RecentListings /></>}
+        ]} /><RecentListings pets={latest} /></>}
         </>
       ) : (
         <section aria-labelledby="adoption-results-title">

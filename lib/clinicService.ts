@@ -3,9 +3,12 @@
 import { VET_CLINICS } from './vetClinics';
 import { DISTRICTS } from './districts';
 import { areaName } from './areaNames';
+import { parseClinicHours } from './clinicHours';
 import type { MappedVetClinic, VetClinic, VetService } from './types';
 
 const CITY = 'Улаанбаатар';
+/** A clinic with written hours is more use at the top; within each part the order stays. */
+const LISTED_CLINICS = [...VET_CLINICS].sort((a, b) => Number(!parseClinicHours(a.hoursEn)) - Number(!parseClinicHours(b.hoursEn)));
 const clinicDistricts = new Set(VET_CLINICS.map((clinic) => clinic.district));
 clinicDistricts.delete(CITY);
 export const CLINIC_AREAS = [CITY, ...[...clinicDistricts].sort((a, b) => a.localeCompare(b, 'mn'))];
@@ -60,7 +63,7 @@ export function searchClinics(opts: {
   service?: VetService | '';
   query?: string;
 }): VetClinic[] {
-  let result = [...VET_CLINICS];
+  let result = [...LISTED_CLINICS];
 
   if (opts.district) {
     result = result.filter((c) =>

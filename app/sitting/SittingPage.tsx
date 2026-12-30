@@ -14,12 +14,12 @@ import HowItWorks from '../../components/ui/HowItWorks';
 import Icon from '../../components/ui/icons';
 import { DISTRICTS } from '../../lib/districts';
 import { getErrorMessage } from '../../lib/utils';
-import type { SittingListing, SittingPetType } from '../../lib/types';
+import type { Pet, SittingListing, SittingPetType } from '../../lib/types';
 import type { District } from '../../lib/districts';
 
 const TYPE_VALUES: SittingPetType[] = ['Нохой', 'Муур', 'Бусад', 'Бүгд'];
 
-export default function SittingPage({ startsEmpty = false }: { startsEmpty?: boolean }) {
+export default function SittingPage({ startsEmpty = false, latest = [] }: { startsEmpty?: boolean; latest?: Pet[] }) {
   const { t, lang } = useLanguage();
   const [petType, setPetType] = useState<SittingPetType | ''>('');
   const [district, setDistrict] = useState<District | ''>('');
@@ -109,7 +109,7 @@ export default function SittingPage({ startsEmpty = false }: { startsEmpty?: boo
           { title: t('sitting_how_1'), text: t('sitting_how_1_text') },
           { title: t('sitting_how_2'), text: t('sitting_how_2_text') },
           { title: t('sitting_how_3'), text: t('sitting_how_3_text') },
-        ]} /><RecentListings /></>}</>
+        ]} /><RecentListings pets={latest} /></>}</>
         : <section aria-labelledby="sitting-results-title"><div className="sitting-grid">{listings.map((listing) => <SittingCard key={listing.id} listing={listing} />)}</div>{hasMore && <div className="load-more-row"><Button onClick={() => void load(page + 1)} disabled={loadingMore} variant="secondary" aria-busy={loadingMore}>{loadingMore ? t('loading_more') : t('load_more')}</Button></div>}</section>}
 
       <style jsx>{`

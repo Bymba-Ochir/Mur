@@ -1,5 +1,5 @@
 import AdoptionsPage from './AdoptionsPage';
-import { nothingPosted, searchString, type PageSearchParams } from '../../lib/firstListings';
+import { latestListings, nothingPosted, searchString, type PageSearchParams } from '../../lib/firstListings';
 import { parseListingFilters } from '../../lib/listingFilters';
 import { fetchAdoptions } from '../../lib/adoptionService';
 
@@ -7,8 +7,8 @@ import { fetchAdoptions } from '../../lib/adoptionService';
 export default async function Page({ searchParams }: { searchParams: PageSearchParams }) {
   const query = await searchString(searchParams);
   const { type, gender, district, search } = parseListingFilters(query);
-  const startsEmpty = await nothingPosted(() => fetchAdoptions({
+  const [startsEmpty, latest] = await Promise.all([nothingPosted(() => fetchAdoptions({
     type: type || undefined, gender: gender || undefined, district: district || undefined, search: search || undefined,
-  }).then(result => result.adoptions));
-  return <AdoptionsPage startsEmpty={startsEmpty} startQuery={query} />;
+  }).then(result => result.adoptions)), latestListings()]);
+  return <AdoptionsPage startsEmpty={startsEmpty} latest={startsEmpty ? latest : []} startQuery={query} />;
 }

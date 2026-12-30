@@ -40,7 +40,7 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
             </Button>
           </nav>
           <div className="guide-row">
-            <Link href="/listings" className="text-link">{t('hero_all_listings')}<Icon name="arrowRight" size={16} /></Link>
+            <Link href="/listings" className="text-link">{t('view_all_listings')}<Icon name="arrowRight" size={16} /></Link>
             <button type="button" className="text-link how-guide" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('mur:open-onboarding'))}>
               {t('how_open_guide')}<Icon name="arrowRight" size={16} />
             </button>

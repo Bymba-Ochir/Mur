@@ -70,8 +70,8 @@ export default function Footer({ donationsEnabled = false, bankTransfer }: { don
           margin-inline: auto;
         }
         .footer-brand { --brand-logo-size: 34px; }
-        .footer-brand :global(.footer-home .mur-logo) { display: inline-flex; }
-        .footer-tagline { max-width: 30ch; margin-top: 8px; font-size: var(--text-base); line-height: 1.6; }
+        .footer-brand :global(.footer-home) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+        .footer-tagline { max-width: 30ch; margin-top: var(--sp-1); font-size: var(--text-base); line-height: 1.6; }
         .footer-support { margin-top: var(--sp-3); }
         .footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
         .footer-group-title { margin: 0 0 6px; color: var(--text-primary); font-size: var(--text-base); font-weight: 700; }

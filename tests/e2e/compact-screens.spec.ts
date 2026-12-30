@@ -61,7 +61,7 @@ test('a phone says shortly when the opening hours are not known', async ({ page 
   const unknown = page.locator('.clinic-card').filter({ has: page.locator('.opening.unknown') });
   expect(await unknown.count()).toBeGreaterThan(0);
   for (const card of await unknown.all()) {
-    await expect(card.locator('.opening')).toHaveText(/^(Ажиллах цаг тодорхойгүй|Дуудлагаар)$/);
+    await expect(card.locator('.opening')).toHaveText(/^(Цагийг утсаар лавлана уу|Дуудлагаар)$/);
     expect((await card.locator('.opening').boundingBox())!.height).toBeLessThan(24);
     await expect(card.locator('.clinic-facts dt', { hasText: 'Ажиллах цаг' })).toHaveCount(0);
   }
@@ -217,7 +217,7 @@ for (const path of ['/adoptions', '/sitting']) {
     await page.route(/127\.0\.0\.1:54321\/rest\/v1\/(rpc\/)?\w*(adoption|sitting)\w*/, route => route.fulfill({ json: [] }));
     await page.goto(path);
     const links = page.locator('.empty-links').getByRole('link');
-    await expect(links).toHaveText(['Алдсан, олдсон зар үзэх', 'Мал эмнэлэг хайх']);
+    await expect(links).toHaveText(['Бүх зар үзэх', 'Мал эмнэлэг хайх']);
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     await links.last().click();
     await expect(page).toHaveURL('/clinics');

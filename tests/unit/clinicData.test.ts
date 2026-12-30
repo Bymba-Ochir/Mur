@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { VET_CLINICS } from '../../lib/vetClinics';
+import { parseClinicHours } from '../../lib/clinicHours';
 import { CLINIC_AREAS, clinicMapSearchUrl, findNearestClinics, isMappedClinic, searchClinics } from '../../lib/clinicService';
 
 function source(path: string) {
@@ -13,6 +14,13 @@ describe('veterinary clinic directory', () => {
     expect(searchClinics({ query: 'Рентген' }).map((c) => c.id)).toContain('enerekh-vet');
     expect(searchClinics({ query: '9590-9987' }).map((c) => c.id)).toContain('enerekh-vet');
     expect(searchClinics({ query: '95909987', district: 'Баянзүрх' })).toHaveLength(0);
+  });
+  it('lists clinics with written hours first and loses none', () => {
+    const listed = searchClinics({});
+    const known = listed.map(clinic => Boolean(parseClinicHours(clinic.hoursEn)));
+    expect(listed).toHaveLength(VET_CLINICS.length);
+    expect(known.lastIndexOf(true)).toBeLessThan(known.indexOf(false));
+    expect(listed[0].id).toBe(VET_CLINICS[0].id);
   });
   it('keeps every clinic traceable and directly contactable', () => {
     expect(VET_CLINICS.filter(isMappedClinic).length).toBeGreaterThanOrEqual(6);

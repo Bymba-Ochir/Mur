@@ -70,9 +70,10 @@ for (const scenario of [
       await expect(page).toHaveURL(url => url.pathname === scenario.path.split('?')[0]);
     }
     // Blank content is part of the native link hit area, not an imperative div click.
-    const thumb = await card.locator('.thumb').boundingBox();
+    // A single listing lies on its side, so the words are measured, not the photo.
+    const info = await card.locator('.info').boundingBox();
     const box = await card.boundingBox();
-    await card.click({ position: { x: box!.width - 20, y: thumb!.height + 58 } });
+    await card.click({ position: { x: box!.width - 20, y: info!.y - box!.y + 58 } });
     await expect(page).toHaveURL(url => url.pathname === scenario.destination);
     if (scenario.path.includes('?')) expect(new URL(page.url()).searchParams.get('returnTo')).toBe(scenario.path);
 

@@ -93,7 +93,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
 
   const unreadTotal = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0);
   const petTypeLabel = (type: PetType) => type === 'Нохой' ? t('type_dog') : type === 'Муур' ? t('type_cat') : t('type_other');
-  const signIn = <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="secondary">{t('messages_browse_action')}</Button></LoginPanel>;
+  const signIn = <LoginPanel heading="h2" title={t('chat_login_required')} description={t('messages_private_desc')}><Button as="link" href="/listings" variant="secondary">{t('view_all_listings')}</Button></LoginPanel>;
 
   return (
     <div className={`messages-page page-shell page-shell--narrow${tab === 'assistant' ? ' assistant-active' : ''}`}>
@@ -120,7 +120,7 @@ function MessagesContent({ initialTab }: { initialTab: HubTab }) {
           {authLoading || !user ? <AuthWait loading={authLoading} outline={<ConversationSkeleton label={t('messages_loading')} />} guest={signIn} /> : loading ? <ConversationSkeleton label={t('messages_loading')} /> : error ? (
             <div className="state-panel state-panel--error" role="alert"><span className="state-panel__icon"><Icon name="alert" size={28} /></span><h2>{t('messages_load_error')}</h2><p>{error}</p><Button variant="secondary" onClick={retryLoad}><Icon name="arrowRight" size={17} />{t('messages_retry')}</Button></div>
           ) : conversations.length === 0 ? (
-            <EmptyState icon={<Icon name="message" size={30} />} title={t('chat_none')} description={t('chat_none_desc')}><Button as="link" href="/listings" variant="secondary">{t('messages_browse_action')}</Button></EmptyState>
+            <EmptyState icon={<Icon name="message" size={30} />} title={t('chat_none')} description={t('chat_none_desc')}><Button as="link" href="/listings" variant="secondary">{t('view_all_listings')}</Button></EmptyState>
           ) : (
             <div role="group" className="conv-list" aria-label={t('chat_list_title')}>
               {conversations.map((conv) => {

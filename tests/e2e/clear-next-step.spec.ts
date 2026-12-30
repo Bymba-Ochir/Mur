@@ -65,6 +65,8 @@ for (const [width, height] of [[1280, 620], [1024, 768], [390, 664], [320, 568]]
 test('every card names its kind the same way', async ({ page }) => {
   await prepare(page);
   await withPet(page);
+  // Two, because a single listing lies on its side and has a photo shape of its own.
+  await page.route('**/rest/v1/pets?*', route => route.fulfill({ json: [row, { ...row, id: id.replace(/1$/, '3') }] }));
   for (const table of ['adoptions', 'sitting_listings']) await page.route(`**/rest/v1/${table}?*`, route => route.fulfill({ json: [{ ...row, pet_type: 'Нохой', price: 0, phone: '', phone_hidden: true }] }));
   await page.route('**/rest/v1/adoption_photos?*', route => route.fulfill({ json: [] }));
   const looks: string[] = [];
@@ -154,21 +156,14 @@ test('the example questions fit on the smallest phone', async ({ page }) => {
 });
 
 for (const [path, table] of [['/adoptions', 'adoptions'], ['/sitting', 'sitting_listings']]) {
-  test(`${path} without listings shows the latest lost and found animals`, async ({ page }) => {
+  test(`${path} without listings has one main button and no lonely listing`, async ({ page }) => {
     await prepare(page);
-    await withPet(page);
     await page.route(`**/rest/v1/${table}?*`, route => route.fulfill({ json: [] }));
     await page.goto(path);
-    const recent = page.getByRole('region', { name: 'Сүүлийн алдсан, олдсон зар' });
-    await expect(recent.getByRole('heading', { name: /Бамбар/ })).toBeVisible();
-    await expect(recent).toHaveAttribute('aria-busy', 'false');
-    // One listing leaves room for the next step, so the row reaches the end of the page.
-    if (page.viewportSize()!.width > 900) {
-      const invite = (await recent.getByRole('complementary').boundingBox())!;
-      const row = (await recent.boundingBox())!;
-      expect(Math.abs(invite.x + invite.width - row.x - row.width)).toBeLessThanOrEqual(1);
-      await expect(recent.getByRole('link', { name: 'Амьтнаа алдсан', exact: true })).toBeVisible();
-    }
+    await expect(page.locator('.empty-state')).toBeVisible();
+    await expect(page.locator('.empty-links a').first()).toHaveText('Бүх зар үзэх');
+    // Either a full row of the latest lost and found animals or none at all.
+    expect([0, 3]).toContain(await page.locator('.recent .pet-card').count());
     // Posting here is the point of the page, so nothing below competes with that button.
     const solid = page.locator("#main-content .btn-base[data-variant='primary']:visible");
     await expect(solid).toHaveCount(1);

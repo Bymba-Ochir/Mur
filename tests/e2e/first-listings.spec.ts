@@ -42,6 +42,15 @@ test('one or two listings leave no empty row on a wide screen', async ({ page })
     const [grid, panel, card] = await Promise.all([page.locator('.listings-grid'), invite, page.locator('.pet-card').first()].map(item => item.boundingBox()));
     expect(panel!.y).toBeCloseTo(card!.y, 0);
     expect(panel!.x + panel!.width).toBeCloseTo(grid!.x + grid!.width, 0);
+    if (width !== 1440) continue;
+    // The row is one height, and a single listing takes the two columns nobody else needs.
+    expect(panel!.height).toBeCloseTo(card!.height, 0);
+    const photo = (await page.locator('.pet-card .thumb').first().boundingBox())!;
+    if (count === 1) {
+      expect(card!.width).toBeGreaterThan(panel!.width * 1.9);
+      expect(photo.height).toBeCloseTo(card!.height - 2, 0);
+      expect(photo.width).toBeLessThan(card!.width * 0.55);
+    } else expect(photo.width).toBeCloseTo(card!.width - 2, 0);
   }
 });
 

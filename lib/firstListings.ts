@@ -38,6 +38,15 @@ export async function firstListings(query: string): Promise<FirstListings | null
   return result ? { pets: result.pets.map(forCard), hasMore: result.hasMore } : null;
 }
 
+const LATEST = 3;
+
+/** The newest listings for a page without any of its own. Fewer than a full row only repeats what the home page shows. */
+export async function latestListings(): Promise<Pet[]> {
+  const result = await inTime(fetchPets({ pageSize: LATEST }));
+  // The number is a step away on the listing itself; here the card leads there.
+  return result?.pets.length === LATEST ? result.pets.map(pet => ({ ...forCard(pet), phone: '' })) : [];
+}
+
 export async function nothingPosted(read: () => Promise<unknown[]>): Promise<boolean> {
   return (await inTime(read()))?.length === 0;
 }
