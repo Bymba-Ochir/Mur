@@ -30,6 +30,13 @@ describe('one design scale', () => {
   });
 });
 
+it('gives section titles one weight', () => {
+  const light = sources.flatMap(({ name, css }) => [...css.matchAll(/([^{}`;]*)\{([^{}]*)\}/g)]
+    .filter(([, selector, body]) => /(^|[\s,>])h[12]\s*(,|$)/.test(selector.trim()) && /font-weight: ?(400|600)/.test(body))
+    .map(([, selector]) => `${name}: ${selector.trim()}`));
+  expect(light).toEqual([]);
+});
+
 it('keeps the faint grey for icons and edges, not for words', () => {
   const faint = sources.flatMap(({ name, css }) => [...css.matchAll(/\{[^{}]*[ ;{]color: ?var\(--text-tertiary\)[^{}]*\}/g)]
     .filter(([rule]) => rule.includes('font-size')).map(() => name));

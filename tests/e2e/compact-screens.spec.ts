@@ -103,8 +103,9 @@ test('phone clinic buttons fit on one line and calling stands out', async ({ pag
   await card.locator('.clinic-more').click();
   for (const button of await card.locator('.clinic-actions .btn-base').all()) expect((await button.boundingBox())!.height).toBeLessThan(50);
   const background = (selector: string) => card.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(await background('.phone-list a')).toBe('rgb(74, 61, 224)');
-  expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgb(238, 235, 255)');
+  expect(await background('.phone-list a')).toBe('rgb(238, 235, 255)');
+  expect(await background('.clinic-actions .btn-base:nth-child(2)')).toBe('rgba(0, 0, 0, 0)');
+  expect(await background('.clinic-more')).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('public pages open with one title and the report form lines up with it', async ({ page }) => {
@@ -418,6 +419,53 @@ test('on a phone the clinic choices and the pet actions each stay on one line in
     expect(Math.max(...boxes.map(item => item.right)), `${path} ${width}`).toBeLessThanOrEqual(edge.x + edge.width + 1);
     expect(boxes.some(item => item.cut), `${path} ${width}`).toBe(false);
   }
+});
+
+test('the pet actions and the ways to reach the owner get lighter one by one', async ({ page }) => {
+  await prepare(page);
+  await page.route('http://127.0.0.1:54321/rest/v1/pets**', route => route.request().method() === 'GET'
+    ? route.fulfill({ json: (route.request().headers().accept ?? '').includes('vnd.pgrst.object') ? listing : [listing] }) : route.continue());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/pets/${listing.id}`);
+  const fill = (selector: string) => page.locator(selector).evaluate(element => getComputedStyle(element).backgroundColor);
+  const [solid, soft, none] = ['rgb(74, 61, 224)', 'rgb(238, 235, 255)', 'rgba(0, 0, 0, 0)'];
+  await expect(page.locator('.detail-entry-actions > .btn-base')).toHaveCount(2);
+  expect(await fill('.detail-entry-actions > .btn-base[data-variant="primary"]')).toBe(solid);
+  expect(await fill('.detail-entry-actions > .contact-shortcut')).toBe(soft);
+  expect(await fill('.detail-entry-actions > .btn-base[data-variant="secondary"]')).toBe(none);
+  expect(await fill('#listing-contact .phone-action')).toBe(soft);
+  expect(await fill('#listing-contact .chat-btn')).toBe(none);
+});
+
+test('every page title starts at the same height and section titles share one weight', async ({ page }) => {
+  await prepare(page);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const tops = new Map<string, number>();
+    for (const path of ['/listings', '/adoptions', '/sitting', '/clinics', '/report-lost', '/report-found', '/messages']) {
+      await page.goto(path);
+      const title = page.locator('main h1').first();
+      await expect(title, path).toBeVisible();
+      await page.locator('.page-transition').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+      tops.set(path, Math.round((await title.boundingBox())!.y));
+    }
+    expect(new Set(tops.values()).size, JSON.stringify([...tops])).toBe(1);
+  }
+  await page.goto('/');
+  const weights = await page.locator('main h2').evaluateAll(all => all.map(item => getComputedStyle(item).fontWeight));
+  expect(new Set(weights)).toEqual(new Set(['700']));
+});
+
+test('the clinic map fills the height beside the list', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/clinics');
+  const panel = page.locator('.map-panel');
+  await expect(panel.locator('.leaflet-control-zoom-in')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect.poll(async () => { const box = (await panel.boundingBox())!; return Math.round(800 - box.y - box.height); }).toBeLessThanOrEqual(24);
+  const map = (await page.locator('.clinic-map').boundingBox())!;
+  expect(map.height).toBeGreaterThan(560);
 });
 
 test('a clinic choice is a tick that can be taken off again', async ({ page, context }) => {

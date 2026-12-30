@@ -496,7 +496,7 @@ export default function ListingsPage({ serverQuery = '', first = null }: { serve
           background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-md);
         }
         .match-heading { min-width: 0; }
-        .match-heading h2 { margin-bottom: var(--sp-1); font-size: var(--text-base); font-weight: 600; }
+        .match-heading h2 { margin-bottom: var(--sp-1); font-size: var(--text-base); }
         .match-heading p, .match-note { max-width: 62ch; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
         .match-note { margin-top: var(--sp-2); }
         .match-review {

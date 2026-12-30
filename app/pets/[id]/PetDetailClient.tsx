@@ -336,7 +336,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           padding: var(--sp-4); background: var(--surface-2); border: 1px solid var(--border-subtle);
           border-radius: var(--r-md);
         }
-        .info-card > h2, .owner-panel h2 { margin-bottom: 8px; font-size: var(--text-lg); font-weight: 600; }
+        .info-card > h2, .owner-panel h2 { margin-bottom: 8px; font-size: var(--text-lg); }
+        .map-section h2 { font-size: var(--text-lg); }
         .pet-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: var(--sp-6); margin: 0; }
         .pet-facts > div {
           display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sp-3);
@@ -373,6 +374,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
           .detail-media::before { aspect-ratio: 1.08; }
           /* All three actions stay on one line; the words matter more than the icons. */
           .detail-entry-actions { gap: var(--sp-2); }
+          /* Report, contact, share: each one step lighter than the one before it. */
+          .detail-entry-actions > .contact-shortcut ~ :global(.btn-base[data-variant="secondary"]) { background: none; }
           .detail-entry-actions .contact-shortcut :global(svg), .detail-entry-actions > :global(.btn-base[data-variant="secondary"] svg) { display: none; }
           .placeholder-icon { width: 96px; height: 96px; }
           .info-card, .owner-panel, .detail-section { padding: var(--sp-3); border-radius: var(--r-md); }

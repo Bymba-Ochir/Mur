@@ -80,7 +80,7 @@ export default function PetForm({ status, startsWithSignIn = false }: { status: 
       </AuthRequired>}
       <style jsx>{`
         .report-header { padding-bottom:16px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
-        .report-header h1 { margin:4px 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:700; }
+        .report-header h1 { margin:0 0 8px; font-size:var(--page-title); line-height:1.2; font-weight:700; }
         .report-intro { max-width:60ch; color:var(--text-secondary); font-size:var(--text-base); }
         .report-needs { display:grid; gap:var(--sp-3); width:min(100%, 26rem); margin:var(--sp-2) 0; padding:0; list-style:none; counter-reset:need; text-align:start; }
         .report-needs li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:var(--sp-3); counter-increment:need; font-size:var(--text-base); line-height:1.45; }
@@ -465,7 +465,7 @@ function ReportForm({ status, userId, sessionKnown }: { status: PetStatus; userI
         .draft-status[role="alert"] { color: var(--alert); }
         .form-step { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
         .location-review { display: grid; gap: var(--sp-2); margin-block: var(--sp-4); }
-        .location-review h2 { font-size: var(--text-base); font-weight: 600; }
+        .location-review h2 { font-size: var(--text-base); }
         .preview-col { position: sticky; top: 6.5rem; width: 100%; min-width: 0; }
         .species { margin: var(--sp-4) 0; }
         .species-label { display: block; margin-bottom: var(--sp-2); color: var(--text-primary); font-size: var(--text-base); font-weight: 600; }

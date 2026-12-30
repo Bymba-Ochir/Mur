@@ -157,7 +157,6 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
         .services-title, .home-faq h2 {
           margin-bottom: 20px;
           font-size: var(--text-2xl);
-          font-weight: 600;
         }
         .services-grid {
           display: grid;

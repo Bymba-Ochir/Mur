@@ -367,7 +367,7 @@ function SightingFormAndList({ petId, resolved, guestSiteKey, initialCenter, fee
       <style jsx>{`
         .sightings-section { margin-top:var(--sp-5); padding:var(--sp-4); background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:var(--r-md); }
         .sightings-header { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); margin-bottom:var(--sp-3); }
-        .sightings-header h2 { font-size:var(--text-lg); font-weight:600; }
+        .sightings-header h2 { font-size:var(--text-lg); }
         .sighting-views { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-3); padding-bottom:var(--sp-3); border-bottom:1px solid var(--border-subtle); }
         .sighting-toggle {
           min-height: var(--touch-target); padding: 4px 12px; color: var(--field-label); background: var(--btn-soft);

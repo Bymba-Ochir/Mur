@@ -133,7 +133,7 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
           )}
         </section>
         {!compact && (
-          <section className="map-panel sticky-sidebar" aria-labelledby="clinic-map-title">
+          <section className={`map-panel sticky-sidebar${mappedClinics.length ? ' has-map' : ''}`} aria-labelledby="clinic-map-title">
             <div className="map-heading"><span className="map-icon"><Icon name="pin" size={18} /></span><h2 id="clinic-map-title">{t('clinics_map_title')}</h2></div>
             {mapContent}
           </section>
@@ -154,7 +154,7 @@ export default function VetClinicList({ embedded = false, serverMinute = null }:
         .clinic-directory .page-header p { max-width: none; }
         .data-notice :global(.notice){padding-block:var(--sp-2)}.data-notice h2{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}.notice-short{display:none}.data-notice p{margin:0}
         h2{margin:0;color:var(--ink);font-family:var(--font-heading);font-size:var(--text-xl)}
-        .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;max-height:calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4));padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel :global(.clinic-map){min-height:0;flex-shrink:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
+        .clinic-explorer{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(22rem,.92fr);gap:var(--sp-5);align-items:start}.clinic-list{display:grid;gap:var(--sp-4)}.map-panel{display:flex;flex-direction:column;padding:var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);}.map-panel.has-map{height:min(calc(100dvh - var(--sticky-sidebar-top) - var(--sp-4)),44rem)}.map-panel :global(.clinic-map){height:auto;min-height:0;flex:1}.map-heading{display:flex;flex-shrink:0;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}.map-heading h2{font-size:var(--text-lg)}.map-icon{display:flex;padding:var(--sp-2);color:var(--clinic);background:color-mix(in srgb,var(--clinic) 12%,var(--card));border-radius:var(--r-sm)}
         @media(max-width:1100px){.clinic-explorer{grid-template-columns:1fr}.map-panel{display:none}}
         @media (max-width: 640px), (max-width: 1100px) and (orientation: landscape) and (max-height: 480px) {
           .clinic-directory .page-header { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); }
