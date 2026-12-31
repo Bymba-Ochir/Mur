@@ -36,9 +36,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Off until asked for: a new visitor should not meet a request for money first.
+  const donationsVisible = process.env.DONATIONS_VISIBLE === 'true';
   const iban = process.env.DONATION_IBAN?.trim();
   const bank = process.env.DONATION_BANK?.trim();
-  const bankTransfer = iban && bank ? { iban, bank } : undefined;
+  const bankTransfer = donationsVisible && iban && bank ? { iban, bank } : undefined;
   const nonce = (await headers()).get('x-nonce') ?? '';
   return (
     <html lang="mn" suppressHydrationWarning>
@@ -80,7 +82,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   <main id="main-content"><PageTransition>{children}</PageTransition></main>
                   <InstallPrompt />
                   <AnalyticsProvider />
-                  <Footer bankTransfer={bankTransfer} donationsEnabled={getQPayDonationConfig() !== null} />
+                  <Footer bankTransfer={bankTransfer} donationsEnabled={donationsVisible && getQPayDonationConfig() !== null} />
                 </FeedbackProvider>
                 <Onboarding />
               </ToastProvider>

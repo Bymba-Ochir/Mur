@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../lib/i18n';
 import HomePreview from '../components/HomePreview';
+import OwnerCard from '../components/OwnerCard';
 import Button from '../components/ui/Button';
 import Icon from '../components/ui/icons';
 
@@ -49,6 +50,8 @@ export default function Home({ firstPhoto }: { firstPhoto?: ReactNode }) {
 
         <HomePreview firstPhoto={firstPhoto} />
       </section>
+
+      <OwnerCard />
 
       <section className="home-faq" aria-labelledby="home-faq-heading">
         <h2 id="home-faq-heading">{t('home_faq_title')}</h2>

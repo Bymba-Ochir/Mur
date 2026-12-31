@@ -50,3 +50,8 @@ it('keeps the usual Google button in a normal browser', () => {
   expect(screen.getByRole('button', { name: mn.login_google })).toBeVisible();
   expect(screen.queryByText(mn.login_inapp_how)).toBeNull();
 });
+
+it.each([CHROME, FACEBOOK])('says what Google shares before signing in', agent => {
+  open(agent);
+  expect(screen.getByText(mn.login_google_note)).toBeVisible();
+});

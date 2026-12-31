@@ -73,6 +73,7 @@ export default function LoginModal({ onClose, description }: { onClose: () => vo
               {t(openingGoogle ? 'login_google_opening' : inApp ? 'login_inapp_try' : 'login_google')}
             </Button>
             {err && <p className={styles.error} role="alert">{err}</p>}
+            <p className={styles.privacy}>{t('login_google_note')}</p>
           </>
         ) : (
           <form onSubmit={handleSend}>

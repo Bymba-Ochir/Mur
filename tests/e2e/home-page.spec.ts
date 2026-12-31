@@ -188,3 +188,19 @@ for (const width of [1280, 375]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
+
+test('the footer leads to who runs Mur, and the card opens the feedback form', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mur-analytics-consent', 'declined'));
+  await page.goto('/privacy');
+  await page.locator('footer a[href="/#about"]').click();
+  const card = page.locator('#about');
+  await expect(card).toBeInViewport();
+  await expect(card.getByRole('heading', { level: 3 })).toHaveText('Бямба-Очир');
+  const write = card.getByRole('button', { name: 'Санал хүсэлт', exact: true });
+  expect((await write.boundingBox())!.height).toBeGreaterThanOrEqual(44 - 0.01);
+  await write.click();
+  await expect(page.getByRole('dialog').locator('#feedback-message')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(write).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});

@@ -18,6 +18,13 @@
   line-height: 1.6;
 }
 
+.privacy {
+  margin: 16px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
 .panel label {
   display: block;
   margin: 16px 0 4px;

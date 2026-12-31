@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SEEN_HREF, withSeenVisit } from './SeenVisit';
 import { useLanguage, type TranslationKey } from '../lib/i18n';
+import { OWNER } from '../lib/owner';
 import BrandLogo from './ui/BrandLogo';
 import DonateButton, { type BankTransfer } from './DonateButton';
 
@@ -19,6 +20,7 @@ const footerGroups: { title: TranslationKey; links: { href: string; label: Trans
     { href: '/clinics', label: 'health_tab_clinics' },
   ] },
   { title: 'footer_info_heading', links: [
+    ...(OWNER ? [{ href: '/#about', label: 'owner_title' as const }] : []),
     { href: '/privacy', label: 'footer_privacy' },
     { href: '/terms', label: 'footer_terms' },
   ] },
