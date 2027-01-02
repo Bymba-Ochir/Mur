@@ -61,13 +61,14 @@ export interface AdminFeedbackItem {
   category: FeedbackCategory;
   message: string;
   page: string;
+  contact: string | null;
   created_at: string;
 }
 
 export async function fetchAdminFeedback(page: number) {
   const window = pageWindow(page, COMPACT_PAGE_SIZE);
   const { data, error } = await supabase.from('site_feedback')
-    .select('id,category,message,page,created_at')
+    .select('id,category,message,page,contact,created_at')
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .range(window.from, window.to);

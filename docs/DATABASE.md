@@ -83,6 +83,14 @@ Production migration-ийн өмнө managed backup/restore боломж бол�
 
 `Get-Content ... | Set-Clipboard` нь SQL текстийг хуулна. Ажиллуулахдаа Supabase Dashboard → SQL Editor → Run ашиглана.
 
+## Саналд хариу авах хаяг (2027-01-02)
+
+`20270102063156_feedback_reply_contact.sql` нь **pre-deploy**, production дээр 2027-01-02-нд ажилласан, дахин ажиллуулахгүй. `site_feedback`-д хоосон байж болох `contact` багана нэмнэ, одоо байгаа мөр, эрхийг өөрчлөхгүй. Шинэ код SQL-ээс өмнө гарвал админы саналын жагсаалт ачаалагдахгүй. Хуучин код SQL-ийн дараа хэвийн ажиллана. Шалгалт (`true` гарна):
+
+```sql
+select exists (select 1 from information_schema.columns where table_schema='public' and table_name='site_feedback' and column_name='contact') as contact_ready;
+```
+
 ## Имэйлээс нэр үүсгэхгүй (2027-01-02)
 
 `20261231170337_stop_naming_profiles_after_email.sql` нь **pre-deploy**, production дээр 2027-01-02-нд ажилласан, дахин ажиллуулахгүй. Зөвхөн `handle_new_user_profile()` функцийг солино, одоо байгаа мөрийг өөрчлөхгүй. Хуучин код энэ SQL-ийн дараа хэвийн ажиллана: хоосон нэр «МӨР хэрэглэгч» гэж харагдана. Ажиллуулсны дараах шалгалт (`true` гарна):

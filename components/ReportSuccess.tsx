@@ -10,6 +10,7 @@ import ShareButtons from './ShareButtons';
 import ListingPoster from './poster/ListingPoster';
 import Button from './ui/Button';
 import Icon from './ui/icons';
+import Notice from './ui/Notice';
 
 /** Shown after publishing: what to do next, in order. */
 export default function ReportSuccess({ petId, status, onAddAnother }: { petId: string; status: PetStatus; onAddAnother: () => void }) {
@@ -57,6 +58,7 @@ export default function ReportSuccess({ petId, status, onAddAnother }: { petId: 
           {pet?.district && <NotifySubscribe district={pet.district} />}
         </li>
       </ol>
+      {lost && <Notice icon="shield">{t('pay_warning')}</Notice>}
       <div className="success-actions">
         <Button as="link" href={petPath} variant="primary" className="view-post">{t('report_view_post')}<Icon name="arrowRight" size={16} /></Button>
         <Button variant="secondary" onClick={onAddAnother} className="add-another">{t('add_another')}</Button>

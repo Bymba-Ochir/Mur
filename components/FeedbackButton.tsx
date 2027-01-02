@@ -2,12 +2,12 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { FEEDBACK_CATEGORIES, FEEDBACK_MAX_LENGTH, FEEDBACK_MIN_LENGTH, feedbackPage, isFeedbackCategory } from '../lib/feedback';
+import { FEEDBACK_CATEGORIES, FEEDBACK_CONTACT_MAX_LENGTH, FEEDBACK_MAX_LENGTH, FEEDBACK_MIN_LENGTH, feedbackContact, feedbackPage, isFeedbackCategory } from '../lib/feedback';
 import { useLanguage } from '../lib/i18n';
 import { idempotencyHeaders, resolveIdempotencyAttempt, type IdempotencyAttempt } from '../lib/idempotency';
 import { useToast } from './Toast';
 import Button from './ui/Button';
-import { Select, Textarea } from './ui/Input';
+import { Input, Select, Textarea } from './ui/Input';
 import Modal from './ui/Modal';
 import Icon from './ui/icons';
 
@@ -33,6 +33,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<(typeof FEEDBACK_CATEGORIES)[number]>('suggestion');
   const [message, setMessage] = useState('');
+  const [contact, setContact] = useState('');
+  const [contactError, setContactError] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const pageAtOpen = useRef('/');
@@ -56,11 +58,17 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       setError(t('feedback_min_length'));
       return;
     }
+    const replyTo = feedbackContact(contact);
+    if (replyTo === null) {
+      setContactError(t('feedback_contact_invalid'));
+      document.getElementById('feedback-contact')?.focus();
+      return;
+    }
     inFlight.current = true;
     setSending(true);
     setError('');
     try {
-      const body = JSON.stringify({ category, message: message.trim(), page: pageAtOpen.current });
+      const body = JSON.stringify({ category, message: message.trim(), page: pageAtOpen.current, ...(replyTo && { contact: replyTo }) });
       attempt.current = resolveIdempotencyAttempt(attempt.current, body);
       const response = await fetch('/api/feedback', {
         method: 'POST',
@@ -75,8 +83,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       attempt.current = null;
       setCategory('suggestion');
       setMessage('');
+      setContact('');
       setOpen(false);
-      showToast(t('feedback_thanks'), 'success');
+      showToast(t(replyTo ? 'feedback_thanks_reply' : 'feedback_thanks'), 'success');
     } catch {
       setError(t('feedback_send_error'));
     } finally {
@@ -99,6 +108,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           <Textarea id="feedback-message" label={t('feedback_message')} hint={t('feedback_privacy_hint')}
             value={message} rows={5} required minLength={FEEDBACK_MIN_LENGTH} maxLength={FEEDBACK_MAX_LENGTH}
             disabled={sending} onChange={(event) => { setMessage(event.target.value); setError(''); }} />
+          <Input id="feedback-contact" label={t('feedback_contact')} hint={t('feedback_contact_hint')} error={contactError || undefined}
+            value={contact} maxLength={FEEDBACK_CONTACT_MAX_LENGTH} autoComplete="email" autoCapitalize="none" spellCheck={false}
+            disabled={sending} onChange={(event) => { setContact(event.target.value); setContactError(''); }} />
           {error && <p className="feedback-error" role="alert">{error}</p>}
           <Button type="submit" disabled={sending} aria-busy={sending} fullWidth>
             {t(sending ? 'feedback_sending' : 'feedback_send')}

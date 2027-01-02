@@ -246,7 +246,8 @@ function PetDetailClientContent({ id, guestSightingSiteKey, firstPhoto }: PetDet
         {!editing && (
           <section className="info-card contact-block" id="listing-contact" aria-labelledby="pet-contact-heading" tabIndex={-1}>
             <h2 id="pet-contact-heading">{t('detail_contact_heading')}</h2>
-            <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden} />
+            <ListingContact listing={{ kind: 'pet', id: pet.id, ownerId: pet.createdBy }} phone={pet.phone} hidden={pet.phoneHidden}
+              payWarning={!pet.resolved && (pet.status === 'lost' ? isOwner : !isOwner)} />
             {!isOwner && <div className="contact-actions"><FavoriteButton petId={pet.id} /></div>}
             {pet.createdBy && <Link href={`/users/${pet.createdBy}`} className="text-link text-link--icon owner-link"><Icon name="user" size={17} aria-hidden="true" />{t('detail_owner_profile')}</Link>}
           </section>

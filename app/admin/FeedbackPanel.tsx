@@ -91,6 +91,9 @@ export default function FeedbackPanel() {
               </Button>
             </div>
             <p>{item.message}</p>
+            {item.contact && <a className="text-link text-link--icon" href={`${item.contact.includes('@') ? 'mailto' : 'tel'}:${item.contact}`}>
+              <Icon name={item.contact.includes('@') ? 'message' : 'phone'} size={16} aria-hidden="true" />{t('feedback_admin_reply')}: {item.contact}
+            </a>}
           </li>
         ))}
       </ul>

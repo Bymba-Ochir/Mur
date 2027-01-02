@@ -6,7 +6,7 @@ vi.mock('../../lib/supabaseAdmin', () => ({ createAdminClient: vi.fn() }));
 
 import { POST } from '../../app/api/feedback/route';
 import { limitIpRequest } from '../../lib/apiRateLimit';
-import { feedbackPage } from '../../lib/feedback';
+import { feedbackContact, feedbackPage } from '../../lib/feedback';
 import { createAdminClient } from '../../lib/supabaseAdmin';
 
 const id = '4ae02d5a-f9a3-4bf0-b7de-059c86f85a4d';
@@ -37,6 +37,18 @@ it('stores only the validated anonymous submission fields', async () => {
   expect(insert).toHaveBeenCalledExactlyOnceWith({ ...input, id });
 });
 
+it('stores an address for an answer only when one is left', async () => {
+  expect((await POST(request({ ...input, contact: ' +976 9911-2233 ' }))).status).toBe(201);
+  expect(insert).toHaveBeenLastCalledWith({ ...input, id, contact: '99112233' });
+  expect((await POST(request({ ...input, contact: '  ' }))).status).toBe(201);
+  expect(insert).toHaveBeenLastCalledWith({ ...input, id });
+});
+
+it('tells usable addresses from unusable ones', () => {
+  for (const good of ['a@b.mn', 'name.surname@example.com']) expect(feedbackContact(good)).toBe(good);
+  for (const bad of ['bat', '1234567', 'a@b', 'a b@c.mn', 'a@b.mn\u0000x', `${'x'.repeat(250)}@b.mn`]) expect(feedbackContact(bad), bad).toBeNull();
+});
+
 it('applies the shared limit before any database write', async () => {
   vi.mocked(limitIpRequest).mockResolvedValue(new Response(null, { status: 429 }) as Awaited<ReturnType<typeof limitIpRequest>>);
   expect((await POST(request(input))).status).toBe(429);
@@ -50,6 +62,8 @@ it.each([
   { ...input, page: '/pets?secret=value' },
   { ...input, message: '    ' },
   { ...input, message: 'x'.repeat(2001) },
+  { ...input, contact: 'not an address' },
+  { ...input, contact: 12345678 },
 ])('rejects invalid feedback without writing', async (body) => {
   expect((await POST(request(body))).status).toBe(400);
   expect(createAdminClient).not.toHaveBeenCalled();
@@ -65,6 +79,7 @@ it('acknowledges retries only when the saved submission matches', async () => {
   maybeSingle.mockResolvedValue({ data: input, error: null });
   expect((await POST(request(input))).status).toBe(200);
   expect((await POST(request({ ...input, category: 'other' }))).status).toBe(409);
+  expect((await POST(request({ ...input, contact: 'a@b.mn' }))).status).toBe(409);
 });
 
 it('keeps record IDs out of the captured page area', () => {

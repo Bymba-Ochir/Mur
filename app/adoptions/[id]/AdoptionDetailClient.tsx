@@ -157,7 +157,7 @@ function AdoptionDetailClientContent({ id }: { id: string }) {
               <section className="description-block"><h3>{t('detail_description').replace(':', '')}</h3><p>{adoption.description}</p></section>
             )}
 
-            <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'adoption', id: adoption.id, ownerId: adoption.createdBy }} phone={adoption.phone} hidden={adoption.phoneHidden} /></div>
+            <div className="phone-section" id="listing-contact" tabIndex={-1}><ListingContact listing={{ kind: 'adoption', id: adoption.id, ownerId: adoption.createdBy }} phone={adoption.phone} hidden={adoption.phoneHidden} payWarning={!isOwner} /></div>
             {adoption.createdBy && <Link href={`/users/${adoption.createdBy}`} className="text-link text-link--icon"><Icon name="user" size={17} aria-hidden="true" />{t('adoption_owner_profile')}</Link>}
             <Link href={`/profiles/adoption/${adoption.id}`} className="text-link text-link--icon"><Icon name="paw" size={17} aria-hidden="true" />{t('adoption_view_profile')}</Link>
 

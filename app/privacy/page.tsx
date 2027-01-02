@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const PRIVACY_MN: LegalDoc = {
   title: 'Нууцлалын бодлого',
-  updated: '2027 оны 1-р сарын 1',
+  updated: '2027 оны 1-р сарын 2',
   sections: [
     {
       heading: '1. Танилцуулга',
@@ -29,7 +29,7 @@ const PRIVACY_MN: LegalDoc = {
         'Хадгалсан мэдээлэл: Таны хадгалсан зар, хайлтын шүүлтүүр болон тохирох шинэ зарын мэдэгдлийг зөвхөн таны бүртгэлтэй холбож хадгална.',
         'Хөтчийн хадгалалт: Хэл, харагдах байдал, хэмжилтийн зөвшөөрөл зэрэг сонголтыг энэ хөтөч дотор хадгална. Зар оруулах ноорог, сонгосон зураг, талбар болон байршил төхөөрөмжийн хөтөч дотор хадгалагдаж, ноорог 7 хоногийн хугацаатай байна. Нэвтрэхээс өмнө бөглөсөн ноорог 1 хоногийн хугацаатай; тухайн маягтаас нэвтэрвэл таны бүртгэлийн ноорог болно. Хөтчийн сайтын хадгалалтыг цэвэрлэвэл эдгээр локал мэдээлэл устна.',
         'Зурвас: Харилцан холбогдохын тулд илгээсэн зурвас, харилцагч болон уншсан төлөвийг хадгална. Чатыг тухайн харилцан ярианы оролцогчид үзнэ.',
-        'Санал хүсэлт: МӨР-ийг сайжруулахад ашиглахын тулд таны бичсэн санал, сонгосон төрөл, хуудасны ерөнхий хэсэг болон илгээсэн хугацааг хадгална. Саналыг бүртгэлтэй тань холбохгүй. Саналуудыг МӨР-ийн админууд уншина.',
+        'Санал хүсэлт: МӨР-ийг сайжруулахад ашиглахын тулд таны бичсэн санал, сонгосон төрөл, хуудасны ерөнхий хэсэг болон илгээсэн хугацааг хадгална. Саналыг бүртгэлтэй тань холбохгүй. Хариу авахаар имэйл эсвэл утсаа үлдээвэл саналтай хамт хадгалж, зөвхөн хариу бичихэд ашиглана. Саналуудыг МӨР-ийн админууд уншина. Саналыг устгахад үлдээсэн хаяг хамт устна.',
       ],
     },
     {
@@ -73,7 +73,7 @@ const PRIVACY_MN: LegalDoc = {
     {
       heading: '8. Холбоо барих',
       paragraphs: [
-        'Нууцлалын талаарх асуулт, хүсэлтээ «Санал хүсэлт» товчоор МӨР-ийн админд илгээнэ үү. Энэ суваг бүртгэлтэй тань автоматаар холбогдохгүй тул өөрийн мэдээллээ татах, бүртгэлээ устгах бол нэвтэрсний дараа Тохиргоо хэсгийг ашиглана уу. Нууц үг, нэвтрэх холбоос, төлбөрийн мэдээлэл бүү илгээгээрэй.',
+        'Нууцлалын талаарх асуулт, хүсэлтээ «Санал хүсэлт» товчоор МӨР-ийн админд илгээнэ үү. Хариу авах бол имэйл эсвэл утсаа үлдээгээрэй. Энэ суваг бүртгэлтэй тань автоматаар холбогдохгүй тул өөрийн мэдээллээ татах, бүртгэлээ устгах бол нэвтэрсний дараа Тохиргоо хэсгийг ашиглана уу. Нууц үг, нэвтрэх холбоос, төлбөрийн мэдээлэл бүү илгээгээрэй.',
       ],
     },
   ],
@@ -81,7 +81,7 @@ const PRIVACY_MN: LegalDoc = {
 
 const PRIVACY_EN: LegalDoc = {
   title: 'Privacy Policy',
-  updated: 'January 1, 2027',
+  updated: 'January 2, 2027',
   sections: [
     {
       heading: '1. Introduction',
@@ -101,7 +101,7 @@ const PRIVACY_EN: LegalDoc = {
         'Saved information: Saved listings, search filters, and matching-listing notifications are stored only in connection with your account.',
         'Browser storage: Preferences such as language, appearance, and analytics consent are saved in this browser. Listing drafts, selected photos, fields, and locations are saved locally in the browser with a seven-day draft expiry. A draft filled in before signing in is kept for one day and becomes a draft of your account when you sign in from that form. Clearing site storage removes this local information.',
         'Messages: We store chat messages, participants, and read status to support communication. A conversation is visible to its participants.',
-        'Feedback: To improve Mur, we store your message, selected category, general page area, and submission time. Feedback is stored without a link to your account. Mur administrators can read submissions.',
+        'Feedback: To improve Mur, we store your message, selected category, general page area, and submission time. Feedback is stored without a link to your account. If you leave an email address or phone number for an answer, we store it with your message and use it only to reply. Mur administrators can read submissions. Deleting a message deletes the address with it.',
       ],
     },
     {
@@ -145,7 +145,7 @@ const PRIVACY_EN: LegalDoc = {
     {
       heading: '8. Contact us',
       paragraphs: [
-        'Send privacy questions or requests to Mur administrators using the Feedback button. Feedback is not automatically linked to your account. To export your data or delete your account, sign in and use Settings. Do not send passwords, sign-in links, or payment details.',
+        'Send privacy questions or requests to Mur administrators using the Feedback button. Leave an email address or phone number if you would like an answer. Feedback is not automatically linked to your account. To export your data or delete your account, sign in and use Settings. Do not send passwords, sign-in links, or payment details.',
       ],
     },
   ],
