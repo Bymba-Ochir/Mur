@@ -16,7 +16,7 @@ vi.mock('../../lib/useAuth', () => ({ useAuth: () => ({ user: m.user, loading: f
 vi.mock('../../components/LoginModal', () => ({ default: () => null }));
 import AuthCompletePage from '../../app/auth/complete/page';
 import { DICT, LanguageProvider } from '../../lib/i18n';
-import { hasChosenName, isPublicNamePart } from '../../lib/profileService';
+import { hasChosenName, isPublicNamePart, joinName, splitName } from '../../lib/publicName';
 
 const mn = DICT.mn;
 const open = () => render(<LanguageProvider><AuthCompletePage /></LanguageProvider>);
@@ -65,4 +65,14 @@ it('tells chosen names and safe name parts apart', () => {
   expect(hasChosenName('Б. Болд', undefined)).toBe(true);
   for (const good of ['Б.', 'Өнөр', 'Бямба-Очир', "O'Neil", 'Anne Marie']) expect(isPublicNamePart(good), good).toBe(true);
   for (const bad of ['', ' ', '99112233', 'Бат 99112233', 'a@b.mn', '.']) expect(isPublicNamePart(bad), bad).toBe(false);
+});
+
+it('splits a saved name for editing and puts it back unchanged', () => {
+  for (const name of ['Б. Болд', 'Anne Marie Smith']) {
+    const { surname, given } = splitName(name, 'x@example.com');
+    expect(joinName(surname, given)).toBe(name);
+  }
+  expect(splitName('Болд')).toEqual({ surname: '', given: 'Болд' });
+  expect(splitName('bat.dorj99', 'bat.dorj99@example.com')).toEqual({ surname: '', given: '' });
+  expect(splitName('МӨР хэрэглэгч')).toEqual({ surname: '', given: '' });
 });

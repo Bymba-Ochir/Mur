@@ -1,5 +1,7 @@
 import { supabase } from './supabase';
 import { cleanText } from './inputValidation';
+import { compressImage } from './imageCompress';
+import { isPublicNamePart, joinName, NEUTRAL_NAME } from './publicName';
 import type { District } from './districts';
 
 export interface NotificationPreferences {
@@ -27,8 +29,7 @@ export interface ProfileStats {
   sitting: number;
 }
 
-/** Shown while a person has not written a name. */
-const NEUTRAL_NAME = 'МӨР хэрэглэгч';
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
 const DEFAULT_PREFERENCES: NotificationPreferences = { messages: true, matches: true, vaccines: true };
 
@@ -68,22 +69,11 @@ export async function ensureMyProfile(): Promise<UserProfile> {
   return mapProfile(data);
 }
 
-/** Older accounts were named after their email address, which nobody chose. */
-export function hasChosenName(displayName: string, email?: string | null): boolean {
-  const name = displayName.trim();
-  return Boolean(name) && name !== NEUTRAL_NAME && name.toLowerCase() !== email?.split('@')[0].toLowerCase();
-}
-
-/** One part of a public name: a letter first, and no email address or phone number. */
-export function isPublicNamePart(value: string): boolean {
-  return /^\p{L}[\p{L}\p{M}.\-'’ ]*$/u.test(value.trim());
-}
-
 export async function saveMyName(surname: string, given: string): Promise<void> {
   if (!isPublicNamePart(surname) || !isPublicNamePart(given)) throw new Error('Овог, нэрээ үсгээр бичнэ үү.');
   const { id } = await ensureMyProfile();
   const { error } = await supabase.from('profiles')
-    .update({ display_name: cleanText(`${surname} ${given}`, 100, 'Нэр', true), updated_at: new Date().toISOString() }).eq('id', id);
+    .update({ display_name: cleanText(joinName(surname, given), 100, 'Нэр', true), updated_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 }
 
@@ -126,10 +116,13 @@ export async function updateMyProfile(input: {
   if (error) throw error;
 }
 
-export async function uploadMyAvatar(file: File): Promise<string> {
+export async function uploadMyAvatar(original: File): Promise<string> {
   const id = await requireUserId();
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('JPG, PNG эсвэл WebP зураг сонгоно уу.');
-  if (file.size > 2 * 1024 * 1024) throw new Error('Profile зураг 2MB-аас бага байх ёстой.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(original.type)) throw new Error('JPG, PNG эсвэл WebP зураг сонгоно уу.');
+  // Phone photos are larger than the limit and can carry the place they were taken; redrawing removes both.
+  // A small PNG or WebP stays as it is, because it may be transparent.
+  const file = original.type === 'image/jpeg' || original.size > AVATAR_MAX_BYTES ? await compressImage(original, { maxDimension: 512 }) : original;
+  if (file.size > AVATAR_MAX_BYTES) throw new Error('Энэ зургийг жижигрүүлж чадсангүй. Өөр зураг сонгоно уу.');
   const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${id}/avatar.${extension}`;
   const { error: uploadError } = await supabase.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });

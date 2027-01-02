@@ -7,7 +7,8 @@ import NameStep from '../../../components/NameStep';
 import Button from '../../../components/ui/Button';
 import { useAuth } from '../../../lib/useAuth';
 import { consumeAuthReturnPath } from '../../../lib/authReturnPath';
-import { ensureMyProfile, fetchProfile, hasChosenName } from '../../../lib/profileService';
+import { ensureMyProfile, fetchProfile } from '../../../lib/profileService';
+import { hasChosenName } from '../../../lib/publicName';
 import { useLanguage } from '../../../lib/i18n';
 import styles from '../../recovery.module.css';
 

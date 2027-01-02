@@ -1,7 +1,8 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useLanguage } from '../lib/i18n';
-import { isPublicNamePart, saveMyName } from '../lib/profileService';
+import { saveMyName } from '../lib/profileService';
+import { isPublicNamePart } from '../lib/publicName';
 import { getErrorMessage } from '../lib/utils';
 import Button from './ui/Button';
 import { Input } from './ui/Input';

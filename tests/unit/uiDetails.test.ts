@@ -300,7 +300,7 @@ describe('page detail safeguards', () => {
     expect(profile).not.toContain('window.prompt');
     expect(profile).not.toContain('style={{');
     expect(edit).toContain('<form className="edit-card"');
-    expect(edit).toContain('aria-invalid={Boolean(nameError)}');
+    expect(edit).toContain('aria-invalid={nameProblem(given)}');
     expect(edit).toContain('profile_edit_load_error');
     expect(edit).not.toContain('style={{');
   });
