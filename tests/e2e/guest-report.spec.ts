@@ -88,7 +88,13 @@ test('a report filled while signed out survives an email sign-in and is publishe
     await page.close();
     const signedIn = await context.newPage();
     await signedIn.goto(link);
+    // A new account is asked for a name first, and the report waits behind it.
+    await expect(signedIn.getByRole('heading', { name: 'Овог, нэрээ бичнэ үү' })).toBeVisible({ timeout: 15_000 });
+    await signedIn.getByLabel('Овог', { exact: true }).fill('Б.');
+    await signedIn.getByLabel('Нэр', { exact: true }).fill('Туршилт');
+    await signedIn.getByRole('button', { name: 'Хадгалаад үргэлжлүүлэх' }).click();
     await expect(signedIn).toHaveURL('/report-lost');
+    expect((await admin.from('profiles').select('display_name').eq('id', account.id).single()).data?.display_name).toBe('Б. Туршилт');
     // Opens on the last step without asking, and nothing is published before the person agrees.
     await expect(signedIn.getByText('Нэвтэрлээ. Зараа шалгаад нийтэлнэ үү.')).toBeVisible();
     await expect(signedIn.locator('.report-summary')).toContainText(color);

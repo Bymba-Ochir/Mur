@@ -73,6 +73,10 @@ for (const scenario of signInScenarios) {
       expect(verified.error).toBeNull();
       expect(verified.data.user?.id).toBe(userId);
       if (scenario.listing) {
+        await expect(signedInPage.getByRole('heading', { name: 'Овог, нэрээ бичнэ үү' })).toBeVisible({ timeout: 15_000 });
+        await signedInPage.getByLabel('Овог', { exact: true }).fill('Б.');
+        await signedInPage.getByLabel('Нэр', { exact: true }).fill('Туршилт');
+        await signedInPage.getByRole('button', { name: 'Хадгалаад үргэлжлүүлэх' }).click();
         await expect(signedInPage).toHaveURL(listingPath);
         await expect(signedInPage.getByRole('combobox', { name: 'Дүүргээр шүүх', includeHidden: true })).toHaveValue('Хан-Уул');
         await signedInPage.getByRole('button', { name: 'Хайлтыг хадгалах', exact: true }).click();

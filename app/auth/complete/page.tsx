@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import LoginModal from '../../../components/LoginModal';
+import NameStep from '../../../components/NameStep';
 import Button from '../../../components/ui/Button';
 import { useAuth } from '../../../lib/useAuth';
 import { consumeAuthReturnPath } from '../../../lib/authReturnPath';
+import { ensureMyProfile, fetchProfile, hasChosenName } from '../../../lib/profileService';
 import { useLanguage } from '../../../lib/i18n';
 import styles from '../../recovery.module.css';
 
@@ -14,20 +16,36 @@ export default function AuthCompletePage() {
   const { user, loading } = useAuth();
   const { t } = useLanguage();
   const [showLogin, setShowLogin] = useState(false);
+  const [askName, setAskName] = useState(false);
   const destination = useRef<string | null>(null);
+  const userId = user?.id;
+  const email = user?.email;
+
+  const leave = useCallback(() => {
+    destination.current ??= consumeAuthReturnPath();
+    router.replace(destination.current);
+  }, [router]);
 
   // The shared browser client processes the sign-in callback during initialization.
   useEffect(() => {
     if (loading) return;
-    if (user) {
-      destination.current ??= consumeAuthReturnPath();
-      router.replace(destination.current);
-    } else window.history.replaceState(null, '', '/auth/complete');
-  }, [loading, router, user]);
+    if (!userId) { window.history.replaceState(null, '', '/auth/complete'); return; }
+    let active = true;
+    // The second call covers a missing profile and a dropped request. If that fails too, the
+    // sign-in still goes on and the question returns next time.
+    fetchProfile(userId).catch(() => ensureMyProfile()).then(profile => hasChosenName(profile.displayName, email), () => true)
+      .then(named => { if (!active) return; if (named) leave(); else setAskName(true); });
+    return () => { active = false; };
+  }, [email, leave, loading, userId]);
 
   return (
     <section className={styles.panel} aria-labelledby="login-complete-title">
-      {loading || user ? (
+      {user && askName ? (
+        <>
+          <h1 id="login-complete-title">{t('name_step_title')}</h1>
+          <NameStep onDone={leave} />
+        </>
+      ) : loading || user ? (
         <>
           <h1 id="login-complete-title">{t('login_title')}</h1>
           <p className={styles.desc} role="status">{t('login_finishing')}</p>

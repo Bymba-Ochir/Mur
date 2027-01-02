@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const PRIVACY_MN: LegalDoc = {
   title: 'Нууцлалын бодлого',
-  updated: '2026 оны 12-р сарын 25',
+  updated: '2027 оны 1-р сарын 1',
   sections: [
     {
       heading: '1. Танилцуулга',
@@ -36,7 +36,7 @@ const PRIVACY_MN: LegalDoc = {
       heading: '3. Мэдээллийг хэрхэн ашигладаг вэ',
       paragraphs: [
         'Оруулсан бичлэгийн мэдээллийг алдсан/олдсон амьтныг олоход туслах, ижил төстэй бичлэгүүдийг санал болгох (зургийн дүн шинжилгээ), тухайн дүүргийн хэрэглэгчдэд мэдэгдэл илгээхэд ашиглана.',
-        'Supabase Auth нь Google-ээс авсан мэдээллийг МӨР-ийн бүртгэл үүсгэх, өмнөх бүртгэлтэй холбох, хэн нэвтэрснийг баталгаажуулахад ашиглаж, бүртгэлтэй тань хамт хадгална. МӨР таны имэйлийг бүртгэлийг таних болон имэйлээр нэвтрэх холбоос илгээхэд ашиглана. Профайлын анхны харагдах нэрийг имэйл хаягийн @ тэмдгийн өмнөх хэсгээс үүсгэж болно. Та нэрээ профайл дээрээс сольж болно. Google-ээс авсан мэдээллийг сурталчилгаанд ашиглахгүй.',
+        'Supabase Auth нь Google-ээс авсан мэдээллийг МӨР-ийн бүртгэл үүсгэх, өмнөх бүртгэлтэй холбох, хэн нэвтэрснийг баталгаажуулахад ашиглаж, бүртгэлтэй тань хамт хадгална. МӨР таны имэйлийг бүртгэлийг таних болон имэйлээр нэвтрэх холбоос илгээхэд ашиглана. Нэвтэрсний дараа овог, нэрээ өөрөө бичнэ. Овгоо товчилж болно. Энэ нэр бусад хүнд харагдана. Бичээгүй бол «МӨР хэрэглэгч» гэж харагдана. Та нэрээ профайл дээрээс сольж болно. Google-ээс авсан мэдээллийг сурталчилгаанд ашиглахгүй.',
       ],
     },
     {
@@ -81,7 +81,7 @@ const PRIVACY_MN: LegalDoc = {
 
 const PRIVACY_EN: LegalDoc = {
   title: 'Privacy Policy',
-  updated: 'December 25, 2026',
+  updated: 'January 1, 2027',
   sections: [
     {
       heading: '1. Introduction',
@@ -108,7 +108,7 @@ const PRIVACY_EN: LegalDoc = {
       heading: '3. How we use your information',
       paragraphs: [
         'Listing information is used to help find lost/found pets, suggest similar listings (photo analysis), and send notifications to users in the relevant district.',
-        'Supabase Auth uses information from Google to create or link your Mur account and verify your sign-in. It stores that information with your account. Mur uses your email address to identify your account and deliver email sign-in links. The part of your email address before the @ sign may become your initial display name. You can change that name on your profile. We do not use information from Google for advertising.',
+        'Supabase Auth uses information from Google to create or link your Mur account and verify your sign-in. It stores that information with your account. Mur uses your email address to identify your account and deliver email sign-in links. After signing in you write your own surname and given name. The surname can be an initial. Other people can see this name. Until you write one, «МӨР хэрэглэгч» is shown. You can change your name on your profile. We do not use information from Google for advertising.',
       ],
     },
     {

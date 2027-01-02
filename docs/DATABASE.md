@@ -83,6 +83,14 @@ Production migration-ийн өмнө managed backup/restore боломж бол�
 
 `Get-Content ... | Set-Clipboard` нь SQL текстийг хуулна. Ажиллуулахдаа Supabase Dashboard → SQL Editor → Run ашиглана.
 
+## Имэйлээс нэр үүсгэхгүй (2027-01-02)
+
+`20261231170337_stop_naming_profiles_after_email.sql` нь **pre-deploy**, production дээр 2027-01-02-нд ажилласан, дахин ажиллуулахгүй. Зөвхөн `handle_new_user_profile()` функцийг солино, одоо байгаа мөрийг өөрчлөхгүй. Хуучин код энэ SQL-ийн дараа хэвийн ажиллана: хоосон нэр «МӨР хэрэглэгч» гэж харагдана. Ажиллуулсны дараах шалгалт (`true` гарна):
+
+```sql
+select pg_get_functiondef('public.handle_new_user_profile()'::regprocedure) not like '%split_part%' as email_name_removed;
+```
+
 ## Утасны мэдэгдэл (2026-12-25)
 
 `20261225153347_account_push_alerts.sql` нь **pre-deploy**, production дээр 2026-12-26-нд ажилласан, дахин ажиллуулахгүй. Шинэ код `push_subscriptions.alerts_user_id` баганыг уншдаг тул SQL-ээс өмнө нийтэлбэл push бүртгэл, түүний төлөв ажиллахгүй. Хуучин код энэ SQL-ийн дараа хэвийн ажиллана: шинэ төрлийн ажил зөвхөн хүн мэдэгдлээ асаасны дараа үүснэ. Кодыг буцаахад багана, trigger-ийг үлдээж болно.

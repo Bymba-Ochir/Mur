@@ -27,13 +27,16 @@ export interface ProfileStats {
   sitting: number;
 }
 
+/** Shown while a person has not written a name. */
+const NEUTRAL_NAME = 'МӨР хэрэглэгч';
+
 const DEFAULT_PREFERENCES: NotificationPreferences = { messages: true, matches: true, vaccines: true };
 
 function mapProfile(row: Record<string, unknown>): UserProfile {
   const preferences = (row.notification_preferences ?? {}) as Partial<NotificationPreferences>;
   return {
     id: row.id as string,
-    displayName: (row.display_name as string) || 'МӨР хэрэглэгч',
+    displayName: (row.display_name as string) || NEUTRAL_NAME,
     avatarUrl: (row.avatar_url as string) || null,
     district: (row.district as District) || null,
     bio: (row.bio as string) || '',
@@ -55,7 +58,7 @@ export async function ensureMyProfile(): Promise<UserProfile> {
   if (!user) throw new Error('Эхлээд нэвтэрнэ үү.');
   const { error: upsertError } = await supabase.from('profiles').upsert({
     id: user.id,
-    display_name: user.user_metadata?.display_name || user.email?.split('@')[0] || 'МӨР хэрэглэгч',
+    display_name: user.user_metadata?.display_name || '',
     email_verified: Boolean(user.email_confirmed_at),
   }, { onConflict: 'id', ignoreDuplicates: true });
   if (upsertError) throw upsertError;
@@ -63,6 +66,25 @@ export async function ensureMyProfile(): Promise<UserProfile> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
   if (error) throw error;
   return mapProfile(data);
+}
+
+/** Older accounts were named after their email address, which nobody chose. */
+export function hasChosenName(displayName: string, email?: string | null): boolean {
+  const name = displayName.trim();
+  return Boolean(name) && name !== NEUTRAL_NAME && name.toLowerCase() !== email?.split('@')[0].toLowerCase();
+}
+
+/** One part of a public name: a letter first, and no email address or phone number. */
+export function isPublicNamePart(value: string): boolean {
+  return /^\p{L}[\p{L}\p{M}.\-'’ ]*$/u.test(value.trim());
+}
+
+export async function saveMyName(surname: string, given: string): Promise<void> {
+  if (!isPublicNamePart(surname) || !isPublicNamePart(given)) throw new Error('Овог, нэрээ үсгээр бичнэ үү.');
+  const { id } = await ensureMyProfile();
+  const { error } = await supabase.from('profiles')
+    .update({ display_name: cleanText(`${surname} ${given}`, 100, 'Нэр', true), updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw error;
 }
 
 export async function fetchProfile(id: string): Promise<UserProfile> {

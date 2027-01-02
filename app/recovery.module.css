@@ -119,3 +119,6 @@
 @media (max-width: 520px) {
   .actions { flex-direction: column; align-items: stretch; }
 }
+
+.fields { display: grid; gap: 16px; margin-bottom: 20px; }
+.error { margin: 0 0 16px; color: var(--danger); font-size: var(--text-base, 15px); line-height: 1.5; }
